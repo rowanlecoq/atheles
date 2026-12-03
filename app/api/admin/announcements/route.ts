@@ -4,7 +4,7 @@ import { readMetafield, verifyAdmin, writeMetafield } from "lib/admin/utils";
 
 const DEFAULT_ANNOUNCEMENTS = [
   "to ascend.",
-  "coming soon. this summer.",
+  "free shipping on orders over $150.",
   "authentic superiority.",
   "follow us at @atheles.co to share your aesthetic.",
 ];

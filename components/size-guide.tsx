@@ -62,6 +62,7 @@ function SizeGuideModal({ onClose }: { onClose: () => void }) {
           </h2>
           <button
             onClick={onClose}
+            aria-label="close size guide"
             className="text-brand-grey hover:text-brand-gold transition-colors"
           >
             <XMarkIcon className="h-5 w-5" />
