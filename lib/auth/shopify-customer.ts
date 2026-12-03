@@ -795,3 +795,122 @@ export async function getCustomerByToken(accessToken: string): Promise<{
     discordUsername,
   };
 }
+
+export type OrderLineItem = {
+  title: string;
+  quantity: number;
+  variant: {
+    title: string;
+    image: { url: string; altText: string | null } | null;
+    price: { amount: string; currencyCode: string };
+  } | null;
+};
+
+export type CustomerOrder = {
+  id: string;
+  name: string;
+  orderNumber: number;
+  processedAt: string;
+  fulfillmentStatus: string;
+  financialStatus: string;
+  currentTotalPrice: { amount: string; currencyCode: string };
+  lineItems: OrderLineItem[];
+  trackingCompany: string | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  statusUrl: string;
+};
+
+export async function getCustomerOrders(
+  accessToken: string,
+): Promise<CustomerOrder[]> {
+  if (!endpoint) return [];
+
+  const data = await shopifyCustomerFetch<{
+    customer: {
+      orders: {
+        edges: {
+          node: {
+            id: string;
+            name: string;
+            orderNumber: number;
+            processedAt: string;
+            fulfillmentStatus: string;
+            financialStatus: string;
+            currentTotalPrice: { amount: string; currencyCode: string };
+            lineItems: {
+              edges: {
+                node: {
+                  title: string;
+                  quantity: number;
+                  variant: {
+                    title: string;
+                    image: { url: string; altText: string | null } | null;
+                    price: { amount: string; currencyCode: string };
+                  } | null;
+                };
+              }[];
+            };
+            successfulFulfillments: {
+              trackingCompany: string;
+              trackingInfo: { number: string; url: string }[];
+            }[];
+            statusUrl: string;
+          };
+        }[];
+      };
+    } | null;
+  }>(
+    `query customerOrders($customerAccessToken: String!) {
+      customer(customerAccessToken: $customerAccessToken) {
+        orders(first: 20, sortKey: PROCESSED_AT, reverse: true) {
+          edges {
+            node {
+              id name orderNumber processedAt fulfillmentStatus financialStatus
+              currentTotalPrice { amount currencyCode }
+              lineItems(first: 5) {
+                edges {
+                  node {
+                    title quantity
+                    variant {
+                      title
+                      image { url altText }
+                      price { amount currencyCode }
+                    }
+                  }
+                }
+              }
+              successfulFulfillments(first: 1) {
+                trackingCompany
+                trackingInfo(first: 1) { number url }
+              }
+              statusUrl
+            }
+          }
+        }
+      }
+    }`,
+    { customerAccessToken: accessToken },
+  );
+
+  if (!data.customer) return [];
+
+  return data.customer.orders.edges.map(({ node }) => {
+    const fulfillment = node.successfulFulfillments[0] ?? null;
+    const trackingInfo = fulfillment?.trackingInfo[0] ?? null;
+    return {
+      id: node.id,
+      name: node.name,
+      orderNumber: node.orderNumber,
+      processedAt: node.processedAt,
+      fulfillmentStatus: node.fulfillmentStatus,
+      financialStatus: node.financialStatus,
+      currentTotalPrice: node.currentTotalPrice,
+      lineItems: node.lineItems.edges.map((e) => e.node),
+      trackingCompany: fulfillment?.trackingCompany ?? null,
+      trackingNumber: trackingInfo?.number ?? null,
+      trackingUrl: trackingInfo?.url ?? null,
+      statusUrl: node.statusUrl,
+    };
+  });
+}
