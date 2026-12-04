@@ -365,48 +365,43 @@ function drawSoftRay(
 }
 
 function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
-  // Source far above canvas so ray origins are hidden off-screen
-  const srcX = w * (0.5 + (mx - 0.5) * 0.55);
-  const srcY = -h * 0.60;
-
-  // Warm glow where rays enter the canvas
-  const glowOp = 0.055 + Math.sin(time * 0.70) * 0.018;
-  const rg = ctx.createRadialGradient(srcX, h * 0.05, 0, srcX, h * 0.05, h * 0.65);
-  rg.addColorStop(0,    `rgba(222,198,138,${(glowOp * 1.5).toFixed(4)})`);
-  rg.addColorStop(0.42, `rgba(204,177,115,${glowOp.toFixed(4)})`);
-  rg.addColorStop(1,    `rgba(182,155, 88,0)`);
-  ctx.fillStyle = rg;
-  ctx.fillRect(0, 0, w, h);
-
-  // 14 gold rays fanning down from off-screen source
-  const numRays = 14;
+  // Source fixed far above — no mouse, rays stream naturally
+  const srcX = w * 0.5;
+  const srcY = -h * 0.80;
   const diag = Math.sqrt(w * w + h * h);
-  const center = -Math.PI * 0.78;
-  const span   =  Math.PI * 0.56;
+
+  // 24 rays: alternating thin+bright and wide+dim for depth
+  const numRays = 24;
+  const center = -Math.PI * 0.72;
+  const span   =  Math.PI * 0.44;
   for (let i = 0; i < numRays; i++) {
     const baseAngle = center + (i / (numRays - 1)) * span;
-    const wobble    = Math.sin(time * 0.75 + i * 1.5) * 0.030;
+    const wobble    = Math.sin(time * 0.55 + i * 1.3) * 0.022;
     const angle     = baseAngle + wobble;
-    const len       = diag * 2.2;
-    const halfW     = len * (0.038 + (i % 3) * 0.014);
-    const op        = 0.062 + Math.sin(time * 0.65 + i * 1.0) * 0.020;
-    drawSoftRay(ctx, srcX, srcY, angle, len, halfW, 204, 177, 115, op);
+    const isThin    = i % 3 === 1;
+    const halfW     = diag * (isThin ? 0.010 + (i % 2) * 0.006 : 0.048 + (i % 4) * 0.016);
+    const op        = isThin
+      ? 0.100 + Math.sin(time * 0.80 + i * 1.6) * 0.038
+      : 0.042 + Math.sin(time * 0.52 + i * 0.9) * 0.016;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.4, halfW, 204, 177, 115, op);
   }
 
-  // Gold dust sparkles — twinkling points scattered across the canvas
-  for (let i = 0; i < 26; i++) {
-    const sx = w * (((i * 0.6180) % 1.0) * 0.86 + 0.07);
-    const sy = h * (((i * 0.3819) % 1.0) * 0.84 + 0.08);
-    const twinkle = Math.sin(time * (1.1 + (i % 5) * 0.28) + i * 2.1) * 0.5 + 0.5;
-    if (twinkle < 0.28) continue;
-    const sOp = ((twinkle - 0.28) / 0.72) * 0.52;
-    const sr = 1.5 + (i % 3) * 1.1;
-    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 2.5);
-    sg.addColorStop(0, `rgba(255,232,165,${sOp.toFixed(4)})`);
-    sg.addColorStop(0.4, `rgba(222,192,122,${(sOp * 0.5).toFixed(4)})`);
-    sg.addColorStop(1, `rgba(200,170,100,0)`);
+  // 65 gold motes drifting slowly downward — like suspended dust in cathedral light
+  for (let i = 0; i < 65; i++) {
+    const motX    = w * (((i * 0.6180) % 1.0) * 0.88 + 0.06);
+    const cycleLen = 7 + (i % 8) * 1.1;
+    const phase   = (i * 0.38) % 1.0;
+    const motY    = h * ((time / cycleLen + phase) % 1.0);
+    const twinkle = Math.sin(time * (0.9 + (i % 6) * 0.22) + i * 2.4) * 0.5 + 0.5;
+    if (twinkle < 0.14) continue;
+    const sOp = ((twinkle - 0.14) / 0.86) * 0.60;
+    const sr  = 1.2 + (i % 4) * 0.65;
+    const sg  = ctx.createRadialGradient(motX, motY, 0, motX, motY, sr * 3.2);
+    sg.addColorStop(0,   `rgba(255,238,172,${sOp.toFixed(4)})`);
+    sg.addColorStop(0.4, `rgba(222,190,120,${(sOp * 0.4).toFixed(4)})`);
+    sg.addColorStop(1,   `rgba(200,165,90,0)`);
     ctx.fillStyle = sg;
-    ctx.fillRect(sx - sr * 2.5, sy - sr * 2.5, sr * 5, sr * 5);
+    ctx.fillRect(motX - sr * 3.2, motY - sr * 3.2, sr * 6.4, sr * 6.4);
   }
 }
 
@@ -459,54 +454,95 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   if (hasFilter) ctx.filter = "blur(20px)";
   const eCol = "34,211,238";
   const mCol = "6,182,212";
-  // Natural sinusoidal sway only — no mouse interaction
-  for (let i = 0; i < 8; i++) {
-    const angle   = (-10 + i * 3) * (Math.PI / 180);
-    const stripH  = 24 + (i % 4) * 8;
-    const opacity = 0.060 + (i % 3) * 0.022;
-    const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.4 + i) * 20;
+  // 12 main beams — brighter and more numerous than before
+  for (let i = 0; i < 12; i++) {
+    const angle   = (-14 + i * 2.6) * (Math.PI / 180);
+    const stripH  = 20 + (i % 5) * 10;
+    const opacity = 0.095 + (i % 3) * 0.032;
+    const cy      = h * (0.03 + i * 0.09) + Math.sin(time * 0.38 + i * 0.9) * 26;
     drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
       (o) => `rgba(${eCol},${o.toFixed(4)})`,
       (o) => `rgba(${mCol},${o.toFixed(4)})`,
       hasFilter);
   }
+  // Scatter beams at different horizontal positions
   const blFill = [
-    [0.10, 0.80,  8, 16, 0.040],
-    [0.06, 0.90, 10, 20, 0.044],
-    [0.15, 0.96, 11, 14, 0.034],
+    [0.12, 0.72,  9, 18, 0.070],
+    [0.05, 0.84, 11, 22, 0.078],
+    [0.18, 0.93, 10, 16, 0.062],
+    [0.88, 0.60,  8, 20, 0.055],
+    [0.92, 0.78, 12, 14, 0.065],
   ] as const;
   for (const [cx, cyF, deg, sH, op] of blFill) {
-    const cy = h * cyF + Math.sin(time * 0.3 + cx * 10) * 8;
+    const cy = h * cyF + Math.sin(time * 0.28 + cx * 11) * 14;
     drawBeam(ctx, w, cx, cy, deg * (Math.PI / 180), sH, op,
       (o) => `rgba(${eCol},${o.toFixed(4)})`,
       (o) => `rgba(${mCol},${o.toFixed(4)})`,
       hasFilter);
   }
   if (hasFilter) ctx.filter = "none";
+
+  // Caustic sparkles — bright dancing points where light focuses
+  for (let i = 0; i < 35; i++) {
+    const sx = w * (((i * 0.618) % 1.0) * 0.90 + 0.05);
+    const baseY = h * (((i * 0.382) % 1.0) * 0.85 + 0.08);
+    const sy = baseY + Math.sin(time * (0.6 + (i % 5) * 0.18) + i * 1.7) * h * 0.02;
+    const flicker = Math.sin(time * (1.4 + (i % 7) * 0.25) + i * 2.1) * 0.5 + 0.5;
+    if (flicker < 0.25) continue;
+    const sOp = (flicker - 0.25) / 0.75 * 0.70;
+    const sr  = 1.0 + (i % 3) * 0.8;
+    const sg  = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3);
+    sg.addColorStop(0,   `rgba(180,245,255,${sOp.toFixed(4)})`);
+    sg.addColorStop(0.4, `rgba(100,220,240,${(sOp * 0.4).toFixed(4)})`);
+    sg.addColorStop(1,   `rgba(50,180,210,0)`);
+    ctx.fillStyle = sg;
+    ctx.fillRect(sx - sr * 3, sy - sr * 3, sr * 6, sr * 6);
+  }
 }
 
 function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  for (let i = 0; i < 18; i++) {
-    const baseX = ((i % 6) + 0.5) * (w / 6);
-    const baseY = (Math.floor(i / 6) + 0.5) * (h / 3);
-    // Circular orbit — all rotate the same direction, no competing axes
-    const orbitR = w * 0.022 + (i % 3) * w * 0.011;
-    const speed  = 0.28 + (i % 4) * 0.07;
+  // 6 large dreamy background light pools — warm green-gold wash
+  const pools: [number, number, number][] = [
+    [0.15, 0.20, 0.38], [0.70, 0.12, 0.32], [0.42, 0.55, 0.42],
+    [0.85, 0.65, 0.28], [0.28, 0.80, 0.34], [0.60, 0.38, 0.30],
+  ];
+  for (let i = 0; i < pools.length; i++) {
+    const [px, py, pr] = pools[i]!;
+    const pulse = 1 + Math.sin(time * 0.40 + i * 1.1) * 0.12;
+    const r = Math.min(w, h) * pr * pulse;
+    const op = 0.045 + Math.sin(time * 0.35 + i * 0.8) * 0.018;
+    const pg = ctx.createRadialGradient(px * w, py * h, 0, px * w, py * h, r);
+    pg.addColorStop(0,   `rgba(120,255,160,${(op * 2.0).toFixed(4)})`);
+    pg.addColorStop(0.5, `rgba(60,210,100,${op.toFixed(4)})`);
+    pg.addColorStop(1,   `rgba(20,170,65,0)`);
+    ctx.fillStyle = pg;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 22 sharp dapple spots — brighter, more variation
+  for (let i = 0; i < 22; i++) {
+    const baseX = ((i % 6) + 0.5) * (w / 6) + (Math.floor(i / 6) % 2) * w * 0.08;
+    const baseY = (Math.floor(i / 6) + 0.5) * (h / 4);
+    const orbitR = w * 0.025 + (i % 3) * w * 0.013;
+    const speed  = 0.26 + (i % 5) * 0.06;
     const phase  = i * 0.52;
     const x = baseX + Math.cos(time * speed + phase) * orbitR;
-    const y = baseY + Math.sin(time * speed + phase) * orbitR * 0.52;
-    const rx = 20 + (i % 3) * 12;
-    const ry = rx * (2.0 + Math.sin(time * 0.5 + i) * 0.3);
-    const angle = Math.cos(time * speed + phase) * 0.14;
-    const op = 0.038 + Math.sin(time * 0.75 + i * 0.65) * 0.018;
+    const y = baseY + Math.sin(time * speed + phase) * orbitR * 0.50;
+    const rx = 18 + (i % 4) * 14;
+    const ry = rx * (1.8 + Math.sin(time * 0.5 + i) * 0.4);
+    const angle = Math.cos(time * speed + phase) * 0.16;
+    const op = 0.062 + Math.sin(time * 0.75 + i * 0.65) * 0.028;
+    const r1 = i % 4 === 0 ? 160 : 88;
+    const g1 = i % 4 === 0 ? 255 : 252;
+    const b1 = i % 4 === 0 ? 80  : 160;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.scale(1, ry / rx);
     const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-    gr.addColorStop(0, `rgba(88,252,160,${(op * 2.5).toFixed(4)})`);
+    gr.addColorStop(0,   `rgba(${r1},${g1},${b1},${(op * 2.8).toFixed(4)})`);
     gr.addColorStop(0.5, `rgba(45,220,110,${op.toFixed(4)})`);
-    gr.addColorStop(1, `rgba(10,185,75,0)`);
+    gr.addColorStop(1,   `rgba(10,185,75,0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
     ctx.restore();
@@ -514,109 +550,127 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
 }
 
 function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Breathing central glow — expands and contracts like a slow heartbeat
+  // Static star field — 95 tiny stars, each twinkling at its own rate
+  for (let i = 0; i < 95; i++) {
+    const sx = w * ((i * 0.6180) % 1.0);
+    const sy = h * ((i * 0.3819) % 1.0);
+    const twinkle = Math.sin(time * (0.4 + (i % 7) * 0.14) + i * 1.9) * 0.5 + 0.5;
+    const op = 0.08 + twinkle * 0.58;
+    const r  = 0.6 + (i % 3) * 0.55;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${215 + (i * 17) % 35},${195 + (i * 13) % 50},255,${op.toFixed(4)})`;
+    ctx.fill();
+  }
+
+  // Breathing central glow — slow deep pulse
   const breathe = (Math.sin(time * 0.32) + 1) / 2;
-  const breatheR = Math.min(w, h) * (0.52 + breathe * 0.22);
-  const breatheOp = 0.07 + breathe * 0.11;
+  const breatheR = Math.min(w, h) * (0.55 + breathe * 0.26);
+  const breatheOp = 0.08 + breathe * 0.14;
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, breatheR);
-  bg.addColorStop(0,   `rgba(178,8,252,${(breatheOp * 1.5).toFixed(4)})`);
-  bg.addColorStop(0.4, `rgba(118,18,218,${breatheOp.toFixed(4)})`);
-  bg.addColorStop(1,   `rgba(68,0,180,0)`);
+  bg.addColorStop(0,   `rgba(195,8,255,${(breatheOp * 1.6).toFixed(4)})`);
+  bg.addColorStop(0.4, `rgba(130,20,235,${breatheOp.toFixed(4)})`);
+  bg.addColorStop(1,   `rgba(70,0,195,0)`);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Smaller accent nebulae
+  // 4 accent nebulae — more vivid colours
   const nebulae: [number,number,number,number,number,number,number,number][] = [
-    [0.20, 0.25, 0.32, 178, 8, 252, 78, 8],
-    [0.75, 0.55, 0.36, 118, 18, 252, 58, 0],
-    [0.45, 0.78, 0.28, 198, 58, 252, 108, 28],
-    [0.85, 0.20, 0.24, 85,  5, 218,  40, 0],
+    [0.20, 0.25, 0.34, 190, 8, 255, 90, 8],
+    [0.78, 0.52, 0.38, 100, 20, 255, 48, 0],
+    [0.42, 0.75, 0.30, 220, 65, 255, 120, 30],
+    [0.86, 0.18, 0.26, 70,  5, 230,  28, 0],
   ];
   for (let i = 0; i < nebulae.length; i++) {
     const [nx, ny, nr, r1, g1, b1, r2, g2] = nebulae[i]!;
-    const pulse = 1 + Math.sin(time * 0.82 + i * 1.5) * 0.10;
+    const pulse  = 1 + Math.sin(time * 0.82 + i * 1.5) * 0.12;
     const radius = nr * Math.min(w, h) * pulse;
-    const op = 0.14 + Math.sin(time * 0.72 + i * 0.9) * 0.050;
+    const op     = 0.17 + Math.sin(time * 0.72 + i * 0.9) * 0.062;
     const gr = ctx.createRadialGradient(nx * w, ny * h, 0, nx * w, ny * h, radius);
-    gr.addColorStop(0, `rgba(${r1},${g1},${b1},${(op * 1.6).toFixed(4)})`);
+    gr.addColorStop(0,   `rgba(${r1},${g1},${b1},${(op * 1.8).toFixed(4)})`);
     gr.addColorStop(0.4, `rgba(${r2},${g2},${b1},${op.toFixed(4)})`);
-    gr.addColorStop(1, `rgba(${r2},${g2},${b1},0)`);
+    gr.addColorStop(1,   `rgba(${r2},${g2},${b1},0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, w, h);
   }
 
-  // Shooting stars — deterministic slots so stars appear, travel, fade
-  const NUM_STARS = 6;
-  const PERIOD = 5.8;
-  const LIFESPAN = PERIOD * 0.22;
+  // 9 shooting star slots — faster, brighter, longer tails
+  const NUM_STARS = 9;
+  const PERIOD    = 4.2;
+  const LIFESPAN  = PERIOD * 0.20;
   for (let s = 0; s < NUM_STARS; s++) {
     const slotTime = (time + s * (PERIOD / NUM_STARS)) % PERIOD;
     if (slotTime > LIFESPAN) continue;
     const prog = slotTime / LIFESPAN;
-    const fade = prog < 0.18 ? prog / 0.18 : 1 - (prog - 0.18) / 0.82;
-    const startX = w * (0.08 + (s * 0.165) % 0.84);
-    const startY = h * (0.04 + (s * 0.12) % 0.38);
-    const angle  = 0.22 + (s * 0.11) % 0.28;
-    const travelDist = w * 0.24 * prog;
-    const x = startX + Math.cos(angle) * travelDist;
-    const y = startY + Math.sin(angle) * travelDist;
-    const tailLen = w * 0.13;
-    const op = fade * 0.80;
+    const fade = prog < 0.14 ? prog / 0.14 : 1 - (prog - 0.14) / 0.86;
+    const startX = w * (0.06 + (s * 0.145) % 0.88);
+    const startY = h * (0.03 + (s * 0.11) % 0.44);
+    const angle  = 0.18 + (s * 0.095) % 0.34;
+    const x      = startX + Math.cos(angle) * w * 0.30 * prog;
+    const y      = startY + Math.sin(angle) * w * 0.30 * prog;
+    const tail   = w * 0.18;
+    const op     = fade * 0.92;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
-    const sg = ctx.createLinearGradient(-tailLen, 0, 0, 0);
-    sg.addColorStop(0,   `rgba(190,150,255,0)`);
-    sg.addColorStop(0.5, `rgba(220,190,255,${(op * 0.38).toFixed(4)})`);
+    const sg = ctx.createLinearGradient(-tail, 0, 0, 0);
+    sg.addColorStop(0,   `rgba(185,145,255,0)`);
+    sg.addColorStop(0.45,`rgba(225,195,255,${(op * 0.50).toFixed(4)})`);
     sg.addColorStop(1,   `rgba(255,255,255,${op.toFixed(4)})`);
     ctx.fillStyle = sg;
-    ctx.fillRect(-tailLen, -1.4, tailLen, 2.8);
-    // Star head glow
-    const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 5);
+    ctx.fillRect(-tail, -2.0, tail, 4.0);
+    const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, 8);
     hg.addColorStop(0, `rgba(255,255,255,${op.toFixed(4)})`);
-    hg.addColorStop(1, `rgba(200,180,255,0)`);
+    hg.addColorStop(1, `rgba(210,180,255,0)`);
     ctx.fillStyle = hg;
-    ctx.fillRect(-5, -5, 10, 10);
+    ctx.fillRect(-8, -8, 16, 16);
     ctx.restore();
   }
 }
 
 function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
-  // Sun drifts left/right with mouse — rays swing with it
-  const sunX = w * (0.5 + (mx - 0.5) * 0.6);
+  // Fixed sun — no mouse interaction
+  const sunX = w * 0.5;
   const sunY = h * 1.02;
+  const diag = Math.sqrt(w * w + h * h);
 
-  // Strong ambient glow from sun at horizon
-  const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.0);
-  ambient.addColorStop(0,    `rgba(252,148,28,0.72)`);
-  ambient.addColorStop(0.22, `rgba(252,88,128,0.44)`);
-  ambient.addColorStop(0.50, `rgba(178,38,218,0.16)`);
-  ambient.addColorStop(1,    `rgba(178,38,218,0)`);
+  // Rich multi-layer ambient — orange core fading through pink to deep violet
+  const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.15);
+  ambient.addColorStop(0,    `rgba(255,172,24,0.85)`);
+  ambient.addColorStop(0.16, `rgba(255,110,30,0.65)`);
+  ambient.addColorStop(0.34, `rgba(252,65,120,0.42)`);
+  ambient.addColorStop(0.58, `rgba(160,30,210,0.18)`);
+  ambient.addColorStop(1,    `rgba(80,0,180,0)`);
   ctx.fillStyle = ambient;
   ctx.fillRect(0, 0, w, h);
 
-  // Horizon glow band
-  const hz = ctx.createLinearGradient(0, h * 0.60, 0, h * 0.85);
-  hz.addColorStop(0,   `rgba(255,120,30,0)`);
-  hz.addColorStop(0.4, `rgba(255,145,40,0.09)`);
-  hz.addColorStop(0.7, `rgba(255,180,55,0.07)`);
-  hz.addColorStop(1,   `rgba(255,120,30,0)`);
+  // Pulsing horizon band
+  const hzOp = 0.10 + Math.sin(time * 0.55) * 0.040;
+  const hz = ctx.createLinearGradient(0, h * 0.52, 0, h);
+  hz.addColorStop(0,   `rgba(255,130,30,0)`);
+  hz.addColorStop(0.35,`rgba(255,165,45,${hzOp.toFixed(4)})`);
+  hz.addColorStop(0.65,`rgba(255,210,65,${(hzOp * 0.7).toFixed(4)})`);
+  hz.addColorStop(1,   `rgba(255,140,30,0)`);
   ctx.fillStyle = hz;
-  ctx.fillRect(0, h * 0.60, w, h * 0.25);
+  ctx.fillRect(0, h * 0.52, w, h * 0.48);
 
-  // Crepuscular rays — dramatically increased opacity
-  const numRays = 16;
-  const sunDiag = Math.sqrt(w * w + h * h);
-  const arcCenter = -Math.PI * 0.92;
-  const arcSpan   =  Math.PI * 0.84;
+  // 20 crepuscular rays — wide spread, alternating bright/subtle
+  const numRays = 20;
+  const arcCenter = -Math.PI * 0.95;
+  const arcSpan   =  Math.PI * 0.90;
   for (let i = 0; i < numRays; i++) {
     const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
-    const wobble    = Math.sin(time * 0.80 + i * 1.4) * 0.038;
+    const wobble    = Math.sin(time * 0.68 + i * 1.3) * 0.034;
     const angle     = baseAngle + wobble;
-    const len       = sunDiag * 2.4;
-    const halfW     = len * (0.044 + (i % 3) * 0.016);
-    const op        = 0.120 + Math.sin(time * 0.65 + i * 1.1) * 0.042;
-    drawSoftRay(ctx, sunX, sunY, angle, len, halfW, 255, 190, 70, op);
+    const isBright  = i % 3 !== 2;
+    const halfW     = diag * (isBright ? 0.022 + (i % 4) * 0.010 : 0.055 + (i % 3) * 0.020);
+    const op        = isBright
+      ? 0.160 + Math.sin(time * 0.62 + i * 1.2) * 0.055
+      : 0.075 + Math.sin(time * 0.52 + i * 0.9) * 0.028;
+    const rC = isBright ? 255 : 255;
+    const gC = isBright ? 185 : 145;
+    const bC = isBright ? 55  : 90;
+    drawSoftRay(ctx, sunX, sunY, angle, diag * 2.6, halfW, rC, gC, bC, op);
   }
 }
 
