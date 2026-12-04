@@ -386,12 +386,11 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
     drawSoftRay(ctx, srcX, srcY, angle, diag * 2.4, halfW, 204, 177, 115, op);
   }
 
-  // 65 gold motes drifting slowly downward — like suspended dust in cathedral light
+  // 65 gold motes — fixed positions, gentle vertical oscillation only (no drift)
   for (let i = 0; i < 65; i++) {
     const motX    = w * (((i * 0.6180) % 1.0) * 0.88 + 0.06);
-    const cycleLen = 7 + (i % 8) * 1.1;
-    const phase   = (i * 0.38) % 1.0;
-    const motY    = h * ((time / cycleLen + phase) % 1.0);
+    const baseY   = h * (((i * 0.3819) % 1.0) * 0.88 + 0.06);
+    const motY    = baseY + Math.sin(time * 0.35 + i * 1.7) * h * 0.018;
     const twinkle = Math.sin(time * (0.9 + (i % 6) * 0.22) + i * 2.4) * 0.5 + 0.5;
     if (twinkle < 0.14) continue;
     const sOp = ((twinkle - 0.14) / 0.86) * 0.60;
@@ -454,24 +453,26 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   if (hasFilter) ctx.filter = "blur(20px)";
   const eCol = "34,211,238";
   const mCol = "6,182,212";
-  // 12 main beams — brighter and more numerous than before
+  // 12 main beams spread across horizontal positions for even coverage
+  const mainBeamXPositions = [0.08, 0.20, 0.32, 0.44, 0.50, 0.56, 0.62, 0.68, 0.76, 0.82, 0.90, 0.96];
   for (let i = 0; i < 12; i++) {
     const angle   = (-14 + i * 2.6) * (Math.PI / 180);
     const stripH  = 20 + (i % 5) * 10;
     const opacity = 0.095 + (i % 3) * 0.032;
     const cy      = h * (0.03 + i * 0.09) + Math.sin(time * 0.38 + i * 0.9) * 26;
-    drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
+    const cx      = mainBeamXPositions[i] ?? 0.5;
+    drawBeam(ctx, w, cx, cy, angle, stripH, opacity,
       (o) => `rgba(${eCol},${o.toFixed(4)})`,
       (o) => `rgba(${mCol},${o.toFixed(4)})`,
       hasFilter);
   }
-  // Scatter beams at different horizontal positions
+  // Scatter beams at different horizontal positions — symmetric pairs
   const blFill = [
-    [0.12, 0.72,  9, 18, 0.070],
-    [0.88, 0.72,  9, 18, 0.070],
-    [0.05, 0.84, 11, 22, 0.078],
-    [0.95, 0.84, 11, 22, 0.078],
-    [0.50, 0.93, 10, 16, 0.062],
+    [0.15, 0.72,  9, 18, 0.070],
+    [0.85, 0.72,  9, 18, 0.070],
+    [0.30, 0.82, 11, 22, 0.078],
+    [0.70, 0.82, 11, 22, 0.078],
+    [0.50, 0.90, 10, 16, 0.062],
   ] as const;
   for (const [cx, cyF, deg, sH, op] of blFill) {
     const cy = h * cyF + Math.sin(time * 0.28 + cx * 11) * 14;
@@ -505,42 +506,52 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   const srcY = -h * 0.22;
   const diag = Math.sqrt(w * w + h * h);
 
-  // 20 narrow light shafts — sun filtering through leaf canopy
-  const numRays = 20;
+  // Ambient green-gold canopy glow — warm overhead wash
+  const ambOp = 0.14 + Math.sin(time * 0.22) * 0.04;
+  const amb = ctx.createRadialGradient(w * 0.4, 0, 0, w * 0.4, 0, h * 1.1);
+  amb.addColorStop(0,   `rgba(120,210,80,${(ambOp * 1.5).toFixed(4)})`);
+  amb.addColorStop(0.3, `rgba(80,180,60,${ambOp.toFixed(4)})`);
+  amb.addColorStop(0.7, `rgba(40,140,50,${(ambOp * 0.4).toFixed(4)})`);
+  amb.addColorStop(1,   `rgba(20,100,30,0)`);
+  ctx.fillStyle = amb;
+  ctx.fillRect(0, 0, w, h);
+
+  // 18 wide sun shafts — clearly visible through leaf canopy
+  const numRays = 18;
   const center  = -Math.PI * 0.60;
-  const span    =  Math.PI * 0.22;
+  const span    =  Math.PI * 0.26;
   for (let i = 0; i < numRays; i++) {
     const baseAngle = center + (i / (numRays - 1)) * span;
     const wobble    = Math.sin(time * 0.28 + i * 1.5) * 0.018;
     const angle     = baseAngle + wobble;
-    const isShaft   = i % 3 !== 1;
-    const halfW     = diag * (isShaft ? 0.006 + (i % 4) * 0.003 : 0.016 + (i % 3) * 0.008);
-    const op        = isShaft
-      ? 0.058 + Math.sin(time * 0.45 + i * 1.2) * 0.022
-      : 0.028 + Math.sin(time * 0.35 + i * 0.9) * 0.012;
+    const isBright  = i % 4 === 0;
+    const halfW     = diag * (isBright ? 0.065 + (i % 3) * 0.025 : 0.022 + (i % 5) * 0.012);
+    const op        = isBright
+      ? 0.11 + Math.sin(time * 0.45 + i * 1.2) * 0.04
+      : 0.055 + Math.sin(time * 0.35 + i * 0.9) * 0.022;
     const isWarm    = i % 4 < 2;
-    const rC        = isWarm ? 210 : 160;
-    const gC        = isWarm ? 228 : 242;
-    const bC        = isWarm ? 100 : 118;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.0, halfW, rC, gC, bC, op);
+    const rC        = isWarm ? 215 : 165;
+    const gC        = isWarm ? 235 : 248;
+    const bC        = isWarm ? 90  : 110;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.1, halfW, rC, gC, bC, op);
   }
 
-  // 30 caustic leaf-dapple spots — bright, gently swaying specks
-  for (let i = 0; i < 30; i++) {
+  // 35 caustic leaf-dapple spots — bright, gently swaying specks
+  for (let i = 0; i < 35; i++) {
     const sx = w * (((i * 0.618) % 1.0) * 0.86 + 0.07);
     const baseY = h * (((i * 0.382) % 1.0) * 0.88 + 0.06);
     const sy = baseY + Math.sin(time * (0.25 + (i % 5) * 0.10) + i * 1.6) * h * 0.014;
     const flicker = Math.sin(time * (0.65 + (i % 7) * 0.16) + i * 2.3) * 0.5 + 0.5;
     if (flicker < 0.18) continue;
-    const sOp = (flicker - 0.18) / 0.82 * 0.48;
-    const sr = 2.0 + (i % 5) * 1.5;
+    const sOp = (flicker - 0.18) / 0.82 * 0.60;
+    const sr = 2.5 + (i % 5) * 2.0;
     const isWarm = i % 3 === 0;
-    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 2.8);
-    sg.addColorStop(0,   `rgba(${isWarm ? 240 : 190},${isWarm ? 238 : 255},${isWarm ? 128 : 152},${sOp.toFixed(4)})`);
-    sg.addColorStop(0.5, `rgba(80,210,110,${(sOp * 0.28).toFixed(4)})`);
+    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3.0);
+    sg.addColorStop(0,   `rgba(${isWarm ? 245 : 195},${isWarm ? 245 : 255},${isWarm ? 120 : 145},${sOp.toFixed(4)})`);
+    sg.addColorStop(0.4, `rgba(90,220,115,${(sOp * 0.35).toFixed(4)})`);
     sg.addColorStop(1,   `rgba(40,170,70,0)`);
     ctx.fillStyle = sg;
-    ctx.fillRect(sx - sr * 2.8, sy - sr * 2.8, sr * 5.6, sr * 5.6);
+    ctx.fillRect(sx - sr * 3.0, sy - sr * 3.0, sr * 6.0, sr * 6.0);
   }
 }
 
@@ -576,18 +587,15 @@ function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.fillRect(0, 0, w, h);
   }
 
-  // Constellation lines — faint connecting lines drawn beneath the stars
-  // Star positions follow golden ratio: sx = w*((i*0.618)%1), sy = h*((i*0.3819)%1)
-  // Pairs selected for geometric proximity (~0.08–0.13 of canvas apart)
+  // Constellation lines — 3 small separate groupings spread across the canvas
+  // Star positions: sx=w*((i*0.618)%1), sy=h*((i*0.3819)%1)
+  // Upper-right: 3(0.854,0.146)→11(0.798,0.201)→6(0.708,0.291)→14(0.652,0.346)
+  // Center:      1(0.618,0.382)→9(0.562,0.437)→4(0.472,0.528)→12(0.416,0.583)
+  // Lower-left:  10(0.180,0.819)→2(0.236,0.764)→7(0.326,0.673)
   const constellEdges: [number,number][] = [
-    // Upper-right cluster (Lyra-like triangle)
-    [3, 11], [11, 8], [8, 3],
-    // Central arc (Orion-belt-like)
-    [9, 1], [1, 6], [6, 11],
-    // Lower-left reach (Scorpius-tail-like chain)
-    [2, 10], [10, 7], [7, 12], [12, 4],
-    // Extra link connecting clusters
-    [1, 4],
+    [3, 11], [11, 6], [6, 14],
+    [1, 9],  [9, 4],  [4, 12],
+    [10, 2], [2, 7],
   ];
   ctx.save();
   ctx.lineWidth = 0.8;
@@ -667,13 +675,13 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   const sunY = h * 1.02;
   const diag = Math.sqrt(w * w + h * h);
 
-  // Rich multi-layer ambient — orange core fading through pink to deep violet
+  // Multi-layer ambient — warm orange core fading through burnt red to deep indigo
   const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.15);
-  ambient.addColorStop(0,    `rgba(255,172,24,0.85)`);
-  ambient.addColorStop(0.16, `rgba(255,110,30,0.65)`);
-  ambient.addColorStop(0.34, `rgba(252,65,120,0.42)`);
-  ambient.addColorStop(0.58, `rgba(160,30,210,0.18)`);
-  ambient.addColorStop(1,    `rgba(80,0,180,0)`);
+  ambient.addColorStop(0,    `rgba(255,165,20,0.82)`);
+  ambient.addColorStop(0.16, `rgba(240,100,28,0.60)`);
+  ambient.addColorStop(0.34, `rgba(200,65,38,0.28)`);
+  ambient.addColorStop(0.58, `rgba(100,30,55,0.10)`);
+  ambient.addColorStop(1,    `rgba(40,10,60,0)`);
   ctx.fillStyle = ambient;
   ctx.fillRect(0, 0, w, h);
 
