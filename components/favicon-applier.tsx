@@ -35,9 +35,14 @@ export function FaviconApplier() {
         if (apple) apple.href = url;
       } catch {}
     };
+    const onVisible = () => { if (document.visibilityState === "visible") apply(); };
     apply();
     window.addEventListener("atheles-theme-updated", apply);
-    return () => window.removeEventListener("atheles-theme-updated", apply);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("atheles-theme-updated", apply);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
   return null;
 }
