@@ -21,7 +21,7 @@ export async function POST(request: Request) {
           "image/svg+xml",
           "image/gif",
         ],
-        maximumSizeInBytes: 5 * 1024 * 1024,
+        maximumSizeInBytes: 20 * 1024 * 1024,
         tokenPayload: "admin-logo-upload",
       }),
       onUploadCompleted: async () => {},

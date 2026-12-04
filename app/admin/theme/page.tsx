@@ -165,8 +165,41 @@ export default function AdminThemePage() {
     setSaving(false);
   };
 
-  const uploadLogo = async (type: "default" | "hover" | "small", file: File) => {
-    if (file.size > 20 * 1024 * 1024) {
+  const compressImage = (file: File, maxMB = 2): Promise<File> => {
+    if (file.type === "image/svg+xml" || file.type === "image/gif") return Promise.resolve(file);
+    if (file.size <= maxMB * 1024 * 1024) return Promise.resolve(file);
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const maxDim = 2048;
+        if (w > maxDim || h > maxDim) {
+          const s = maxDim / Math.max(w, h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx2d = canvas.getContext("2d")!;
+        ctx2d.drawImage(img, 0, 0, w, h);
+        const outType = "image/webp";
+        const tryQ = (q: number) => {
+          canvas.toBlob((blob) => {
+            if (!blob) { resolve(file); return; }
+            if (blob.size > maxMB * 1024 * 1024 && q > 0.45) { tryQ(q - 0.15); return; }
+            resolve(new File([blob], file.name.replace(/\.[^.]+$/, ".webp"), { type: outType }));
+          }, outType, q);
+        };
+        tryQ(0.88);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  };
+
+  const uploadLogo = async (type: "default" | "hover" | "small", rawFile: File) => {
+    if (rawFile.size > 20 * 1024 * 1024) {
       setLogoError("logo must be under 20mb.");
       setTimeout(() => setLogoError(""), 4000);
       return;
@@ -174,7 +207,9 @@ export default function AdminThemePage() {
     setUploadingLogo(type);
     setLogoError("");
     try {
-      const ext = file.name.split(".").pop() || "png";
+      // Auto-compress anything over 1.5 MB (SVGs and GIFs skip)
+      const file = await compressImage(rawFile, 1.5);
+      const ext = file.name.split(".").pop() || "webp";
       const blob = await upload(`logo-${type}-${Date.now()}.${ext}`, file, {
         access: "public",
         handleUploadUrl: "/api/admin/theme/upload",
@@ -185,8 +220,16 @@ export default function AdminThemePage() {
         body: JSON.stringify({ logoUrl: blob.url, logoType: type }),
       });
       const d = await res.json();
-      if (d.theme) setTheme(d.theme);
-      else setLogoError(d.error || "failed to save logo.");
+      if (d.theme) {
+        setTheme(d.theme);
+        try {
+          localStorage.setItem("atheles-site-theme", JSON.stringify(d.theme));
+          localStorage.setItem("atheles-site-theme-ts", String(Date.now()));
+          window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
+        } catch {}
+      } else {
+        setLogoError(d.error || "failed to save logo.");
+      }
     } catch (err) {
       setLogoError(err instanceof Error ? err.message : "upload failed.");
       setTimeout(() => setLogoError(""), 4000);
