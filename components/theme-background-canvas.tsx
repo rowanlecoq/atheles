@@ -104,7 +104,13 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.15, 0.42],
     [0.50, 0.92, 1.08, 0.40, 178,148, 80, 0.12, 0.38],
   ]},
-  water: { base: "#020d1c", radial: [] },
+  water: { base: "#020d1c", radial: [
+    [0.50, 1.15, 1.08, 0.42,   0,118,218, 0.18, 0.44],
+    [0.50, 0.62, 0.70, 0.54,   0,178,228, 0.20, 0.44],
+    [0.50, 0.44, 0.58, 0.58,  38,228,252, 0.18, 0.42],
+    [0.75, 0.58, 0.62, 0.70,   0,118,212, 0.16, 0.42],
+    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.17, 0.42],
+  ]},
   tropical: { base: "#021408", radial: [
     [0.50, 0.92, 1.22, 0.54,   0,158, 68, 0.19, 0.44],
     [0.82, 0.70, 0.74, 0.56, 252,192, 18, 0.18, 0.42],
@@ -203,7 +209,13 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.25, 0.25, 0.68, 0.56, 215,190,128, 0.18, 0.40],
     [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.19, 0.42],
   ]},
-  water: { base: "#061c2e", radial: [] },
+  water: { base: "#061c2e", radial: [
+    [0.50, 1.22, 1.04, 0.42,   0,118,212, 0.21, 0.44],
+    [0.50, 0.62, 0.68, 0.52,   0,172,228, 0.23, 0.44],
+    [0.50, 0.44, 0.58, 0.58,  36,222,248, 0.22, 0.42],
+    [0.75, 0.58, 0.62, 0.70,   0,118,208, 0.19, 0.42],
+    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.21, 0.42],
+  ]},
   tropical: { base: "#081e0a", radial: [
     [0.50, 0.90, 1.20, 0.54,   4,142, 70, 0.22, 0.44],
     [0.80, 0.68, 0.74, 0.56, 252,188, 46, 0.22, 0.42],
@@ -388,33 +400,44 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Horizontal wavy bands — each band is segmented along a sine curve,
-  // so it bends with the wave while staying soft-edged via drawSoftRay.
-  const bands = [
-    { yFrac: 0.09, freq: 2.2, amp: 0.024, spd:  0.48, r: 140, g: 210, b: 255, op: 0.32, hw: 7  },
-    { yFrac: 0.21, freq: 1.7, amp: 0.030, spd: -0.40, r: 100, g: 185, b: 248, op: 0.28, hw: 8  },
-    { yFrac: 0.33, freq: 2.6, amp: 0.022, spd:  0.56, r:  70, g: 158, b: 235, op: 0.26, hw: 7  },
-    { yFrac: 0.46, freq: 1.4, amp: 0.028, spd: -0.50, r:  48, g: 135, b: 220, op: 0.24, hw: 8  },
-    { yFrac: 0.58, freq: 3.0, amp: 0.018, spd:  0.44, r:  30, g: 108, b: 200, op: 0.22, hw: 7  },
-    { yFrac: 0.70, freq: 1.9, amp: 0.020, spd: -0.36, r:  18, g:  85, b: 178, op: 0.20, hw: 6  },
-    { yFrac: 0.81, freq: 2.4, amp: 0.014, spd:  0.52, r:  10, g:  65, b: 155, op: 0.18, hw: 6  },
-    { yFrac: 0.91, freq: 1.6, amp: 0.010, spd: -0.42, r:   6, g:  48, b: 132, op: 0.16, hw: 5  },
+  const waves = [
+    { y: 0.22, amp: 0.028, freq: 1.4, spd:  0.48, r:  18, g:  65, b: 138, a: 0.20 },
+    { y: 0.35, amp: 0.022, freq: 1.9, spd: -0.58, r:  12, g:  52, b: 118, a: 0.26 },
+    { y: 0.48, amp: 0.017, freq: 2.4, spd:  0.42, r:   8, g:  40, b:  98, a: 0.32 },
+    { y: 0.62, amp: 0.012, freq: 3.0, spd: -0.50, r:   5, g:  30, b:  80, a: 0.38 },
+    { y: 0.75, amp: 0.009, freq: 3.6, spd:  0.35, r:   3, g:  22, b:  62, a: 0.44 },
+    { y: 0.87, amp: 0.006, freq: 4.2, spd: -0.28, r:   2, g:  15, b:  48, a: 0.50 },
   ];
-  const numSegs = 22;
-  for (const b of bands) {
-    for (let i = 0; i < numSegs; i++) {
-      const x1 = (i / numSegs) * w;
-      const x2 = ((i + 1) / numSegs) * w;
-      const y1    = h * b.yFrac + Math.sin((x1 / w) * Math.PI * b.freq * 2 + time * b.spd) * b.amp * h;
-      const y2    = h * b.yFrac + Math.sin((x2 / w) * Math.PI * b.freq * 2 + time * b.spd) * b.amp * h;
-      const angle = Math.atan2(y2 - y1, x2 - x1);
-      const len   = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-      const pulse = b.op + Math.sin(time * 0.55 + (x1 / w) * Math.PI * 4 + b.yFrac * 8) * 0.06;
-      // wide soft glow halo
-      drawSoftRay(ctx, x1, y1, angle, len, b.hw * 3.5, b.r, b.g, b.b, Math.max(0, pulse * 0.35));
-      // bright core
-      drawSoftRay(ctx, x1, y1, angle, len, b.hw, b.r + 30, Math.min(255, b.g + 20), Math.min(255, b.b + 5), Math.max(0, pulse));
+  for (const wave of waves) {
+    const baseY = wave.y * h;
+    ctx.beginPath();
+    ctx.moveTo(-2, h + 2);
+    ctx.lineTo(-2, baseY);
+    for (let px = 0; px <= w + 2; px += 4) {
+      const ny = baseY
+        + Math.sin((px / w) * Math.PI * wave.freq * 2 + time * wave.spd) * wave.amp * h
+        + Math.sin((px / w) * Math.PI * wave.freq * 3.0 + time * wave.spd * 0.65) * wave.amp * h * 0.38;
+      ctx.lineTo(px, ny);
     }
+    ctx.lineTo(w + 2, h + 2);
+    ctx.closePath();
+    const wg = ctx.createLinearGradient(0, baseY - wave.amp * h * 2, 0, baseY + wave.amp * h * 3);
+    wg.addColorStop(0,   `rgba(${Math.min(255,wave.r+12)},${Math.min(255,wave.g+18)},${Math.min(255,wave.b+14)},${(wave.a*0.75).toFixed(2)})`);
+    wg.addColorStop(0.2, `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
+    wg.addColorStop(1,   `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
+    ctx.fillStyle = wg;
+    ctx.fill();
+  }
+  for (let i = 0; i < 7; i++) {
+    const px = w * (0.08 + i * 0.13 + Math.sin(time * 0.42 + i * 1.9) * 0.07);
+    const py = h * (0.18 + (i % 4) * 0.17) + Math.cos(time * 0.58 + i * 2.1) * 14;
+    const sr = 7 + Math.sin(time * 1.1 + i) * 3;
+    const sop = 0.07 + Math.sin(time * 0.9 + i * 0.8) * 0.04;
+    const sg = ctx.createRadialGradient(px, py, 0, px, py, sr);
+    sg.addColorStop(0, `rgba(68,165,235,${(sop * 2.2).toFixed(4)})`);
+    sg.addColorStop(1, `rgba(28,115,195,0)`);
+    ctx.fillStyle = sg;
+    ctx.fillRect(px - sr, py - sr, sr * 2, sr * 2);
   }
 }
 
