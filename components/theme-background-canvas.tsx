@@ -96,7 +96,7 @@ type RLayer = readonly [number,number,number,number,number,number,number,number,
 type LStop  = readonly [number,number,number,number,number];
 
 // Soft ambient glows — alpha max 0.22, NOT solid blobs
-const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[] }> = {
+const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[]; sky?: LStop[] }> = {
   gold: { base: "#1c0e02", radial: [
     [0.50, 0.70, 1.40, 0.90, 215,162, 18, 0.20, 0.45],
     [0.50, 0.44, 0.88, 0.72, 238,192, 48, 0.17, 0.42],
@@ -128,18 +128,18 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.50, 0.36, 0.70, 0.62, 138, 28,252, 0.15, 0.42],
     [0.60, 0.88, 0.58, 0.52,  68,  4,218, 0.14, 0.40],
   ]},
-  sunset: { base: "#120010", radial: [
-    [0.50, 1.18, 1.12, 0.42, 252,138,  8, 0.18, 0.44],
-    [0.15, 0.08, 0.58, 0.54, 158, 38,242, 0.13, 0.42],
-    [0.85, 0.22, 0.68, 0.58, 252, 68,152, 0.13, 0.42],
-    [0.12, 0.50, 0.62, 0.58, 228, 28,128, 0.12, 0.40],
-    [0.85, 0.66, 0.58, 0.58, 252, 88,162, 0.11, 0.40],
-    [0.50, 0.50, 1.02, 0.30, 252,108, 12, 0.14, 0.40],
-  ], linear: [
-    [148, 38,242, 0.08, 0.00],
-    [148, 38,242, 0.00, 0.22],
-    [252,108, 12, 0.00, 0.65],
-    [252,138,  8, 0.10, 1.00],
+  sunset: { base: "#120010", sky: [
+    [ 20,  0, 42, 1.0, 0.00],
+    [ 68, 15, 50, 1.0, 0.32],
+    [112, 32, 18, 1.0, 0.64],
+    [158, 50,  4, 1.0, 1.00],
+  ], radial: [
+    [0.50, 1.18, 1.12, 0.42, 252,138,  8, 0.28, 0.44],
+    [0.15, 0.08, 0.58, 0.54, 158, 38,242, 0.20, 0.42],
+    [0.85, 0.22, 0.68, 0.58, 252, 68,152, 0.22, 0.42],
+    [0.12, 0.50, 0.62, 0.58, 228, 28,128, 0.18, 0.40],
+    [0.85, 0.66, 0.58, 0.58, 252, 88,162, 0.18, 0.40],
+    [0.50, 0.50, 1.02, 0.30, 252,108, 12, 0.24, 0.40],
   ]},
   snow: { base: "#040c26", radial: [
     [0.50, 1.18, 1.10, 0.44,  28, 78,208, 0.17, 0.44],
@@ -202,7 +202,7 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
   ]},
 };
 
-const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[] }> = {
+const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[]; sky?: LStop[] }> = {
   gold: { base: "#221202", radial: [
     [0.50, 0.70, 1.40, 0.90, 215,162, 18, 0.24, 0.45],
     [0.50, 0.44, 0.88, 0.72, 238,192, 48, 0.21, 0.42],
@@ -233,18 +233,18 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.50, 0.38, 0.68, 0.62, 123, 33,247, 0.17, 0.42],
     [0.60, 0.86, 0.56, 0.52,  63,  9,208, 0.16, 0.40],
   ]},
-  sunset: { base: "#1c0812", radial: [
-    [0.50, 1.18, 1.12, 0.42, 252,139, 16, 0.20, 0.44],
-    [0.15, 0.08, 0.58, 0.54, 152, 43,238, 0.14, 0.42],
-    [0.85, 0.22, 0.68, 0.58, 252, 73,152, 0.14, 0.42],
-    [0.12, 0.50, 0.62, 0.58, 226, 30,122, 0.13, 0.40],
-    [0.85, 0.66, 0.58, 0.58, 252, 95,162, 0.12, 0.40],
-    [0.50, 0.50, 1.02, 0.30, 252,112, 18, 0.16, 0.40],
-  ], linear: [
-    [148, 40,238, 0.09, 0.00],
-    [148, 40,238, 0.00, 0.22],
-    [252,112, 18, 0.00, 0.65],
-    [252,139, 16, 0.12, 1.00],
+  sunset: { base: "#1c0812", sky: [
+    [ 24,  2, 48, 1.0, 0.00],
+    [ 74, 18, 54, 1.0, 0.32],
+    [118, 36, 20, 1.0, 0.64],
+    [164, 54,  6, 1.0, 1.00],
+  ], radial: [
+    [0.50, 1.18, 1.12, 0.42, 252,139, 16, 0.30, 0.44],
+    [0.15, 0.08, 0.58, 0.54, 152, 43,238, 0.22, 0.42],
+    [0.85, 0.22, 0.68, 0.58, 252, 73,152, 0.24, 0.42],
+    [0.12, 0.50, 0.62, 0.58, 226, 30,122, 0.20, 0.40],
+    [0.85, 0.66, 0.58, 0.58, 252, 95,162, 0.20, 0.40],
+    [0.50, 0.50, 1.02, 0.30, 252,112, 18, 0.26, 0.40],
   ]},
   snow: { base: "#0c1c36", radial: [
     [0.50, 1.18, 1.10, 0.44,  36, 86,205, 0.21, 0.44],
@@ -309,8 +309,15 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
 
 function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, theme: ThemeKey, lightMode: boolean) {
   const T = lightMode ? LIGHT_BG[theme] : MOBILE_BG[theme];
-  ctx.fillStyle = T.base;
-  ctx.fillRect(0, 0, w, h);
+  if (T.sky) {
+    const sg = ctx.createLinearGradient(0, 0, 0, h);
+    for (const [r, g, b, a, pos] of T.sky) sg.addColorStop(pos, `rgba(${r},${g},${b},${a})`);
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    ctx.fillStyle = T.base;
+    ctx.fillRect(0, 0, w, h);
+  }
   for (const [cx, cy, rx, ry, r, g, b, a, fade] of T.radial) {
     const px = cx * w, py = cy * h;
     const prx = rx * w, pry = ry * h;
@@ -371,41 +378,48 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  for (let i = 0; i < 7; i++) {
-    const y = h * (0.08 + i * 0.14) + Math.sin(time * 0.9 + i * 1.3) * 32;
-    const bandH = 7 + i * 4;
-    const op = 0.038 + Math.sin(time * 1.1 + i * 0.9) * 0.018;
-    const g = ctx.createLinearGradient(0, y - bandH * 2, 0, y + bandH * 2);
-    g.addColorStop(0, `rgba(0,218,252,0)`);
-    g.addColorStop(0.4, `rgba(38,228,252,${op.toFixed(4)})`);
-    g.addColorStop(0.5, `rgba(78,245,252,${(op * 1.8).toFixed(4)})`);
-    g.addColorStop(0.6, `rgba(38,228,252,${op.toFixed(4)})`);
-    g.addColorStop(1, `rgba(0,218,252,0)`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, y - bandH * 2, w, bandH * 4);
+  const cols = 5, rows = 4;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const idx = row * cols + col;
+      const baseX = (col + 0.5) * (w / cols);
+      const baseY = (row + 0.5) * (h / rows);
+      const x = baseX + Math.sin(time * 0.75 + idx * 1.7) * w * 0.055
+                      + Math.cos(time * 0.50 + idx * 2.3) * w * 0.025;
+      const y = baseY + Math.cos(time * 0.60 + idx * 1.4) * h * 0.040
+                      + Math.sin(time * 0.80 + idx * 0.9) * h * 0.020;
+      const r = 28 + Math.sin(time * 1.1 + idx * 0.6) * 14;
+      const op = 0.040 + Math.sin(time * 0.90 + idx * 0.8) * 0.022;
+      const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(78,220,252,${(op * 2.2).toFixed(4)})`);
+      gr.addColorStop(0.5, `rgba(38,190,238,${op.toFixed(4)})`);
+      gr.addColorStop(1, `rgba(0,160,220,0)`);
+      ctx.fillStyle = gr;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
   }
 }
 
-function drawTropicalShafts(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const shafts = [0.15, 0.32, 0.50, 0.68, 0.85];
-  for (let i = 0; i < shafts.length; i++) {
-    const baseX = shafts[i]! * w + Math.sin(time * 0.55 + i * 1.1) * w * 0.015;
-    const topW = 5 + (i % 2) * 4;
-    const botW = 65 + i * 20;
-    const op = 0.055 + Math.sin(time * 1.0 + i * 0.8) * 0.022;
+function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
+  for (let i = 0; i < 18; i++) {
+    const baseX = ((i % 6) + 0.5) * (w / 6);
+    const baseY = (Math.floor(i / 6) + 0.5) * (h / 3);
+    const x = baseX + Math.sin(time * 0.45 + i * 1.6) * w * 0.045;
+    const y = baseY + Math.cos(time * 0.38 + i * 1.2) * h * 0.030;
+    const rx = 20 + (i % 3) * 12;
+    const ry = rx * (2.2 + Math.sin(time * 0.5 + i) * 0.4);
+    const angle = -0.25 + Math.sin(time * 0.2 + i * 0.7) * 0.12;
+    const op = 0.038 + Math.sin(time * 0.75 + i * 0.65) * 0.020;
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(baseX - topW, 0);
-    ctx.lineTo(baseX + topW, 0);
-    ctx.lineTo(baseX + botW, h);
-    ctx.lineTo(baseX - botW, h);
-    ctx.closePath();
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, `rgba(55,252,158,${(op * 1.6).toFixed(4)})`);
-    g.addColorStop(0.45, `rgba(28,232,138,${op.toFixed(4)})`);
-    g.addColorStop(1, `rgba(0,198,98,0)`);
-    ctx.fillStyle = g;
-    ctx.fill();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(1, ry / rx);
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, `rgba(88,252,160,${(op * 2.5).toFixed(4)})`);
+    gr.addColorStop(0.5, `rgba(45,220,110,${op.toFixed(4)})`);
+    gr.addColorStop(1, `rgba(10,185,75,0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
     ctx.restore();
   }
 }
@@ -627,7 +641,7 @@ function drawThemeEffects(ctx: CanvasRenderingContext2D, w: number, h: number, t
   switch (theme) {
     case "gold":        drawGoldShimmer(ctx, w, h, time);    break;
     case "water":       drawWaterCaustics(ctx, w, h, time);  break;
-    case "tropical":    drawTropicalShafts(ctx, w, h, time); break;
+    case "tropical":    drawTropicalDapples(ctx, w, h, time); break;
     case "midnight":    drawMidnightNebula(ctx, w, h, time); break;
     case "sunset":      drawSunsetGlow(ctx, w, h, time);     break;
     case "hearts":      drawHeartGlow(ctx, w, h, time);      break;
