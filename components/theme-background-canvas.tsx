@@ -391,26 +391,29 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   // Horizontal wavy bands — each band is segmented along a sine curve,
   // so it bends with the wave while staying soft-edged via drawSoftRay.
   const bands = [
-    { yFrac: 0.08, freq: 2.2, amp: 0.024, spd:  0.48, r: 32, g: 155, b: 248, op: 0.085, hw: 13 },
-    { yFrac: 0.21, freq: 1.7, amp: 0.030, spd: -0.40, r: 24, g: 132, b: 230, op: 0.078, hw: 15 },
-    { yFrac: 0.34, freq: 2.6, amp: 0.022, spd:  0.56, r: 16, g: 108, b: 212, op: 0.072, hw: 12 },
-    { yFrac: 0.47, freq: 1.4, amp: 0.028, spd: -0.50, r: 10, g:  85, b: 192, op: 0.075, hw: 14 },
-    { yFrac: 0.60, freq: 3.0, amp: 0.018, spd:  0.44, r:  7, g:  65, b: 170, op: 0.068, hw: 12 },
-    { yFrac: 0.72, freq: 1.9, amp: 0.020, spd: -0.36, r:  5, g:  50, b: 148, op: 0.062, hw: 13 },
-    { yFrac: 0.84, freq: 2.4, amp: 0.014, spd:  0.52, r:  3, g:  38, b: 128, op: 0.055, hw: 11 },
-    { yFrac: 0.94, freq: 1.6, amp: 0.010, spd: -0.42, r:  2, g:  28, b: 108, op: 0.048, hw: 10 },
+    { yFrac: 0.09, freq: 2.2, amp: 0.024, spd:  0.48, r: 140, g: 210, b: 255, op: 0.32, hw: 7  },
+    { yFrac: 0.21, freq: 1.7, amp: 0.030, spd: -0.40, r: 100, g: 185, b: 248, op: 0.28, hw: 8  },
+    { yFrac: 0.33, freq: 2.6, amp: 0.022, spd:  0.56, r:  70, g: 158, b: 235, op: 0.26, hw: 7  },
+    { yFrac: 0.46, freq: 1.4, amp: 0.028, spd: -0.50, r:  48, g: 135, b: 220, op: 0.24, hw: 8  },
+    { yFrac: 0.58, freq: 3.0, amp: 0.018, spd:  0.44, r:  30, g: 108, b: 200, op: 0.22, hw: 7  },
+    { yFrac: 0.70, freq: 1.9, amp: 0.020, spd: -0.36, r:  18, g:  85, b: 178, op: 0.20, hw: 6  },
+    { yFrac: 0.81, freq: 2.4, amp: 0.014, spd:  0.52, r:  10, g:  65, b: 155, op: 0.18, hw: 6  },
+    { yFrac: 0.91, freq: 1.6, amp: 0.010, spd: -0.42, r:   6, g:  48, b: 132, op: 0.16, hw: 5  },
   ];
-  const numSegs = 20;
+  const numSegs = 22;
   for (const b of bands) {
     for (let i = 0; i < numSegs; i++) {
       const x1 = (i / numSegs) * w;
       const x2 = ((i + 1) / numSegs) * w;
-      const y1  = h * b.yFrac + Math.sin((x1 / w) * Math.PI * b.freq * 2 + time * b.spd) * b.amp * h;
-      const y2  = h * b.yFrac + Math.sin((x2 / w) * Math.PI * b.freq * 2 + time * b.spd) * b.amp * h;
+      const y1    = h * b.yFrac + Math.sin((x1 / w) * Math.PI * b.freq * 2 + time * b.spd) * b.amp * h;
+      const y2    = h * b.yFrac + Math.sin((x2 / w) * Math.PI * b.freq * 2 + time * b.spd) * b.amp * h;
       const angle = Math.atan2(y2 - y1, x2 - x1);
       const len   = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-      const pOp   = b.op + Math.sin(time * 0.55 + (x1 / w) * Math.PI * 4) * 0.020;
-      drawSoftRay(ctx, x1, y1, angle, len, b.hw, b.r, b.g, b.b, Math.max(0, pOp));
+      const pulse = b.op + Math.sin(time * 0.55 + (x1 / w) * Math.PI * 4 + b.yFrac * 8) * 0.06;
+      // wide soft glow halo
+      drawSoftRay(ctx, x1, y1, angle, len, b.hw * 3.5, b.r, b.g, b.b, Math.max(0, pulse * 0.35));
+      // bright core
+      drawSoftRay(ctx, x1, y1, angle, len, b.hw, b.r + 30, Math.min(255, b.g + 20), Math.min(255, b.b + 5), Math.max(0, pulse));
     }
   }
 }
