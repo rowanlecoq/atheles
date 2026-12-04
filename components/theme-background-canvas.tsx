@@ -104,13 +104,13 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.75, 0.60, 0.56, 0.60, 198,148,  8, 0.15, 0.42],
     [0.50, 0.92, 1.08, 0.40, 188,128,  4, 0.12, 0.38],
   ]},
-  water: { base: "#020d1c", radial: [
-    [0.50, 1.15, 1.08, 0.42,   0,118,218, 0.18, 0.44],
-    [0.50, 0.62, 0.70, 0.54,   0,178,228, 0.20, 0.44],
-    [0.50, 0.44, 0.58, 0.58,  38,228,252, 0.18, 0.42],
-    [0.75, 0.58, 0.62, 0.70,   0,118,212, 0.16, 0.42],
-    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.17, 0.42],
-  ]},
+  water: { base: "#020d1c", sky: [
+    [125, 198, 235, 1.0, 0.00],
+    [ 68, 138, 192, 1.0, 0.26],
+    [ 35,  90, 155, 1.0, 0.44],
+    [ 15,  56, 112, 1.0, 0.62],
+    [  4,  25,  68, 1.0, 1.00],
+  ], radial: []},
   tropical: { base: "#021408", radial: [
     [0.50, 0.92, 1.22, 0.54,   0,158, 68, 0.19, 0.44],
     [0.82, 0.70, 0.74, 0.56, 252,192, 18, 0.18, 0.42],
@@ -209,13 +209,13 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.25, 0.25, 0.68, 0.56, 252,212, 78, 0.18, 0.40],
     [0.75, 0.60, 0.56, 0.60, 198,148,  8, 0.19, 0.42],
   ]},
-  water: { base: "#061c2e", radial: [
-    [0.50, 1.22, 1.04, 0.42,   0,118,212, 0.21, 0.44],
-    [0.50, 0.62, 0.68, 0.52,   0,172,228, 0.23, 0.44],
-    [0.50, 0.44, 0.58, 0.58,  36,222,248, 0.22, 0.42],
-    [0.75, 0.58, 0.62, 0.70,   0,118,208, 0.19, 0.42],
-    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.21, 0.42],
-  ]},
+  water: { base: "#061c2e", sky: [
+    [132, 205, 238, 1.0, 0.00],
+    [ 75, 148, 198, 1.0, 0.26],
+    [ 40,  98, 162, 1.0, 0.44],
+    [ 18,  62, 118, 1.0, 0.62],
+    [  6,  28,  72, 1.0, 1.00],
+  ], radial: []},
   tropical: { base: "#081e0a", radial: [
     [0.50, 0.90, 1.20, 0.54,   4,142, 70, 0.22, 0.44],
     [0.80, 0.68, 0.74, 0.56, 252,188, 46, 0.22, 0.42],
@@ -340,29 +340,28 @@ function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, the
   }
 }
 
-function drawSoftRayBlobs(
+// Soft ray via rotated linear gradient — bell-curve profile perpendicular to ray.
+// Source and tip are both off-canvas so NO hard edges are ever visible.
+function drawSoftRay(
   ctx: CanvasRenderingContext2D,
   fromX: number, fromY: number,
-  angle: number, rayLen: number,
-  r0: number, g0: number, b0: number,
-  r1: number, g1: number, b1: number,
-  baseOp: number,
+  angle: number, len: number, halfW: number,
+  r: number, g: number, b: number, op: number,
 ) {
-  const steps = 7;
-  for (let j = 0; j < steps; j++) {
-    const t = (j + 0.3) / steps;
-    const dist = rayLen * t;
-    const bx = fromX + Math.cos(angle) * dist;
-    const by = fromY + Math.sin(angle) * dist;
-    const blobR = dist * 0.13 + 12;
-    const op = baseOp * (1 - t * 0.72);
-    const gr = ctx.createRadialGradient(bx, by, 0, bx, by, blobR);
-    gr.addColorStop(0,    `rgba(${r0},${g0},${b0},${(op * 1.8).toFixed(4)})`);
-    gr.addColorStop(0.45, `rgba(${r1},${g1},${b1},${op.toFixed(4)})`);
-    gr.addColorStop(1,    `rgba(${r1},${g1},${b1},0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(bx - blobR, by - blobR, blobR * 2, blobR * 2);
-  }
+  ctx.save();
+  ctx.translate(fromX, fromY);
+  ctx.rotate(angle);  // +X now points along the ray
+  const grad = ctx.createLinearGradient(0, -halfW, 0, halfW);
+  grad.addColorStop(0.00, `rgba(${r},${g},${b},0)`);
+  grad.addColorStop(0.18, `rgba(${r},${g},${b},${(op * 0.28).toFixed(4)})`);
+  grad.addColorStop(0.40, `rgba(${r},${g},${b},${(op * 0.78).toFixed(4)})`);
+  grad.addColorStop(0.50, `rgba(${r},${g},${b},${op.toFixed(4)})`);
+  grad.addColorStop(0.60, `rgba(${r},${g},${b},${(op * 0.78).toFixed(4)})`);
+  grad.addColorStop(0.82, `rgba(${r},${g},${b},${(op * 0.28).toFixed(4)})`);
+  grad.addColorStop(1.00, `rgba(${r},${g},${b},0)`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, -halfW, len, halfW * 2);
+  ctx.restore();
 }
 
 function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
@@ -383,72 +382,84 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, w, h);
   }
-  // Diagonal gold rays — soft blob chains from top-right, no hard edges
-  const numGoldRays = 8;
+  // Diagonal gold rays — rotated linear gradients, source above canvas, zero hard edges
+  const numGoldRays = 9;
   const srcX = w * 0.75, srcY = -h * 0.04;
+  const goldDiag = Math.sqrt(w * w + h * h);
   const goldCenter = -Math.PI * 0.88;
   const goldSpan   =  Math.PI * 0.65;
   for (let i = 0; i < numGoldRays; i++) {
     const baseAngle = goldCenter + (i / (numGoldRays - 1)) * goldSpan;
     const wobble    = Math.sin(time * 0.75 + i * 1.5) * 0.032;
     const angle     = baseAngle + wobble;
-    const rayLen    = h * (0.90 + (i % 3) * 0.12);
-    const op        = 0.065 + Math.sin(time * 0.65 + i * 1.0) * 0.028;
-    drawSoftRayBlobs(ctx, srcX, srcY, angle, rayLen, 255,245,140, 252,210,70, op);
+    const len       = goldDiag * 2.0;
+    const halfW     = len * (0.038 + (i % 3) * 0.011);
+    const op        = 0.030 + Math.sin(time * 0.65 + i * 1.0) * 0.012;
+    drawSoftRay(ctx, srcX, srcY, angle, len, halfW, 255, 232, 100, op);
   }
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Layered animated ocean waves
-  const layers = [
-    { yFrac: 0.60, amp: 0.032, freq: 2.4, spd:  0.65, r: 55, g: 158, b: 220, alpha: 0.14 },
-    { yFrac: 0.70, amp: 0.026, freq: 3.0, spd: -0.80, r: 32, g: 128, b: 205, alpha: 0.20 },
-    { yFrac: 0.80, amp: 0.019, freq: 2.0, spd:  0.55, r: 15, g: 100, b: 188, alpha: 0.26 },
-    { yFrac: 0.89, amp: 0.013, freq: 3.6, spd: -0.70, r:  6, g:  80, b: 170, alpha: 0.34 },
+  // Full ocean scene: animated wave layers across the whole canvas
+  const waves = [
+    { yFrac: 0.42, amp: 0.030, freq: 1.6, spd:  0.50, r: 72, g: 155, b: 215, a: 0.22 },
+    { yFrac: 0.52, amp: 0.024, freq: 2.0, spd: -0.62, r: 42, g: 115, b: 192, a: 0.28 },
+    { yFrac: 0.63, amp: 0.018, freq: 2.6, spd:  0.45, r: 22, g:  82, b: 165, a: 0.34 },
+    { yFrac: 0.74, amp: 0.013, freq: 3.2, spd: -0.52, r: 10, g:  58, b: 140, a: 0.40 },
+    { yFrac: 0.84, amp: 0.009, freq: 3.8, spd:  0.38, r:  5, g:  38, b: 108, a: 0.46 },
   ];
 
-  for (const lyr of layers) {
-    const baseY = lyr.yFrac * h;
+  for (const wave of waves) {
+    const baseY = wave.yFrac * h;
     ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let px = 0; px <= w; px += 3) {
+    ctx.moveTo(-2, h + 2);
+    ctx.lineTo(-2, baseY);
+    for (let px = 0; px <= w + 2; px += 3) {
       const ny = baseY
-        + Math.sin((px / w) * Math.PI * lyr.freq + time * lyr.spd) * lyr.amp * h
-        + Math.sin((px / w) * Math.PI * lyr.freq * 1.7 + time * lyr.spd * 0.6) * lyr.amp * h * 0.38;
+        + Math.sin((px / w) * Math.PI * wave.freq * 2 + time * wave.spd) * wave.amp * h
+        + Math.sin((px / w) * Math.PI * wave.freq * 3.1 + time * wave.spd * 0.68) * wave.amp * h * 0.4;
       ctx.lineTo(px, ny);
     }
-    ctx.lineTo(w, h);
+    ctx.lineTo(w + 2, h + 2);
     ctx.closePath();
-    ctx.fillStyle = `rgba(${lyr.r},${lyr.g},${lyr.b},${lyr.alpha})`;
+
+    // Gradient fill: lighter/brighter at crest, deeper blue below
+    const crestY = baseY - wave.amp * h * 1.8;
+    const wg = ctx.createLinearGradient(0, crestY, 0, h);
+    const cr = Math.min(255, wave.r + 32), cg = Math.min(255, wave.g + 42), cb = Math.min(255, wave.b + 18);
+    wg.addColorStop(0,    `rgba(${cr},${cg},${cb},${(wave.a * 0.85).toFixed(2)})`);
+    wg.addColorStop(0.10, `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
+    wg.addColorStop(1,    `rgba(${Math.max(0,wave.r-12)},${Math.max(0,wave.g-22)},${Math.max(0,wave.b-32)},${wave.a.toFixed(2)})`);
+    ctx.fillStyle = wg;
     ctx.fill();
+
+    // Foam highlight at each crest
+    const step = w / 28;
+    for (let px = 0; px <= w; px += step) {
+      const ny = baseY
+        + Math.sin((px / w) * Math.PI * wave.freq * 2 + time * wave.spd) * wave.amp * h
+        + Math.sin((px / w) * Math.PI * wave.freq * 3.1 + time * wave.spd * 0.68) * wave.amp * h * 0.4;
+      const fr = 4 + wave.yFrac * 7;
+      const fop = 0.10 + Math.sin(time * 1.4 + px * 0.09) * 0.045;
+      const fg = ctx.createRadialGradient(px, ny - 2, 0, px, ny, fr);
+      fg.addColorStop(0, `rgba(215,245,255,${(fop * 2.2).toFixed(4)})`);
+      fg.addColorStop(1, `rgba(170,220,248,0)`);
+      ctx.fillStyle = fg;
+      ctx.fillRect(px - fr, ny - fr * 1.4, fr * 2, fr * 2);
+    }
   }
 
-  // Sparkle highlights near wave crests
-  const topLayer = layers[0]!;
-  for (let i = 0; i < 14; i++) {
-    const px = ((i + 0.5) / 14) * w + Math.sin(time * 1.3 + i * 1.8) * w * 0.04;
-    const ny = topLayer.yFrac * h + Math.sin((px / w) * Math.PI * topLayer.freq + time * topLayer.spd) * topLayer.amp * h;
-    const y = ny - 8 + Math.cos(time * 1.0 + i * 2.3) * 10;
-    const r = 8 + Math.sin(time * 1.5 + i) * 4;
-    const op = 0.16 + Math.sin(time * 1.2 + i * 0.9) * 0.08;
-    const gr = ctx.createRadialGradient(px, y, 0, px, y, r);
-    gr.addColorStop(0, `rgba(195,242,255,${(op * 2.2).toFixed(4)})`);
-    gr.addColorStop(1, `rgba(120,210,245,0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(px - r, y - r, r * 2, r * 2);
-  }
-
-  // Underwater sunlight rays — blurred blob chains from above, no hard edges
-  const numRays = 8;
-  for (let i = 0; i < numRays; i++) {
-    const baseX = (i / (numRays - 1)) * w * 0.85 + w * 0.075;
-    const drift  = Math.sin(time * 0.45 + i * 1.5) * w * 0.045;
-    const srcX   = baseX + drift;
-    const wobble = Math.sin(time * 0.38 + i * 1.1) * 0.12;
-    const angle  = Math.PI * 0.5 + wobble;  // mostly straight down with water-induced wobble
-    const rayLen = h * (0.72 + (i % 3) * 0.09);
-    const op     = 0.052 + Math.sin(time * 0.70 + i * 0.9) * 0.022;
-    drawSoftRayBlobs(ctx, srcX, 0, angle, rayLen, 155,240,255, 55,200,240, op);
+  // Surface shimmer glints
+  for (let i = 0; i < 20; i++) {
+    const px = ((i + 0.5) / 20) * w + Math.sin(time * 0.5 + i * 2.1) * w * 0.03;
+    const py = waves[0]!.yFrac * h + (i % 5) * h * 0.055 - h * 0.06 + Math.cos(time * 0.7 + i * 1.4) * 10;
+    const sr = 4 + Math.sin(time * 1.3 + i) * 2;
+    const sop = 0.14 + Math.sin(time * 1.1 + i * 0.8) * 0.07;
+    const sg = ctx.createRadialGradient(px, py, 0, px, py, sr);
+    sg.addColorStop(0, `rgba(205,245,255,${(sop * 2.5).toFixed(4)})`);
+    sg.addColorStop(1, `rgba(130,210,248,0)`);
+    ctx.fillStyle = sg;
+    ctx.fillRect(px - sr, py - sr, sr * 2, sr * 2);
   }
 }
 
@@ -509,17 +520,19 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   ctx.fillStyle = ambient;
   ctx.fillRect(0, 0, w, h);
 
-  // Soft crepuscular rays — pure blob chains, no paths, no hard edges
-  const numRays = 11;
-  const arcCenter = -Math.PI * 0.92;  // almost-horizontal left
-  const arcSpan   =  Math.PI * 0.84;  // fan to almost-horizontal right
+  // Soft crepuscular rays — rotated linear gradients, source & tip off-canvas, zero hard edges
+  const numRays = 12;
+  const sunDiag = Math.sqrt(w * w + h * h);
+  const arcCenter = -Math.PI * 0.92;
+  const arcSpan   =  Math.PI * 0.84;
   for (let i = 0; i < numRays; i++) {
     const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
     const wobble    = Math.sin(time * 0.80 + i * 1.4) * 0.038;
     const angle     = baseAngle + wobble;
-    const rayLen    = h * (1.0 + (i % 3) * 0.12);
-    const op        = 0.075 + Math.sin(time * 0.65 + i * 1.1) * 0.032;
-    drawSoftRayBlobs(ctx, sunX, sunY, angle, rayLen, 255,210,90, 252,130,45, op);
+    const len       = sunDiag * 2.4;
+    const halfW     = len * (0.042 + (i % 3) * 0.014);
+    const op        = 0.030 + Math.sin(time * 0.65 + i * 1.1) * 0.013;
+    drawSoftRay(ctx, sunX, sunY, angle, len, halfW, 255, 190, 70, op);
   }
 }
 
