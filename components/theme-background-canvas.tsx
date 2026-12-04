@@ -340,6 +340,31 @@ function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, the
   }
 }
 
+function drawSoftRayBlobs(
+  ctx: CanvasRenderingContext2D,
+  fromX: number, fromY: number,
+  angle: number, rayLen: number,
+  r0: number, g0: number, b0: number,
+  r1: number, g1: number, b1: number,
+  baseOp: number,
+) {
+  const steps = 7;
+  for (let j = 0; j < steps; j++) {
+    const t = (j + 0.3) / steps;
+    const dist = rayLen * t;
+    const bx = fromX + Math.cos(angle) * dist;
+    const by = fromY + Math.sin(angle) * dist;
+    const blobR = dist * 0.13 + 12;
+    const op = baseOp * (1 - t * 0.72);
+    const gr = ctx.createRadialGradient(bx, by, 0, bx, by, blobR);
+    gr.addColorStop(0,    `rgba(${r0},${g0},${b0},${(op * 1.8).toFixed(4)})`);
+    gr.addColorStop(0.45, `rgba(${r1},${g1},${b1},${op.toFixed(4)})`);
+    gr.addColorStop(1,    `rgba(${r1},${g1},${b1},0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(bx - blobR, by - blobR, blobR * 2, blobR * 2);
+  }
+}
+
 function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
   // Pulsing radial glimmers — visible gold pools of light
   const glimmers = [
@@ -358,23 +383,19 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, w, h);
   }
-  // Diagonal shimmer sweeps — moving light beams
-  const diag = Math.sqrt(w * w + h * h) * 0.9;
-  ctx.save();
-  ctx.translate(w * 0.5, h * 0.5);
-  ctx.rotate(-28 * Math.PI / 180);
-  for (let i = 0; i < 4; i++) {
-    const offset = ((time * 22 + i * diag * 0.38) % (diag * 1.5)) - diag * 0.3;
-    const bandH = 12 + i * 10;
-    const op = 0.055 + Math.sin(time * 1.2 + i * 1.4) * 0.025;
-    const g = ctx.createLinearGradient(0, offset - bandH, 0, offset + bandH);
-    g.addColorStop(0,   `rgba(255,238,120,0)`);
-    g.addColorStop(0.5, `rgba(255,245,140,${op.toFixed(4)})`);
-    g.addColorStop(1,   `rgba(255,238,120,0)`);
-    ctx.fillStyle = g;
-    ctx.fillRect(-diag, offset - bandH, diag * 2, bandH * 2);
+  // Diagonal gold rays — soft blob chains from top-right, no hard edges
+  const numGoldRays = 8;
+  const srcX = w * 0.75, srcY = -h * 0.04;
+  const goldCenter = -Math.PI * 0.88;
+  const goldSpan   =  Math.PI * 0.65;
+  for (let i = 0; i < numGoldRays; i++) {
+    const baseAngle = goldCenter + (i / (numGoldRays - 1)) * goldSpan;
+    const wobble    = Math.sin(time * 0.75 + i * 1.5) * 0.032;
+    const angle     = baseAngle + wobble;
+    const rayLen    = h * (0.90 + (i % 3) * 0.12);
+    const op        = 0.065 + Math.sin(time * 0.65 + i * 1.0) * 0.028;
+    drawSoftRayBlobs(ctx, srcX, srcY, angle, rayLen, 255,245,140, 252,210,70, op);
   }
-  ctx.restore();
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
@@ -415,6 +436,19 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
     gr.addColorStop(1, `rgba(120,210,245,0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(px - r, y - r, r * 2, r * 2);
+  }
+
+  // Underwater sunlight rays — blurred blob chains from above, no hard edges
+  const numRays = 8;
+  for (let i = 0; i < numRays; i++) {
+    const baseX = (i / (numRays - 1)) * w * 0.85 + w * 0.075;
+    const drift  = Math.sin(time * 0.45 + i * 1.5) * w * 0.045;
+    const srcX   = baseX + drift;
+    const wobble = Math.sin(time * 0.38 + i * 1.1) * 0.12;
+    const angle  = Math.PI * 0.5 + wobble;  // mostly straight down with water-induced wobble
+    const rayLen = h * (0.72 + (i % 3) * 0.09);
+    const op     = 0.052 + Math.sin(time * 0.70 + i * 0.9) * 0.022;
+    drawSoftRayBlobs(ctx, srcX, 0, angle, rayLen, 155,240,255, 55,200,240, op);
   }
 }
 
@@ -464,47 +498,28 @@ function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number,
 }
 
 function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Sun sits just below the horizon, slightly right of center
-  const sunX = w * 0.62, sunY = h * 1.04;
+  const sunX = w * 0.60, sunY = h * 1.02;
 
-  // Large ambient sky glow
-  const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.05);
-  ambient.addColorStop(0,    `rgba(252,148,28,0.50)`);
-  ambient.addColorStop(0.22, `rgba(252,88,128,0.28)`);
+  // Ambient sky glow from sun
+  const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.0);
+  ambient.addColorStop(0,    `rgba(252,148,28,0.55)`);
+  ambient.addColorStop(0.22, `rgba(252,88,128,0.30)`);
   ambient.addColorStop(0.50, `rgba(178,38,218,0.10)`);
   ambient.addColorStop(1,    `rgba(178,38,218,0)`);
   ctx.fillStyle = ambient;
   ctx.fillRect(0, 0, w, h);
 
-  // Crepuscular rays — wide wedge-shaped triangles from the sun
-  const numRays = 10;
-  const arcCenter = -Math.PI * 0.75;
-  const arcSpan   =  Math.PI * 0.78;
-  const halfWedge =  Math.PI / numRays * 0.58;
-
+  // Soft crepuscular rays — pure blob chains, no paths, no hard edges
+  const numRays = 11;
+  const arcCenter = -Math.PI * 0.92;  // almost-horizontal left
+  const arcSpan   =  Math.PI * 0.84;  // fan to almost-horizontal right
   for (let i = 0; i < numRays; i++) {
     const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
-    const wobble    = Math.sin(time * 0.85 + i * 1.3) * 0.035;
+    const wobble    = Math.sin(time * 0.80 + i * 1.4) * 0.038;
     const angle     = baseAngle + wobble;
-    const rayLen    = h * (0.85 + (i % 3) * 0.10);
-    const op        = 0.070 + Math.sin(time * 0.70 + i * 0.9) * 0.030;
-
-    ctx.save();
-    ctx.translate(sunX, sunY);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(angle - halfWedge) * rayLen, Math.sin(angle - halfWedge) * rayLen);
-    ctx.lineTo(Math.cos(angle + halfWedge) * rayLen, Math.sin(angle + halfWedge) * rayLen);
-    ctx.closePath();
-
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rayLen);
-    g.addColorStop(0,    `rgba(255,210,80,${(op * 2.0).toFixed(4)})`);
-    g.addColorStop(0.25, `rgba(252,130,40,${op.toFixed(4)})`);
-    g.addColorStop(0.60, `rgba(252,80,130,${(op * 0.5).toFixed(4)})`);
-    g.addColorStop(1,    `rgba(180,40,180,0)`);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.restore();
+    const rayLen    = h * (1.0 + (i % 3) * 0.12);
+    const op        = 0.075 + Math.sin(time * 0.65 + i * 1.1) * 0.032;
+    drawSoftRayBlobs(ctx, sunX, sunY, angle, rayLen, 255,210,90, 252,130,45, op);
   }
 }
 
