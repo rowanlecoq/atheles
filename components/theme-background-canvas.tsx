@@ -104,13 +104,7 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.15, 0.42],
     [0.50, 0.92, 1.08, 0.40, 178,148, 80, 0.12, 0.38],
   ]},
-  water: { base: "#020d1c", radial: [
-    [0.50, 1.15, 1.08, 0.42,   0,118,218, 0.18, 0.44],
-    [0.50, 0.62, 0.70, 0.54,   0,178,228, 0.20, 0.44],
-    [0.50, 0.44, 0.58, 0.58,  38,228,252, 0.18, 0.42],
-    [0.75, 0.58, 0.62, 0.70,   0,118,212, 0.16, 0.42],
-    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.17, 0.42],
-  ]},
+  water: { base: "#020d1c", radial: [] },
   tropical: { base: "#021408", radial: [
     [0.50, 0.92, 1.22, 0.54,   0,158, 68, 0.19, 0.44],
     [0.82, 0.70, 0.74, 0.56, 252,192, 18, 0.18, 0.42],
@@ -209,13 +203,7 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.25, 0.25, 0.68, 0.56, 215,190,128, 0.18, 0.40],
     [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.19, 0.42],
   ]},
-  water: { base: "#061c2e", radial: [
-    [0.50, 1.22, 1.04, 0.42,   0,118,212, 0.21, 0.44],
-    [0.50, 0.62, 0.68, 0.52,   0,172,228, 0.23, 0.44],
-    [0.50, 0.44, 0.58, 0.58,  36,222,248, 0.22, 0.42],
-    [0.75, 0.58, 0.62, 0.70,   0,118,208, 0.19, 0.42],
-    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.21, 0.42],
-  ]},
+  water: { base: "#061c2e", radial: [] },
   tropical: { base: "#081e0a", radial: [
     [0.50, 0.90, 1.20, 0.54,   4,142, 70, 0.22, 0.44],
     [0.80, 0.68, 0.74, 0.56, 252,188, 46, 0.22, 0.42],
@@ -403,13 +391,16 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   // Horizontal wavy bands — each band is segmented along a sine curve,
   // so it bends with the wave while staying soft-edged via drawSoftRay.
   const bands = [
-    { yFrac: 0.13, freq: 2.2, amp: 0.026, spd:  0.48, r: 32, g: 155, b: 248, op: 0.090, hw: 14 },
-    { yFrac: 0.29, freq: 1.7, amp: 0.032, spd: -0.40, r: 20, g: 128, b: 228, op: 0.080, hw: 16 },
-    { yFrac: 0.45, freq: 2.6, amp: 0.022, spd:  0.58, r: 14, g: 102, b: 208, op: 0.072, hw: 12 },
-    { yFrac: 0.61, freq: 1.4, amp: 0.028, spd: -0.52, r:  9, g:  78, b: 182, op: 0.078, hw: 15 },
-    { yFrac: 0.77, freq: 2.9, amp: 0.016, spd:  0.44, r:  5, g:  58, b: 158, op: 0.065, hw: 11 },
+    { yFrac: 0.08, freq: 2.2, amp: 0.024, spd:  0.48, r: 32, g: 155, b: 248, op: 0.085, hw: 13 },
+    { yFrac: 0.21, freq: 1.7, amp: 0.030, spd: -0.40, r: 24, g: 132, b: 230, op: 0.078, hw: 15 },
+    { yFrac: 0.34, freq: 2.6, amp: 0.022, spd:  0.56, r: 16, g: 108, b: 212, op: 0.072, hw: 12 },
+    { yFrac: 0.47, freq: 1.4, amp: 0.028, spd: -0.50, r: 10, g:  85, b: 192, op: 0.075, hw: 14 },
+    { yFrac: 0.60, freq: 3.0, amp: 0.018, spd:  0.44, r:  7, g:  65, b: 170, op: 0.068, hw: 12 },
+    { yFrac: 0.72, freq: 1.9, amp: 0.020, spd: -0.36, r:  5, g:  50, b: 148, op: 0.062, hw: 13 },
+    { yFrac: 0.84, freq: 2.4, amp: 0.014, spd:  0.52, r:  3, g:  38, b: 128, op: 0.055, hw: 11 },
+    { yFrac: 0.94, freq: 1.6, amp: 0.010, spd: -0.42, r:  2, g:  28, b: 108, op: 0.048, hw: 10 },
   ];
-  const numSegs = 18;
+  const numSegs = 20;
   for (const b of bands) {
     for (let i = 0; i < numSegs; i++) {
       const x1 = (i / numSegs) * w;
@@ -418,22 +409,9 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
       const y2  = h * b.yFrac + Math.sin((x2 / w) * Math.PI * b.freq * 2 + time * b.spd) * b.amp * h;
       const angle = Math.atan2(y2 - y1, x2 - x1);
       const len   = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-      // brightness pulses along each band for a caustic shimmer
-      const pOp = b.op + Math.sin(time * 0.55 + (x1 / w) * Math.PI * 4) * 0.022;
+      const pOp   = b.op + Math.sin(time * 0.55 + (x1 / w) * Math.PI * 4) * 0.020;
       drawSoftRay(ctx, x1, y1, angle, len, b.hw, b.r, b.g, b.b, Math.max(0, pOp));
     }
-  }
-  // Scattered sparkle glints
-  for (let i = 0; i < 7; i++) {
-    const px  = w * (0.07 + i * 0.13 + Math.sin(time * 0.30 + i * 1.5) * 0.05);
-    const py  = h * (0.10 + (i % 4) * 0.20) + Math.cos(time * 0.44 + i * 1.9) * 10;
-    const sr  = 4 + Math.sin(time * 0.85 + i) * 2;
-    const sop = 0.09 + Math.sin(time * 0.70 + i * 0.8) * 0.04;
-    const sg  = ctx.createRadialGradient(px, py, 0, px, py, sr);
-    sg.addColorStop(0, `rgba(110,210,255,${(sop * 2.0).toFixed(4)})`);
-    sg.addColorStop(1, `rgba(25,130,225,0)`);
-    ctx.fillStyle = sg;
-    ctx.fillRect(px - sr, py - sr, sr * 2, sr * 2);
   }
 }
 
