@@ -36,15 +36,15 @@ const DEFAULT_THEME: SiteTheme = {
 };
 
 const SEASONAL_PRESETS = [
-  { name: "default",    gold: "#ccb173", darkGold: "#7f6f4c", dark: "#1a1a1a", from: "#ccb173", to: "#e5c685", style: "gradient" as const },
-  { name: "winter",     gold: "#a8d8ea", darkGold: "#5b8fa8", dark: "#0f1923", from: "#a8d8ea", to: "#f0f8ff", style: "gradient" as const },
-  { name: "christmas",  gold: "#c41e3a", darkGold: "#2d5a27", dark: "#1a0a0a", from: "#c41e3a", to: "#2d8c3c", style: "gradient" as const },
-  { name: "halloween",  gold: "#ff6f00", darkGold: "#6a1b9a", dark: "#1a1010", from: "#ff6f00", to: "#9c27b0", style: "gradient" as const },
-  { name: "autumn",     gold: "#d4763a", darkGold: "#8b4513", dark: "#1a1510", from: "#d4763a", to: "#c0392b", style: "gradient" as const },
-  { name: "valentines", gold: "#e91e63", darkGold: "#880e4f", dark: "#1a0f14", from: "#e91e63", to: "#f48fb1", style: "gradient" as const },
-  { name: "spring",     gold: "#66bb6a", darkGold: "#558b2f", dark: "#101a12", from: "#66bb6a", to: "#ffeb3b", style: "gradient" as const },
-  { name: "summer",     gold: "#ffa726", darkGold: "#e65100", dark: "#1a1510", from: "#ffa726", to: "#ff7043", style: "gradient" as const },
-  { name: "beach",      gold: "#26c6da", darkGold: "#00838f", dark: "#0f1a1c", from: "#26c6da", to: "#ffca28", style: "gradient" as const },
+  { name: "default",    gold: "#ccb173", darkGold: "#7f6f4c", dark: "#1a1a1a", from: "#ccb173", to: "#e5c685", style: "gradient" as const, lightAccent: "#6e5214", lightBg: "#e8dfc9", lightText: "#4a4030" },
+  { name: "winter",     gold: "#a8d8ea", darkGold: "#4a8aaa", dark: "#0d1821", from: "#a8d8ea", to: "#c8e8ff", style: "gradient" as const, lightAccent: "#1a6b8a", lightBg: "#e4f2f8", lightText: "#152535" },
+  { name: "christmas",  gold: "#e03040", darkGold: "#2e8b40", dark: "#140808", from: "#e03040", to: "#30a050", style: "gradient" as const, lightAccent: "#9b1020", lightBg: "#faeae8", lightText: "#2d1414" },
+  { name: "halloween",  gold: "#ff7a00", darkGold: "#7a20b0", dark: "#130a0a", from: "#ff7a00", to: "#b030d0", style: "gradient" as const, lightAccent: "#b84800", lightBg: "#f5ead8", lightText: "#2a1408" },
+  { name: "autumn",     gold: "#e07828", darkGold: "#a04020", dark: "#181008", from: "#e07828", to: "#c83020", style: "gradient" as const, lightAccent: "#8b3a10", lightBg: "#f5e4cc", lightText: "#3a1a08" },
+  { name: "valentines", gold: "#f03070", darkGold: "#a01050", dark: "#180a10", from: "#f03070", to: "#f890b8", style: "gradient" as const, lightAccent: "#a0003a", lightBg: "#fde8f0", lightText: "#380a1a" },
+  { name: "spring",     gold: "#58c060", darkGold: "#4a9030", dark: "#081408", from: "#58c060", to: "#d8e830", style: "gradient" as const, lightAccent: "#287030", lightBg: "#e4f5e4", lightText: "#142814" },
+  { name: "summer",     gold: "#ffb020", darkGold: "#e05800", dark: "#181008", from: "#ffb020", to: "#ff5820", style: "gradient" as const, lightAccent: "#b85800", lightBg: "#fff3d8", lightText: "#382008" },
+  { name: "beach",      gold: "#18c8e0", darkGold: "#0098a8", dark: "#081618", from: "#18c8e0", to: "#ffc820", style: "gradient" as const, lightAccent: "#007888", lightBg: "#daf5f8", lightText: "#082830" },
 ];
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -195,6 +195,9 @@ export default function AdminThemePage() {
                       headingColor: p.gold,
                       headingGradientFrom: p.from,
                       headingGradientTo: p.to,
+                      lightAccent: p.lightAccent,
+                      lightBackground: p.lightBg,
+                      lightText: p.lightText,
                     }))}
                     className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors ${active ? "bg-white/10 text-white" : "border border-brand-dark-gold/20 text-brand-grey hover:text-white"}`}
                   >
@@ -234,38 +237,39 @@ export default function AdminThemePage() {
               <ColorField label="background" value={theme.brandDark} onChange={(v) => setTheme((p) => ({ ...p, brandDark: v }))} />
             </div>
 
-            {/* Live preview */}
-            <div className="rounded-lg p-4" style={{ background: theme.brandDark }}>
-              {theme.headingStyle === "gradient" ? (
-                <>
-                  <p className="w-fit bg-clip-text text-xs text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${theme.headingGradientFrom}cc, ${theme.headingGradientTo}cc)` }}>preview text</p>
-                  <p className="w-fit bg-clip-text font-heading text-lg font-bold text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${theme.headingGradientFrom}, ${theme.headingGradientTo})` }}>ATHELES</p>
-                </>
-              ) : (
-                <>
-                  <p className="text-xs" style={{ color: theme.brandDarkGold }}>preview text</p>
-                  <p className="font-heading text-lg" style={{ color: theme.brandGold }}>ATHELES</p>
-                </>
-              )}
-              <div className="mt-1 h-px w-16" style={{ background: `linear-gradient(90deg, ${theme.headingGradientFrom || theme.brandGold}, ${theme.headingGradientTo || theme.brandDarkGold})` }} />
-            </div>
-          </div>
-
-          {/* Light Mode Colors */}
-          <div className="mb-5 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
-            <h2 className="mb-1 text-sm font-medium text-brand-pale-gold">light mode colors</h2>
-            <p className="mb-4 text-xs text-brand-grey">customize how the site looks in light mode (mobile only).</p>
-
-            <div className="mb-4 grid gap-3 sm:grid-cols-3">
-              <ColorField label="accent color" value={theme.lightAccent} onChange={(v) => setTheme((p) => ({ ...p, lightAccent: v }))} />
-              <ColorField label="background" value={theme.lightBackground} onChange={(v) => setTheme((p) => ({ ...p, lightBackground: v }))} />
-              <ColorField label="text color" value={theme.lightText} onChange={(v) => setTheme((p) => ({ ...p, lightText: v }))} />
+            {/* Previews: dark + light side by side */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg p-4" style={{ background: theme.brandDark }}>
+                <p className="mb-0.5 text-[10px] uppercase tracking-wider" style={{ color: theme.brandDarkGold }}>dark mode</p>
+                {theme.headingStyle === "gradient" ? (
+                  <>
+                    <p className="w-fit bg-clip-text text-xs text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${theme.headingGradientFrom}cc, ${theme.headingGradientTo}cc)` }}>preview text</p>
+                    <p className="w-fit bg-clip-text font-heading text-lg font-bold text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${theme.headingGradientFrom}, ${theme.headingGradientTo})` }}>atheles</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs" style={{ color: theme.brandDarkGold }}>preview text</p>
+                    <p className="font-heading text-lg" style={{ color: theme.brandGold }}>atheles</p>
+                  </>
+                )}
+                <div className="mt-1 h-px w-16" style={{ background: `linear-gradient(90deg, ${theme.headingGradientFrom || theme.brandGold}, ${theme.headingGradientTo || theme.brandDarkGold})` }} />
+              </div>
+              <div className="rounded-lg p-4" style={{ background: theme.lightBackground }}>
+                <p className="mb-0.5 text-[10px] uppercase tracking-wider" style={{ color: theme.lightText + "99" }}>light mode</p>
+                <p className="text-xs" style={{ color: theme.lightText }}>preview text</p>
+                <p className="font-heading text-lg font-bold" style={{ color: theme.lightAccent }}>atheles</p>
+                <div className="mt-1 h-px w-16" style={{ background: theme.lightAccent }} />
+              </div>
             </div>
 
-            <div className="rounded-lg p-4" style={{ background: theme.lightBackground }}>
-              <p className="text-xs" style={{ color: theme.lightText }}>preview text</p>
-              <p className="font-heading text-lg font-bold" style={{ color: theme.lightAccent }}>ATHELES</p>
-              <div className="mt-1 h-px w-16" style={{ background: theme.lightAccent }} />
+            {/* Light mode color pickers */}
+            <div className="mt-4 border-t border-brand-dark-gold/10 pt-4">
+              <p className="mb-3 text-xs text-brand-grey">light mode colors <span className="opacity-50">(mobile only)</span></p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <ColorField label="accent color" value={theme.lightAccent} onChange={(v) => setTheme((p) => ({ ...p, lightAccent: v }))} />
+                <ColorField label="background" value={theme.lightBackground} onChange={(v) => setTheme((p) => ({ ...p, lightBackground: v }))} />
+                <ColorField label="text color" value={theme.lightText} onChange={(v) => setTheme((p) => ({ ...p, lightText: v }))} />
+              </div>
             </div>
           </div>
 
