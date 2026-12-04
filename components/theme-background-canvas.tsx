@@ -453,26 +453,26 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   if (hasFilter) ctx.filter = "blur(20px)";
   const eCol = "34,211,238";
   const mCol = "6,182,212";
-  // 12 main beams spread across horizontal positions for even coverage
-  const mainBeamXPositions = [0.08, 0.20, 0.32, 0.44, 0.50, 0.56, 0.62, 0.68, 0.76, 0.82, 0.90, 0.96];
+  // 12 main beams, all centered (cx=0.5) — they span full canvas width so gradient is symmetric
   for (let i = 0; i < 12; i++) {
     const angle   = (-14 + i * 2.6) * (Math.PI / 180);
     const stripH  = 20 + (i % 5) * 10;
     const opacity = 0.095 + (i % 3) * 0.032;
     const cy      = h * (0.03 + i * 0.09) + Math.sin(time * 0.38 + i * 0.9) * 26;
-    const cx      = mainBeamXPositions[i] ?? 0.5;
-    drawBeam(ctx, w, cx, cy, angle, stripH, opacity,
+    drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
       (o) => `rgba(${eCol},${o.toFixed(4)})`,
       (o) => `rgba(${mCol},${o.toFixed(4)})`,
       hasFilter);
   }
-  // Scatter beams at different horizontal positions — symmetric pairs
+  // Accent beams: symmetric pairs spread vertically so no area is left empty
   const blFill = [
-    [0.15, 0.72,  9, 18, 0.070],
-    [0.85, 0.72,  9, 18, 0.070],
-    [0.30, 0.82, 11, 22, 0.078],
-    [0.70, 0.82, 11, 22, 0.078],
-    [0.50, 0.90, 10, 16, 0.062],
+    [0.22, 0.38,  8, 16, 0.065],
+    [0.78, 0.38,  8, 16, 0.065],
+    [0.15, 0.58, 10, 20, 0.072],
+    [0.85, 0.58, 10, 20, 0.072],
+    [0.30, 0.74, 11, 18, 0.068],
+    [0.70, 0.74, 11, 18, 0.068],
+    [0.50, 0.88, 10, 16, 0.058],
   ] as const;
   for (const [cx, cyF, deg, sH, op] of blFill) {
     const cy = h * cyF + Math.sin(time * 0.28 + cx * 11) * 14;
@@ -587,34 +587,7 @@ function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.fillRect(0, 0, w, h);
   }
 
-  // Constellation lines — 3 small separate groupings spread across the canvas
-  // Star positions: sx=w*((i*0.618)%1), sy=h*((i*0.3819)%1)
-  // Upper-right: 3(0.854,0.146)→11(0.798,0.201)→6(0.708,0.291)→14(0.652,0.346)
-  // Center:      1(0.618,0.382)→9(0.562,0.437)→4(0.472,0.528)→12(0.416,0.583)
-  // Lower-left:  10(0.180,0.819)→2(0.236,0.764)→7(0.326,0.673)
-  const constellEdges: [number,number][] = [
-    [3, 11], [11, 6], [6, 14],
-    [1, 9],  [9, 4],  [4, 12],
-    [10, 2], [2, 7],
-  ];
-  ctx.save();
-  ctx.lineWidth = 0.8;
-  ctx.lineCap = "round";
-  for (const [a, b] of constellEdges) {
-    const ax = w * ((a * 0.6180) % 1.0);
-    const ay = h * ((a * 0.3819) % 1.0);
-    const bx = w * ((b * 0.6180) % 1.0);
-    const by = h * ((b * 0.3819) % 1.0);
-    const shimmer = 0.10 + Math.sin(time * 0.55 + a * 0.9 + b * 0.7) * 0.06;
-    ctx.strokeStyle = `rgba(200,180,255,${shimmer.toFixed(4)})`;
-    ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(bx, by);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 95 stars twinkling — drawn on top of constellation lines
+  // 95 stars twinkling
   for (let i = 0; i < 95; i++) {
     const sx = w * ((i * 0.6180) % 1.0);
     const sy = h * ((i * 0.3819) % 1.0);
