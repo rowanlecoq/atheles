@@ -97,6 +97,18 @@ export const getServerSiteTheme = unstable_cache(
   { revalidate: 300, tags: ["site-theme"] },
 );
 
+export const getServerDefaultBg = unstable_cache(
+  async (): Promise<string | null> => {
+    try {
+      const raw = await readMetafield("site_default_bg");
+      if (typeof raw === "string" && raw.length > 0) return raw;
+    } catch {}
+    return null;
+  },
+  ["site-default-bg"],
+  { revalidate: 60, tags: ["site-default-bg"] },
+);
+
 export function buildThemeCss(t: SiteTheme): string {
   const darkVars = [
     `--color-brand-gold:${t.brandGold}`,

@@ -19,7 +19,7 @@ import { SiteImagesProvider } from "components/site-images-context";
 import { SiteThemeProvider } from "components/site-theme-provider";
 import { getCart } from "lib/shopify";
 import { getSiteImagesData } from "lib/site-images-server";
-import { getServerSiteTheme, buildThemeCss, getServerAnnouncements } from "lib/theme-server";
+import { getServerSiteTheme, buildThemeCss, getServerAnnouncements, getServerDefaultBg } from "lib/theme-server";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -74,6 +74,7 @@ export default async function RootLayout({
   const siteTheme = await getServerSiteTheme().catch(() => null);
   const themeCss = siteTheme ? buildThemeCss(siteTheme) : "";
   const announcementsData = await getServerAnnouncements().catch(() => null);
+  const defaultBg = await getServerDefaultBg().catch(() => null);
 
   return (
     <html
@@ -134,7 +135,7 @@ export default async function RootLayout({
             <SiteThemeProvider />
             <ColorModeApplier />
             <ProfileBackgroundApplier />
-            <ThemeBackgroundCanvas />
+            <ThemeBackgroundCanvas defaultBg={defaultBg ?? undefined} />
             <KonamiLightning />
             <div id="thunder-shake-root">
               {!isComingSoon && <AnnouncementBar initialAnnouncements={announcementsData?.announcements} rotationInterval={announcementsData?.rotationInterval} />}
