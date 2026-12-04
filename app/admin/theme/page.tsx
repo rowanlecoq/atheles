@@ -428,7 +428,15 @@ export default function AdminThemePage() {
                 <input
                   type="range" min={40} max={180} step={2}
                   value={theme.logoSmallWidth}
-                  onChange={(e) => setTheme({ ...theme, logoSmallWidth: Number(e.target.value) })}
+                  onChange={(e) => {
+                    const updated = { ...theme, logoSmallWidth: Number(e.target.value) };
+                    setTheme(updated);
+                    try {
+                      localStorage.setItem("atheles-site-theme", JSON.stringify(updated));
+                      localStorage.setItem("atheles-site-theme-ts", String(Date.now()));
+                      window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
+                    } catch {}
+                  }}
                   className="w-full accent-brand-gold"
                 />
               </div>
@@ -439,7 +447,15 @@ export default function AdminThemePage() {
                     <button
                       key={a}
                       type="button"
-                      onClick={() => setTheme({ ...theme, logoSmallAlign: a })}
+                      onClick={() => {
+                        const updated = { ...theme, logoSmallAlign: a };
+                        setTheme(updated);
+                        try {
+                          localStorage.setItem("atheles-site-theme", JSON.stringify(updated));
+                          localStorage.setItem("atheles-site-theme-ts", String(Date.now()));
+                          window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
+                        } catch {}
+                      }}
                       className={`flex-1 rounded border py-1.5 text-xs capitalize transition-colors ${theme.logoSmallAlign === a ? "border-brand-gold bg-brand-gold/10 text-brand-gold" : "border-brand-dark-gold/20 text-brand-grey hover:border-brand-gold/40"}`}
                     >
                       {a}

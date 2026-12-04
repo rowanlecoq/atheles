@@ -49,7 +49,7 @@ export default function LogoSquare({ size }: { size?: "sm" | undefined }) {
       })}
       style={{
         aspectRatio: `${tan2Logo.width} / ${tan2Logo.height}`,
-        ...(customSmallWidth ? { width: `${customSmallWidth}px` } : {}),
+        ...(customSmallWidth ? { width: `${customSmallWidth}px`, maxWidth: "100%" } : {}),
       }}
     >
       {defaultSrc ? (
