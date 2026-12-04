@@ -104,12 +104,12 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.15, 0.42],
     [0.50, 0.92, 1.08, 0.40, 178,148, 80, 0.12, 0.38],
   ]},
-  water: { base: "#020d1c", radial: [
-    [0.50, 1.15, 1.08, 0.42,   0,118,218, 0.18, 0.44],
-    [0.50, 0.62, 0.70, 0.54,   0,178,228, 0.20, 0.44],
-    [0.50, 0.44, 0.58, 0.58,  38,228,252, 0.18, 0.42],
-    [0.75, 0.58, 0.62, 0.70,   0,118,212, 0.16, 0.42],
-    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.17, 0.42],
+  water: { base: "#020a10", radial: [
+    [0.50, 1.22, 1.00, 0.40,  20,100,200, 0.14, 0.48],
+    [0.50, 0.70, 0.65, 0.50,   0,160,200, 0.16, 0.55],
+    [0.50, 0.50, 0.55, 0.55,  40,210,240, 0.18, 0.55],
+    [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.26, 0.60],
+    [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.30, 0.60],
   ]},
   tropical: { base: "#021408", radial: [
     [0.50, 0.92, 1.22, 0.54,   0,158, 68, 0.19, 0.44],
@@ -209,12 +209,12 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.25, 0.25, 0.68, 0.56, 215,190,128, 0.18, 0.40],
     [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.19, 0.42],
   ]},
-  water: { base: "#061c2e", radial: [
-    [0.50, 1.22, 1.04, 0.42,   0,118,212, 0.21, 0.44],
-    [0.50, 0.62, 0.68, 0.52,   0,172,228, 0.23, 0.44],
-    [0.50, 0.44, 0.58, 0.58,  36,222,248, 0.22, 0.42],
-    [0.75, 0.58, 0.62, 0.70,   0,118,208, 0.19, 0.42],
-    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.21, 0.42],
+  water: { base: "#081e30", radial: [
+    [0.50, 1.22, 1.00, 0.40,  20,100,200, 0.22, 0.48],
+    [0.50, 0.70, 0.65, 0.50,   0,160,200, 0.26, 0.55],
+    [0.50, 0.50, 0.55, 0.55,  40,210,240, 0.28, 0.55],
+    [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.42, 0.60],
+    [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.48, 0.60],
   ]},
   tropical: { base: "#081e0a", radial: [
     [0.50, 0.90, 1.20, 0.54,   4,142, 70, 0.22, 0.44],
@@ -399,46 +399,78 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   }
 }
 
-function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const waves = [
-    { y: 0.22, amp: 0.028, freq: 1.4, spd:  0.48, r:  18, g:  65, b: 138, a: 0.20 },
-    { y: 0.35, amp: 0.022, freq: 1.9, spd: -0.58, r:  12, g:  52, b: 118, a: 0.26 },
-    { y: 0.48, amp: 0.017, freq: 2.4, spd:  0.42, r:   8, g:  40, b:  98, a: 0.32 },
-    { y: 0.62, amp: 0.012, freq: 3.0, spd: -0.50, r:   5, g:  30, b:  80, a: 0.38 },
-    { y: 0.75, amp: 0.009, freq: 3.6, spd:  0.35, r:   3, g:  22, b:  62, a: 0.44 },
-    { y: 0.87, amp: 0.006, freq: 4.2, spd: -0.28, r:   2, g:  15, b:  48, a: 0.50 },
-  ];
-  for (const wave of waves) {
-    const baseY = wave.y * h;
-    ctx.beginPath();
-    ctx.moveTo(-2, h + 2);
-    ctx.lineTo(-2, baseY);
-    for (let px = 0; px <= w + 2; px += 4) {
-      const ny = baseY
-        + Math.sin((px / w) * Math.PI * wave.freq * 2 + time * wave.spd) * wave.amp * h
-        + Math.sin((px / w) * Math.PI * wave.freq * 3.0 + time * wave.spd * 0.65) * wave.amp * h * 0.38;
-      ctx.lineTo(px, ny);
+const BLUR_OFFSETS  = [-18, -12, -6,  0,  6, 12, 18] as const;
+const BLUR_WEIGHTS  = [0.25, 0.55, 0.82, 1.0, 0.82, 0.55, 0.25] as const;
+const BLUR_WEIGHT_SUM = BLUR_WEIGHTS.reduce((s, w) => s + w, 0);
+
+function drawBeam(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  cx: number, cy: number, angle: number, stripH: number, opacity: number,
+  rgbaEdge: (o: number) => string,
+  rgbaMid:  (o: number) => string,
+  hasFilter: boolean,
+) {
+  if (hasFilter) {
+    ctx.save();
+    ctx.translate(w * cx, cy);
+    ctx.rotate(angle);
+    const g = ctx.createLinearGradient(-w * 1.5, 0, w * 1.5, 0);
+    g.addColorStop(0,   "transparent");
+    g.addColorStop(0.1, rgbaEdge(opacity));
+    g.addColorStop(0.5, rgbaMid(opacity * 1.35));
+    g.addColorStop(0.9, rgbaEdge(opacity));
+    g.addColorStop(1,   "transparent");
+    ctx.fillStyle = g;
+    ctx.fillRect(-w * 1.5, -stripH / 2, w * 3, stripH);
+    ctx.restore();
+  } else {
+    for (let p = 0; p < 7; p++) {
+      const o = opacity * (BLUR_WEIGHTS[p]! / BLUR_WEIGHT_SUM);
+      ctx.save();
+      ctx.translate(w * cx, cy + BLUR_OFFSETS[p]!);
+      ctx.rotate(angle);
+      const g = ctx.createLinearGradient(-w * 1.5, 0, w * 1.5, 0);
+      g.addColorStop(0,   "transparent");
+      g.addColorStop(0.1, rgbaEdge(o));
+      g.addColorStop(0.5, rgbaMid(o * 1.35));
+      g.addColorStop(0.9, rgbaEdge(o));
+      g.addColorStop(1,   "transparent");
+      ctx.fillStyle = g;
+      ctx.fillRect(-w * 1.5, -stripH / 2, w * 3, stripH);
+      ctx.restore();
     }
-    ctx.lineTo(w + 2, h + 2);
-    ctx.closePath();
-    const wg = ctx.createLinearGradient(0, baseY - wave.amp * h * 2, 0, baseY + wave.amp * h * 3);
-    wg.addColorStop(0,   `rgba(${Math.min(255,wave.r+12)},${Math.min(255,wave.g+18)},${Math.min(255,wave.b+14)},${(wave.a*0.75).toFixed(2)})`);
-    wg.addColorStop(0.2, `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
-    wg.addColorStop(1,   `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
-    ctx.fillStyle = wg;
-    ctx.fill();
   }
-  for (let i = 0; i < 7; i++) {
-    const px = w * (0.08 + i * 0.13 + Math.sin(time * 0.42 + i * 1.9) * 0.07);
-    const py = h * (0.18 + (i % 4) * 0.17) + Math.cos(time * 0.58 + i * 2.1) * 14;
-    const sr = 7 + Math.sin(time * 1.1 + i) * 3;
-    const sop = 0.07 + Math.sin(time * 0.9 + i * 0.8) * 0.04;
-    const sg = ctx.createRadialGradient(px, py, 0, px, py, sr);
-    sg.addColorStop(0, `rgba(68,165,235,${(sop * 2.2).toFixed(4)})`);
-    sg.addColorStop(1, `rgba(28,115,195,0)`);
-    ctx.fillStyle = sg;
-    ctx.fillRect(px - sr, py - sr, sr * 2, sr * 2);
+}
+
+function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
+  const hasFilter = "filter" in ctx;
+  if (hasFilter) ctx.filter = "blur(20px)";
+  const eCol = "34,211,238";
+  const mCol = "6,182,212";
+  for (let i = 0; i < 8; i++) {
+    const angle   = (-10 + i * 3) * (Math.PI / 180);
+    const stripH  = 24 + (i % 4) * 8;
+    const opacity = 0.060 + (i % 3) * 0.022;
+    const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.4 + i) * 20;
+    drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
+      (o) => `rgba(${eCol},${o.toFixed(4)})`,
+      (o) => `rgba(${mCol},${o.toFixed(4)})`,
+      hasFilter);
   }
+  const blFill = [
+    [0.10, 0.80,  8, 16, 0.040],
+    [0.06, 0.90, 10, 20, 0.044],
+    [0.15, 0.96, 11, 14, 0.034],
+  ] as const;
+  for (const [cx, cyF, deg, sH, op] of blFill) {
+    const cy = h * cyF + Math.sin(time * 0.3 + cx * 10) * 8;
+    drawBeam(ctx, w, cx, cy, deg * (Math.PI / 180), sH, op,
+      (o) => `rgba(${eCol},${o.toFixed(4)})`,
+      (o) => `rgba(${mCol},${o.toFixed(4)})`,
+      hasFilter);
+  }
+  if (hasFilter) ctx.filter = "none";
 }
 
 function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
