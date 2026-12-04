@@ -13,6 +13,9 @@ export type SiteTheme = {
   logoDefault: string | null;
   logoHover: string | null;
   logoSmall: string | null;
+  favicon: string | null;
+  logoSmallWidth: number;
+  logoSmallAlign: "left" | "center" | "right";
   lightAccent: string;
   lightBackground: string;
   lightText: string;
@@ -31,6 +34,9 @@ const DEFAULT_THEME: SiteTheme = {
   logoDefault: null,
   logoHover: null,
   logoSmall: null,
+  favicon: null,
+  logoSmallWidth: 70,
+  logoSmallAlign: "left",
   lightAccent: "#6e5214",
   lightBackground: "#e8dfc9",
   lightText: "#4a4030",
@@ -68,6 +74,7 @@ export async function POST(request: Request) {
       if (logoType === "default") current.logoDefault = logoUrl;
       else if (logoType === "hover") current.logoHover = logoUrl;
       else if (logoType === "small") current.logoSmall = logoUrl;
+      else if (logoType === "favicon") current.favicon = logoUrl;
       const err = await writeMetafield("site_theme", current);
       if (err) return NextResponse.json({ error: err }, { status: 500 });
       revalidateTag("site-theme", "seconds");

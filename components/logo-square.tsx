@@ -11,14 +11,19 @@ function readLogos() {
     const cached = localStorage.getItem("atheles-site-theme");
     if (cached) {
       const t = JSON.parse(cached);
-      return { d: t.logoDefault || null, h: t.logoHover || null, s: t.logoSmall || null };
+      return {
+        d: t.logoDefault || null,
+        h: t.logoHover || null,
+        s: t.logoSmall || null,
+        sw: t.logoSmallWidth ? Number(t.logoSmallWidth) : null,
+      };
     }
   } catch {}
-  return { d: null, h: null, s: null };
+  return { d: null, h: null, s: null, sw: null };
 }
 
 export default function LogoSquare({ size }: { size?: "sm" | undefined }) {
-  const [logos, setLogos] = useState<{ d: string | null; h: string | null; s: string | null }>({ d: null, h: null, s: null });
+  const [logos, setLogos] = useState<{ d: string | null; h: string | null; s: string | null; sw: number | null }>({ d: null, h: null, s: null, sw: null });
 
   useEffect(() => {
     setLogos(readLogos());
@@ -30,6 +35,7 @@ export default function LogoSquare({ size }: { size?: "sm" | undefined }) {
   const customDefault = logos.d;
   const customHover = logos.h;
   const customSmall = logos.s;
+  const customSmallWidth = size === "sm" && logos.sw ? logos.sw : null;
 
   // Use small logo variant for "sm" size
   const defaultSrc = size === "sm" && customSmall ? customSmall : customDefault;
@@ -39,9 +45,12 @@ export default function LogoSquare({ size }: { size?: "sm" | undefined }) {
     <div
       className={clsx("relative", {
         "w-[95px] md:w-[110px]": !size,
-        "w-[70px]": size === "sm",
+        "w-[70px]": size === "sm" && !customSmallWidth,
       })}
-      style={{ aspectRatio: `${tan2Logo.width} / ${tan2Logo.height}` }}
+      style={{
+        aspectRatio: `${tan2Logo.width} / ${tan2Logo.height}`,
+        ...(customSmallWidth ? { width: `${customSmallWidth}px` } : {}),
+      }}
     >
       {defaultSrc ? (
         <>

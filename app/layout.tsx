@@ -16,6 +16,7 @@ import { ProfileBackgroundApplier } from "components/profile-background-applier"
 import { ScrollProgress } from "components/scroll-progress";
 import { SelfLinkScroll } from "components/self-link-scroll";
 import { SiteImagesProvider } from "components/site-images-context";
+import { FaviconApplier } from "components/favicon-applier";
 import { SiteThemeProvider } from "components/site-theme-provider";
 import { getCart } from "lib/shopify";
 import { getSiteImagesData } from "lib/site-images-server";
@@ -137,6 +138,7 @@ export default async function RootLayout({
           <CartProvider cartPromise={cart}>
             <SelfLinkScroll />
             <SiteThemeProvider />
+            <FaviconApplier />
             <ColorModeApplier />
             <ProfileBackgroundApplier />
             <ThemeBackgroundCanvas defaultBg={defaultBg ?? undefined} />

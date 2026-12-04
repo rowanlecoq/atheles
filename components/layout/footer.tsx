@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { FooterLogoBlock } from "components/footer-logo-block";
 import LogoSquare from "components/logo-square";
 import { getMenu } from "lib/shopify";
 import { Suspense } from "react";
@@ -36,14 +37,7 @@ export default async function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 min-[1320px]:px-0">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: Logo + Tagline */}
-          <div className="space-y-4">
-            <Link className="flex items-center" href="/">
-              <LogoSquare size="sm" />
-            </Link>
-            <p className="text-xs uppercase tracking-[0.14em] text-brand-pale-gold sm:tracking-[0.2em]">
-              AUTHENTIC SUPERIORITY.
-            </p>
-          </div>
+          <FooterLogoBlock />
 
           {/* Column 2: The Team */}
           <div>

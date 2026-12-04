@@ -14,6 +14,9 @@ type SiteTheme = {
   logoDefault: string | null;
   logoHover: string | null;
   logoSmall: string | null;
+  favicon: string | null;
+  logoSmallWidth: number;
+  logoSmallAlign: "left" | "center" | "right";
   lightAccent: string;
   lightBackground: string;
   lightText: string;
@@ -32,6 +35,9 @@ const DEFAULT_THEME: SiteTheme = {
   logoDefault: null,
   logoHover: null,
   logoSmall: null,
+  favicon: null,
+  logoSmallWidth: 70,
+  logoSmallAlign: "left",
   lightAccent: "#6e5214",
   lightBackground: "#e8dfc9",
   lightText: "#4a4030",
@@ -198,7 +204,7 @@ export default function AdminThemePage() {
     });
   };
 
-  const uploadLogo = async (type: "default" | "hover" | "small", rawFile: File) => {
+  const uploadLogo = async (type: "default" | "hover" | "small" | "favicon", rawFile: File) => {
     if (rawFile.size > 20 * 1024 * 1024) {
       setLogoError("logo must be under 20mb.");
       setTimeout(() => setLogoError(""), 4000);
@@ -237,8 +243,8 @@ export default function AdminThemePage() {
     setUploadingLogo(null);
   };
 
-  const removeLogo = async (type: "default" | "hover" | "small") => {
-    const key = type === "default" ? "logoDefault" : type === "hover" ? "logoHover" : "logoSmall";
+  const removeLogo = async (type: "default" | "hover" | "small" | "favicon") => {
+    const key = type === "default" ? "logoDefault" : type === "hover" ? "logoHover" : type === "small" ? "logoSmall" : "favicon";
     const updated = { ...theme, [key]: null };
     setTheme(updated);
     await fetch("/api/admin/theme", {
@@ -378,12 +384,13 @@ export default function AdminThemePage() {
 
             <div className="space-y-4">
               {([
-                { type: "default" as const, label: "main logo", desc: "shown in the navbar by default" },
-                { type: "hover" as const, label: "hover logo", desc: "shown when hovering over the logo" },
-                { type: "small" as const, label: "small logo", desc: "used in the mobile menu and footer" },
+                { type: "default" as const, label: "main logo", desc: "shown in the navbar by default", accept: "image/png,image/jpeg,image/webp,image/svg+xml" },
+                { type: "hover" as const, label: "hover logo", desc: "shown when hovering over the logo", accept: "image/png,image/jpeg,image/webp,image/svg+xml" },
+                { type: "small" as const, label: "small logo", desc: "used in the footer — size + position below", accept: "image/png,image/jpeg,image/webp,image/svg+xml" },
+                { type: "favicon" as const, label: "tab icon (favicon)", desc: "small icon shown in browser tabs — square image works best", accept: "image/png,image/jpeg,image/webp,image/x-icon,image/vnd.microsoft.icon" },
               ]).map((logo) => {
-                const key = logo.type === "default" ? "logoDefault" : logo.type === "hover" ? "logoHover" : "logoSmall";
-                const current = theme[key];
+                const key = logo.type === "default" ? "logoDefault" : logo.type === "hover" ? "logoHover" : logo.type === "small" ? "logoSmall" : "favicon";
+                const current = theme[key] as string | null;
                 const isUploading = uploadingLogo === logo.type;
                 return (
                   <div key={logo.type} className="flex items-center gap-4">
@@ -401,13 +408,45 @@ export default function AdminThemePage() {
                     <div className="flex flex-col items-end gap-1">
                       <label className={`cursor-pointer text-xs text-brand-gold hover:text-brand-pale-gold ${isUploading ? "opacity-50 pointer-events-none" : ""}`}>
                         {isUploading ? "uploading..." : "upload"}
-                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" disabled={isUploading} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadLogo(logo.type, f); e.target.value = ""; }} className="hidden" />
+                        <input type="file" accept={logo.accept} disabled={isUploading} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadLogo(logo.type, f); e.target.value = ""; }} className="hidden" />
                       </label>
                       {current && <button type="button" onClick={() => removeLogo(logo.type)} className="text-xs text-brand-grey hover:text-red-400">remove</button>}
                     </div>
                   </div>
                 );
               })}
+            </div>
+
+            {/* Small logo settings */}
+            <div className="mt-5 border-t border-brand-dark-gold/10 pt-4 space-y-4">
+              <p className="text-[10px] uppercase tracking-wider text-brand-grey">small logo settings</p>
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="text-[10px] uppercase tracking-wider text-brand-grey">size</label>
+                  <span className="text-[10px] text-brand-grey">{theme.logoSmallWidth}px</span>
+                </div>
+                <input
+                  type="range" min={40} max={180} step={2}
+                  value={theme.logoSmallWidth}
+                  onChange={(e) => setTheme({ ...theme, logoSmallWidth: Number(e.target.value) })}
+                  className="w-full accent-brand-gold"
+                />
+              </div>
+              <div>
+                <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">position in footer</label>
+                <div className="flex gap-2">
+                  {(["left", "center", "right"] as const).map((a) => (
+                    <button
+                      key={a}
+                      type="button"
+                      onClick={() => setTheme({ ...theme, logoSmallAlign: a })}
+                      className={`flex-1 rounded border py-1.5 text-xs capitalize transition-colors ${theme.logoSmallAlign === a ? "border-brand-gold bg-brand-gold/10 text-brand-gold" : "border-brand-dark-gold/20 text-brand-grey hover:border-brand-gold/40"}`}
+                    >
+                      {a}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 

@@ -20,6 +20,8 @@ export async function POST(request: Request) {
           "image/webp",
           "image/svg+xml",
           "image/gif",
+          "image/x-icon",
+          "image/vnd.microsoft.icon",
         ],
         maximumSizeInBytes: 20 * 1024 * 1024,
         tokenPayload: "admin-logo-upload",
