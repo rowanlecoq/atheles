@@ -456,6 +456,7 @@ export default function ProfileContent() {
   const [deleteEmail, setDeleteEmail] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [modalMounted, setModalMounted] = useState(false);
   const [showAvatarPreview, setShowAvatarPreview] = useState(false);
   const [discountRevealed, setDiscountRevealed] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
@@ -467,6 +468,8 @@ export default function ProfileContent() {
   const [addAddressTick, setAddAddressTick] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  useEffect(() => { setModalMounted(true); }, []);
 
   useEffect(() => {
     const locked = showAvatarPreview || showDeleteModal;
@@ -1945,10 +1948,10 @@ export default function ProfileContent() {
         </button>
       </div>
 
-      {/* Delete account modal */}
-      {showDeleteModal && (
+      {/* Delete account modal — portaled to body to escape transform stacking contexts */}
+      {modalMounted && showDeleteModal && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-sm rounded-lg border border-red-900/30 bg-brand-dark p-6">
+          <div className="w-full max-w-sm rounded-lg border border-red-900/30 bg-[#1a1a1a] p-6">
             <h3 className="mb-2 font-heading text-lg text-red-400">delete account</h3>
             <p className="mb-4 text-xs leading-relaxed text-brand-grey">
               this will permanently delete your account and all associated data. this cannot be undone.
@@ -1967,8 +1970,8 @@ export default function ProfileContent() {
             <div className="flex gap-3">
               <button
                 type="button"
-                onClick={() => setShowDeleteModal(false)}
-                className="flex-1 rounded-lg border border-brand-dark-gold/20 px-4 py-2 text-xs uppercase tracking-wider text-brand-grey transition-colors hover:border-brand-gold/30 hover:text-brand-gold"
+                onClick={() => { setShowDeleteModal(false); setDeleteError(""); setDeleteEmail(""); }}
+                className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-xs uppercase tracking-wider text-brand-grey transition-colors hover:border-white/20 hover:text-white"
               >
                 cancel
               </button>
@@ -1982,7 +1985,8 @@ export default function ProfileContent() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
       </div>
     </div>
