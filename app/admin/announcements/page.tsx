@@ -5,6 +5,7 @@ import { XMarkIcon, PlusIcon } from "@heroicons/react/24/outline";
 
 export default function AdminAnnouncementsPage() {
   const [announcements, setAnnouncements] = useState<string[]>([]);
+  const [rotationInterval, setRotationInterval] = useState(5);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -12,7 +13,10 @@ export default function AdminAnnouncementsPage() {
   useEffect(() => {
     fetch("/api/admin/announcements")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.announcements) setAnnouncements(d.announcements); })
+      .then((d) => {
+        if (d?.announcements) setAnnouncements(d.announcements);
+        if (typeof d?.rotationInterval === "number") setRotationInterval(d.rotationInterval);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -24,7 +28,7 @@ export default function AdminAnnouncementsPage() {
       const res = await fetch("/api/admin/announcements", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ announcements }),
+        body: JSON.stringify({ announcements, rotationInterval }),
       });
       if (res.ok) {
         setSaved(true);
@@ -50,7 +54,7 @@ export default function AdminAnnouncementsPage() {
         </a>
         <h1 className="mt-3 font-heading text-2xl text-brand-gold">announcements</h1>
         <p className="mt-1 text-sm text-brand-grey">
-          messages rotate every 5 seconds in the announcement bar.
+          messages rotate in the announcement bar at the top of the site.
         </p>
       </div>
 
@@ -93,7 +97,30 @@ export default function AdminAnnouncementsPage() {
             add announcement
           </button>
 
-          <div className="mt-8 flex items-center gap-4">
+          {/* Rotation speed */}
+          <div className="mt-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <label className="text-xs uppercase tracking-wider text-brand-pale-gold">
+                rotation speed
+              </label>
+              <span className="text-sm text-brand-gold">{rotationInterval}s</span>
+            </div>
+            <input
+              type="range"
+              min={2}
+              max={15}
+              step={1}
+              value={rotationInterval}
+              onChange={(e) => setRotationInterval(Number(e.target.value))}
+              className="w-full accent-brand-gold"
+            />
+            <div className="mt-1.5 flex justify-between text-[10px] text-brand-grey/50">
+              <span>faster (2s)</span>
+              <span>slower (15s)</span>
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center gap-4">
             <button
               type="button"
               onClick={save}
@@ -108,7 +135,7 @@ export default function AdminAnnouncementsPage() {
           </div>
 
           <p className="mt-8 text-xs text-brand-grey/50">
-            keep messages short and uppercase-friendly — they display in small caps. changes take effect when users refresh.
+            keep messages short and uppercase-friendly — they display in small caps. changes take effect within a minute.
           </p>
         </>
       )}

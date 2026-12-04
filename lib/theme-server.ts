@@ -1,6 +1,32 @@
 import { unstable_cache } from "next/cache";
 import { readMetafield } from "lib/admin/utils";
 
+export type AnnouncementsData = {
+  announcements: string[];
+  rotationInterval: number; // seconds
+};
+
+export const getServerAnnouncements = unstable_cache(
+  async (): Promise<AnnouncementsData> => {
+    try {
+      const raw = await readMetafield("announcements");
+      if (Array.isArray(raw)) {
+        return { announcements: raw as string[], rotationInterval: 5 };
+      }
+      if (raw && typeof raw === "object") {
+        const d = raw as Record<string, unknown>;
+        return {
+          announcements: Array.isArray(d.announcements) ? (d.announcements as string[]) : [],
+          rotationInterval: typeof d.rotationInterval === "number" ? d.rotationInterval : 5,
+        };
+      }
+    } catch {}
+    return { announcements: [], rotationInterval: 5 };
+  },
+  ["announcements"],
+  { revalidate: 60, tags: ["announcements"] },
+);
+
 export type SiteTheme = {
   brandGold: string;
   brandDarkGold: string;

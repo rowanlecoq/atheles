@@ -3,23 +3,21 @@
 import { useReducedMotion } from "lib/hooks/use-reduced-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const DEFAULT_ANNOUNCEMENTS = [
-  "to ascend.",
-  "free shipping on orders over $150.",
-  "authentic superiority.",
-  "follow us at @atheles.co to share your aesthetic.",
-];
-
-export function AnnouncementBar({ initialAnnouncements }: { initialAnnouncements?: string[] }) {
-  const [announcements, setAnnouncements] = useState(
-    initialAnnouncements?.length ? initialAnnouncements : DEFAULT_ANNOUNCEMENTS,
-  );
+export function AnnouncementBar({
+  initialAnnouncements,
+  rotationInterval = 5,
+}: {
+  initialAnnouncements?: string[];
+  rotationInterval?: number;
+}) {
+  const [announcements] = useState(initialAnnouncements ?? []);
   const [index, setIndex] = useState(0);
   const [entered, setEntered] = useState(false);
   const [paused, setPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const announcementsLenRef = useRef(announcements.length);
+  const intervalMs = rotationInterval * 1000;
 
   useEffect(() => {
     announcementsLenRef.current = announcements.length;
@@ -29,8 +27,8 @@ export function AnnouncementBar({ initialAnnouncements }: { initialAnnouncements
     intervalRef.current = setInterval(() => {
       const len = announcementsLenRef.current;
       if (len > 1) setIndex((prev) => (prev + 1) % len);
-    }, 5000);
-  }, []);
+    }, intervalMs);
+  }, [intervalMs]);
 
   const stopTimer = useCallback(() => {
     if (intervalRef.current) {
@@ -51,6 +49,8 @@ export function AnnouncementBar({ initialAnnouncements }: { initialAnnouncements
   const togglePause = () => {
     setPaused((p) => !p);
   };
+
+  if (announcements.length === 0) return null;
 
   return (
     <div className={`announcement-bar-root relative flex h-8 items-center border-b border-brand-dark-gold/20 overflow-hidden bg-transparent ${entered ? "animate-announcement-bar-enter" : "navbar-pre-enter"}`}>
