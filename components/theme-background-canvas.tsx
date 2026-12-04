@@ -23,7 +23,7 @@ type Particle = {
 const THEMES = {
   gold: {
     count: 90, shape: "star" as ParticleShape,
-    colors: [[212,168,52],[238,198,82],[178,132,28],[248,212,105],[222,180,62],[200,155,40]] as [number,number,number][],
+    colors: [[204,177,115],[222,198,138],[182,155,88],[215,190,128],[198,170,105],[188,158,92]] as [number,number,number][],
     minR: 1.0, maxR: 4.5, minAlpha: 0.08, maxAlpha: 0.60, speed: 0.22, gravY: 0,
   },
   water: {
@@ -97,20 +97,20 @@ type LStop  = readonly [number,number,number,number,number];
 
 // Soft ambient glows — alpha max 0.22, NOT solid blobs
 const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[]; sky?: LStop[] }> = {
-  gold: { base: "#1c0e02", radial: [
-    [0.50, 0.70, 1.40, 0.90, 215,162, 18, 0.20, 0.45],
-    [0.50, 0.44, 0.88, 0.72, 238,192, 48, 0.17, 0.42],
-    [0.25, 0.25, 0.68, 0.56, 252,212, 78, 0.14, 0.40],
-    [0.75, 0.60, 0.56, 0.60, 198,148,  8, 0.15, 0.42],
-    [0.50, 0.92, 1.08, 0.40, 188,128,  4, 0.12, 0.38],
+  gold: { base: "#140e06", radial: [
+    [0.50, 0.70, 1.40, 0.90, 204,177,115, 0.20, 0.45],
+    [0.50, 0.44, 0.88, 0.72, 222,198,138, 0.17, 0.42],
+    [0.25, 0.25, 0.68, 0.56, 215,190,128, 0.14, 0.40],
+    [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.15, 0.42],
+    [0.50, 0.92, 1.08, 0.40, 178,148, 80, 0.12, 0.38],
   ]},
-  water: { base: "#020d1c", sky: [
-    [125, 198, 235, 1.0, 0.00],
-    [ 68, 138, 192, 1.0, 0.26],
-    [ 35,  90, 155, 1.0, 0.44],
-    [ 15,  56, 112, 1.0, 0.62],
-    [  4,  25,  68, 1.0, 1.00],
-  ], radial: []},
+  water: { base: "#020d1c", radial: [
+    [0.50, 1.15, 1.08, 0.42,   0,118,218, 0.18, 0.44],
+    [0.50, 0.62, 0.70, 0.54,   0,178,228, 0.20, 0.44],
+    [0.50, 0.44, 0.58, 0.58,  38,228,252, 0.18, 0.42],
+    [0.75, 0.58, 0.62, 0.70,   0,118,212, 0.16, 0.42],
+    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.17, 0.42],
+  ]},
   tropical: { base: "#021408", radial: [
     [0.50, 0.92, 1.22, 0.54,   0,158, 68, 0.19, 0.44],
     [0.82, 0.70, 0.74, 0.56, 252,192, 18, 0.18, 0.42],
@@ -203,19 +203,19 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
 };
 
 const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[]; sky?: LStop[] }> = {
-  gold: { base: "#221202", radial: [
-    [0.50, 0.70, 1.40, 0.90, 215,162, 18, 0.24, 0.45],
-    [0.50, 0.44, 0.88, 0.72, 238,192, 48, 0.21, 0.42],
-    [0.25, 0.25, 0.68, 0.56, 252,212, 78, 0.18, 0.40],
-    [0.75, 0.60, 0.56, 0.60, 198,148,  8, 0.19, 0.42],
+  gold: { base: "#1a1208", radial: [
+    [0.50, 0.70, 1.40, 0.90, 204,177,115, 0.24, 0.45],
+    [0.50, 0.44, 0.88, 0.72, 222,198,138, 0.21, 0.42],
+    [0.25, 0.25, 0.68, 0.56, 215,190,128, 0.18, 0.40],
+    [0.75, 0.60, 0.56, 0.60, 188,158, 92, 0.19, 0.42],
   ]},
-  water: { base: "#061c2e", sky: [
-    [132, 205, 238, 1.0, 0.00],
-    [ 75, 148, 198, 1.0, 0.26],
-    [ 40,  98, 162, 1.0, 0.44],
-    [ 18,  62, 118, 1.0, 0.62],
-    [  6,  28,  72, 1.0, 1.00],
-  ], radial: []},
+  water: { base: "#061c2e", radial: [
+    [0.50, 1.22, 1.04, 0.42,   0,118,212, 0.21, 0.44],
+    [0.50, 0.62, 0.68, 0.52,   0,172,228, 0.23, 0.44],
+    [0.50, 0.44, 0.58, 0.58,  36,222,248, 0.22, 0.42],
+    [0.75, 0.58, 0.62, 0.70,   0,118,208, 0.19, 0.42],
+    [0.25, 0.28, 0.72, 0.62,  18,192,238, 0.21, 0.42],
+  ]},
   tropical: { base: "#081e0a", radial: [
     [0.50, 0.90, 1.20, 0.54,   4,142, 70, 0.22, 0.44],
     [0.80, 0.68, 0.74, 0.56, 252,188, 46, 0.22, 0.42],
@@ -376,9 +376,9 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
     const radius = gr! * Math.min(w, h) * pulse;
     const op = 0.085 + Math.sin(time * 0.90 + i * 0.8) * 0.040;
     const rg = ctx.createRadialGradient(gx! * w, gy! * h, 0, gx! * w, gy! * h, radius);
-    rg.addColorStop(0,    `rgba(255,240,130,${(op * 2.0).toFixed(4)})`);
-    rg.addColorStop(0.35, `rgba(250,215,80,${op.toFixed(4)})`);
-    rg.addColorStop(1,    `rgba(220,172,30,0)`);
+    rg.addColorStop(0,    `rgba(222,198,138,${(op * 2.0).toFixed(4)})`);
+    rg.addColorStop(0.35, `rgba(204,177,115,${op.toFixed(4)})`);
+    rg.addColorStop(1,    `rgba(182,155, 88,0)`);
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, w, h);
   }
@@ -395,69 +395,52 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
     const len       = goldDiag * 2.0;
     const halfW     = len * (0.038 + (i % 3) * 0.011);
     const op        = 0.030 + Math.sin(time * 0.65 + i * 1.0) * 0.012;
-    drawSoftRay(ctx, srcX, srcY, angle, len, halfW, 255, 232, 100, op);
+    drawSoftRay(ctx, srcX, srcY, angle, len, halfW, 204, 177, 115, op);
   }
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Full ocean scene: animated wave layers across the whole canvas
+  // Dark moody ocean waves — matches the site's dark aesthetic
   const waves = [
-    { yFrac: 0.42, amp: 0.030, freq: 1.6, spd:  0.50, r: 72, g: 155, b: 215, a: 0.22 },
-    { yFrac: 0.52, amp: 0.024, freq: 2.0, spd: -0.62, r: 42, g: 115, b: 192, a: 0.28 },
-    { yFrac: 0.63, amp: 0.018, freq: 2.6, spd:  0.45, r: 22, g:  82, b: 165, a: 0.34 },
-    { yFrac: 0.74, amp: 0.013, freq: 3.2, spd: -0.52, r: 10, g:  58, b: 140, a: 0.40 },
-    { yFrac: 0.84, amp: 0.009, freq: 3.8, spd:  0.38, r:  5, g:  38, b: 108, a: 0.46 },
+    { y: 0.22, amp: 0.028, freq: 1.4, spd:  0.48, r:  18, g:  65, b: 138, a: 0.20 },
+    { y: 0.35, amp: 0.022, freq: 1.9, spd: -0.58, r:  12, g:  52, b: 118, a: 0.26 },
+    { y: 0.48, amp: 0.017, freq: 2.4, spd:  0.42, r:   8, g:  40, b:  98, a: 0.32 },
+    { y: 0.62, amp: 0.012, freq: 3.0, spd: -0.50, r:   5, g:  30, b:  80, a: 0.38 },
+    { y: 0.75, amp: 0.009, freq: 3.6, spd:  0.35, r:   3, g:  22, b:  62, a: 0.44 },
+    { y: 0.87, amp: 0.006, freq: 4.2, spd: -0.28, r:   2, g:  15, b:  48, a: 0.50 },
   ];
 
   for (const wave of waves) {
-    const baseY = wave.yFrac * h;
+    const baseY = wave.y * h;
     ctx.beginPath();
     ctx.moveTo(-2, h + 2);
     ctx.lineTo(-2, baseY);
-    for (let px = 0; px <= w + 2; px += 3) {
+    for (let px = 0; px <= w + 2; px += 4) {
       const ny = baseY
         + Math.sin((px / w) * Math.PI * wave.freq * 2 + time * wave.spd) * wave.amp * h
-        + Math.sin((px / w) * Math.PI * wave.freq * 3.1 + time * wave.spd * 0.68) * wave.amp * h * 0.4;
+        + Math.sin((px / w) * Math.PI * wave.freq * 3.0 + time * wave.spd * 0.65) * wave.amp * h * 0.38;
       ctx.lineTo(px, ny);
     }
     ctx.lineTo(w + 2, h + 2);
     ctx.closePath();
 
-    // Gradient fill: lighter/brighter at crest, deeper blue below
-    const crestY = baseY - wave.amp * h * 1.8;
-    const wg = ctx.createLinearGradient(0, crestY, 0, h);
-    const cr = Math.min(255, wave.r + 32), cg = Math.min(255, wave.g + 42), cb = Math.min(255, wave.b + 18);
-    wg.addColorStop(0,    `rgba(${cr},${cg},${cb},${(wave.a * 0.85).toFixed(2)})`);
-    wg.addColorStop(0.10, `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
-    wg.addColorStop(1,    `rgba(${Math.max(0,wave.r-12)},${Math.max(0,wave.g-22)},${Math.max(0,wave.b-32)},${wave.a.toFixed(2)})`);
+    const wg = ctx.createLinearGradient(0, baseY - wave.amp * h * 2, 0, baseY + wave.amp * h * 3);
+    wg.addColorStop(0,   `rgba(${Math.min(255,wave.r+12)},${Math.min(255,wave.g+18)},${Math.min(255,wave.b+14)},${(wave.a*0.75).toFixed(2)})`);
+    wg.addColorStop(0.2, `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
+    wg.addColorStop(1,   `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
     ctx.fillStyle = wg;
     ctx.fill();
-
-    // Foam highlight at each crest
-    const step = w / 28;
-    for (let px = 0; px <= w; px += step) {
-      const ny = baseY
-        + Math.sin((px / w) * Math.PI * wave.freq * 2 + time * wave.spd) * wave.amp * h
-        + Math.sin((px / w) * Math.PI * wave.freq * 3.1 + time * wave.spd * 0.68) * wave.amp * h * 0.4;
-      const fr = 4 + wave.yFrac * 7;
-      const fop = 0.10 + Math.sin(time * 1.4 + px * 0.09) * 0.045;
-      const fg = ctx.createRadialGradient(px, ny - 2, 0, px, ny, fr);
-      fg.addColorStop(0, `rgba(215,245,255,${(fop * 2.2).toFixed(4)})`);
-      fg.addColorStop(1, `rgba(170,220,248,0)`);
-      ctx.fillStyle = fg;
-      ctx.fillRect(px - fr, ny - fr * 1.4, fr * 2, fr * 2);
-    }
   }
 
-  // Surface shimmer glints
-  for (let i = 0; i < 20; i++) {
-    const px = ((i + 0.5) / 20) * w + Math.sin(time * 0.5 + i * 2.1) * w * 0.03;
-    const py = waves[0]!.yFrac * h + (i % 5) * h * 0.055 - h * 0.06 + Math.cos(time * 0.7 + i * 1.4) * 10;
-    const sr = 4 + Math.sin(time * 1.3 + i) * 2;
-    const sop = 0.14 + Math.sin(time * 1.1 + i * 0.8) * 0.07;
+  // A few scattered shimmer glints — not gridded
+  for (let i = 0; i < 7; i++) {
+    const px = w * (0.08 + i * 0.13 + Math.sin(time * 0.42 + i * 1.9) * 0.07);
+    const py = h * (0.18 + (i % 4) * 0.17) + Math.cos(time * 0.58 + i * 2.1) * 14;
+    const sr = 7 + Math.sin(time * 1.1 + i) * 3;
+    const sop = 0.07 + Math.sin(time * 0.9 + i * 0.8) * 0.04;
     const sg = ctx.createRadialGradient(px, py, 0, px, py, sr);
-    sg.addColorStop(0, `rgba(205,245,255,${(sop * 2.5).toFixed(4)})`);
-    sg.addColorStop(1, `rgba(130,210,248,0)`);
+    sg.addColorStop(0, `rgba(68,165,235,${(sop * 2.2).toFixed(4)})`);
+    sg.addColorStop(1, `rgba(28,115,195,0)`);
     ctx.fillStyle = sg;
     ctx.fillRect(px - sr, py - sr, sr * 2, sr * 2);
   }
