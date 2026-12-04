@@ -400,47 +400,41 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Dark moody ocean waves — matches the site's dark aesthetic
-  const waves = [
-    { y: 0.22, amp: 0.028, freq: 1.4, spd:  0.48, r:  18, g:  65, b: 138, a: 0.20 },
-    { y: 0.35, amp: 0.022, freq: 1.9, spd: -0.58, r:  12, g:  52, b: 118, a: 0.26 },
-    { y: 0.48, amp: 0.017, freq: 2.4, spd:  0.42, r:   8, g:  40, b:  98, a: 0.32 },
-    { y: 0.62, amp: 0.012, freq: 3.0, spd: -0.50, r:   5, g:  30, b:  80, a: 0.38 },
-    { y: 0.75, amp: 0.009, freq: 3.6, spd:  0.35, r:   3, g:  22, b:  62, a: 0.44 },
-    { y: 0.87, amp: 0.006, freq: 4.2, spd: -0.28, r:   2, g:  15, b:  48, a: 0.50 },
+  // Underwater light shafts — soft rays from the surface, no hard edges
+  const diag = Math.sqrt(w * w + h * h);
+  const rays = [
+    { xFrac: 0.12, angle: Math.PI * 0.52, widthFrac: 0.10, phase: 0.0  },
+    { xFrac: 0.26, angle: Math.PI * 0.49, widthFrac: 0.13, phase: 1.1  },
+    { xFrac: 0.40, angle: Math.PI * 0.51, widthFrac: 0.08, phase: 2.3  },
+    { xFrac: 0.55, angle: Math.PI * 0.48, widthFrac: 0.14, phase: 0.7  },
+    { xFrac: 0.68, angle: Math.PI * 0.53, widthFrac: 0.09, phase: 1.8  },
+    { xFrac: 0.82, angle: Math.PI * 0.50, widthFrac: 0.11, phase: 3.1  },
+    { xFrac: 0.94, angle: Math.PI * 0.47, widthFrac: 0.07, phase: 0.4  },
   ];
-
-  for (const wave of waves) {
-    const baseY = wave.y * h;
-    ctx.beginPath();
-    ctx.moveTo(-2, h + 2);
-    ctx.lineTo(-2, baseY);
-    for (let px = 0; px <= w + 2; px += 4) {
-      const ny = baseY
-        + Math.sin((px / w) * Math.PI * wave.freq * 2 + time * wave.spd) * wave.amp * h
-        + Math.sin((px / w) * Math.PI * wave.freq * 3.0 + time * wave.spd * 0.65) * wave.amp * h * 0.38;
-      ctx.lineTo(px, ny);
-    }
-    ctx.lineTo(w + 2, h + 2);
-    ctx.closePath();
-
-    const wg = ctx.createLinearGradient(0, baseY - wave.amp * h * 2, 0, baseY + wave.amp * h * 3);
-    wg.addColorStop(0,   `rgba(${Math.min(255,wave.r+12)},${Math.min(255,wave.g+18)},${Math.min(255,wave.b+14)},${(wave.a*0.75).toFixed(2)})`);
-    wg.addColorStop(0.2, `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
-    wg.addColorStop(1,   `rgba(${wave.r},${wave.g},${wave.b},${wave.a.toFixed(2)})`);
-    ctx.fillStyle = wg;
-    ctx.fill();
+  for (const ray of rays) {
+    const wobble = Math.sin(time * 0.38 + ray.phase) * 0.018;
+    const angle  = ray.angle + wobble;
+    const halfW  = diag * ray.widthFrac;
+    const op     = 0.038 + Math.sin(time * 0.55 + ray.phase) * 0.016;
+    // source above canvas so top edge is never visible
+    drawSoftRay(ctx, ray.xFrac * w, -h * 0.08, angle, diag * 2.2, halfW, 18, 110, 210, op);
   }
-
-  // A few scattered shimmer glints — not gridded
-  for (let i = 0; i < 7; i++) {
-    const px = w * (0.08 + i * 0.13 + Math.sin(time * 0.42 + i * 1.9) * 0.07);
-    const py = h * (0.18 + (i % 4) * 0.17) + Math.cos(time * 0.58 + i * 2.1) * 14;
-    const sr = 7 + Math.sin(time * 1.1 + i) * 3;
-    const sop = 0.07 + Math.sin(time * 0.9 + i * 0.8) * 0.04;
-    const sg = ctx.createRadialGradient(px, py, 0, px, py, sr);
-    sg.addColorStop(0, `rgba(68,165,235,${(sop * 2.2).toFixed(4)})`);
-    sg.addColorStop(1, `rgba(28,115,195,0)`);
+  // Subtle deep-water ambient glow at the bottom
+  const deepOp = 0.055 + Math.sin(time * 0.40) * 0.018;
+  const dg = ctx.createLinearGradient(0, h * 0.65, 0, h);
+  dg.addColorStop(0, `rgba(0,60,140,0)`);
+  dg.addColorStop(1, `rgba(0,40,100,${deepOp.toFixed(4)})`);
+  ctx.fillStyle = dg;
+  ctx.fillRect(0, h * 0.65, w, h * 0.35);
+  // Scattered shimmer sparkles
+  for (let i = 0; i < 9; i++) {
+    const px  = w * (0.06 + i * 0.105 + Math.sin(time * 0.35 + i * 1.7) * 0.055);
+    const py  = h * (0.15 + (i % 5) * 0.145) + Math.cos(time * 0.50 + i * 2.2) * 12;
+    const sr  = 5 + Math.sin(time * 1.0 + i) * 2;
+    const sop = 0.10 + Math.sin(time * 0.80 + i * 0.9) * 0.045;
+    const sg  = ctx.createRadialGradient(px, py, 0, px, py, sr);
+    sg.addColorStop(0, `rgba(100,200,255,${(sop * 1.8).toFixed(4)})`);
+    sg.addColorStop(1, `rgba(30,130,220,0)`);
     ctx.fillStyle = sg;
     ctx.fillRect(px - sr, py - sr, sr * 2, sr * 2);
   }
