@@ -138,6 +138,7 @@ export default function AdminThemePage() {
         try {
           localStorage.setItem("atheles-site-theme", JSON.stringify(theme));
           localStorage.setItem("atheles-site-theme-ts", String(Date.now()));
+          window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
         } catch {}
       } else {
         setSaveError(d.error || "save failed");
@@ -165,8 +166,8 @@ export default function AdminThemePage() {
   };
 
   const uploadLogo = async (type: "default" | "hover" | "small", file: File) => {
-    if (file.size > 5 * 1024 * 1024) {
-      setLogoError("logo must be under 5mb.");
+    if (file.size > 20 * 1024 * 1024) {
+      setLogoError("logo must be under 20mb.");
       setTimeout(() => setLogoError(""), 4000);
       return;
     }

@@ -2,22 +2,30 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import tan1Logo from "../tan1.png";
 import tan2Logo from "../tan2.png";
 
+function readLogos() {
+  try {
+    const cached = localStorage.getItem("atheles-site-theme");
+    if (cached) {
+      const t = JSON.parse(cached);
+      return { d: t.logoDefault || null, h: t.logoHover || null, s: t.logoSmall || null };
+    }
+  } catch {}
+  return { d: null, h: null, s: null };
+}
+
 export default function LogoSquare({ size }: { size?: "sm" | undefined }) {
-  const [logos] = useState(() => {
-    if (typeof window === "undefined") return { d: null, h: null, s: null };
-    try {
-      const cached = sessionStorage.getItem("atheles-site-theme");
-      if (cached) {
-        const t = JSON.parse(cached);
-        return { d: t.logoDefault || null, h: t.logoHover || null, s: t.logoSmall || null };
-      }
-    } catch {}
-    return { d: null, h: null, s: null };
-  });
+  const [logos, setLogos] = useState<{ d: string | null; h: string | null; s: string | null }>({ d: null, h: null, s: null });
+
+  useEffect(() => {
+    setLogos(readLogos());
+    const onThemeChange = () => setLogos(readLogos());
+    window.addEventListener("atheles-theme-updated", onThemeChange);
+    return () => window.removeEventListener("atheles-theme-updated", onThemeChange);
+  }, []);
 
   const customDefault = logos.d;
   const customHover = logos.h;

@@ -654,13 +654,13 @@ body[data-bg="sunset"] {
 }
 /* Border colours — slightly more visible on warm background */
 [data-color-mode="light"] [class*="border-brand-dark-gold"] {
-  border-color: rgba(138, 104, 32, 0.30) !important;
+  border-color: color-mix(in srgb, var(--color-brand-gold) 30%, transparent) !important;
 }
 /* Medium-grey / subtle inner section backgrounds */
 [data-color-mode="light"] .bg-brand-medium-grey\/10,
 [data-color-mode="light"] .bg-brand-dark-gold\/5,
 [data-color-mode="light"] .bg-brand-dark-gold\/10 {
-  background-color: rgba(138, 104, 32, 0.08) !important;
+  background-color: color-mix(in srgb, var(--color-brand-gold) 8%, transparent) !important;
 }
 /* White-opacity borders → subtle warm-dark borders (cart, modals, etc.) */
 [data-color-mode="light"] [class*="border-white\/"] {
@@ -672,7 +672,7 @@ body[data-bg="sunset"] {
 }
 /* Footer divider line and similar bg-brand-dark-gold/20 elements */
 [data-color-mode="light"] .bg-brand-dark-gold\/20 {
-  background-color: rgba(138, 104, 32, 0.25) !important;
+  background-color: color-mix(in srgb, var(--color-brand-gold) 25%, transparent) !important;
 }
 /* Hero: warm cream overlay so dark-gold text stays readable — matches the rest of light mode */
 [data-color-mode="light"] .hero-gradient-overlay {
@@ -754,30 +754,17 @@ body[data-bg="sunset"] {
 }
 /* Stats card (orders link) — make hover clearly visible in light mode */
 [data-color-mode="light"] .stat-card-orders:hover {
-  background-color: rgba(122, 94, 24, 0.13) !important;
-  border-color: rgba(110, 82, 20, 0.45) !important;
+  background-color: color-mix(in srgb, var(--color-brand-gold) 13%, transparent) !important;
+  border-color: color-mix(in srgb, var(--color-brand-gold) 45%, transparent) !important;
 }
 /* "None" background swatch — match light page colour instead of dark circle */
 [data-color-mode="light"] button[aria-label="No background"] {
   background: #e8e0d0 !important;
 }
-/* Hero in light mode: cream overlay means we can use the same dark-gold palette as
-   the rest of the page. Keep --color-brand-dark dark for any gradient stops that need it. */
+/* Hero in light mode: keep only --color-brand-dark dark so gradient stops resolve
+   correctly; accent colors inherit from :root so seasonal themes apply here too. */
 [data-color-mode="light"] .theme-section.bg-brand-dark {
   --color-brand-dark: #1a1614;
-  --color-brand-gold: #6e5214;
-  --color-brand-pale-gold: #614a12;
-  --color-brand-dark-gold: #7a5e18;
-  --color-brand-grey: #4a4030;
-}
-[data-color-mode="light"] .theme-section.bg-brand-dark [class*="text-brand-grey"] {
-  color: #4a4030 !important;
-}
-[data-color-mode="light"] .theme-section.bg-brand-dark [class*="text-brand-dark-gold"] {
-  color: #7a5e18 !important;
-}
-[data-color-mode="light"] .theme-section.bg-brand-dark [class*="text-brand-pale-gold"] {
-  color: #6e5214 !important;
 }
 /* Dropdown panel: cream background (from general rule), dark text */
 [data-color-mode="light"] .theme-section.bg-brand-dark .bg-brand-dark\/95 a {
@@ -786,14 +773,10 @@ body[data-bg="sunset"] {
 [data-color-mode="light"] .theme-section.bg-brand-dark .bg-brand-dark\/95 a:hover {
   color: #7a5e18 !important;
 }
-/* Newsletter + quote sections: warm cream overlay over background image.
-   Gold palette matches the rest of the light-mode page. */
+/* Newsletter + quote sections: overlay over background image.
+   Accent colors inherit from :root so seasonal themes apply here too. */
 [data-color-mode="light"] .theme-section:not(.bg-brand-dark) {
   background-color: transparent;
-  --color-brand-gold: #6e5214;
-  --color-brand-pale-gold: #614a12;
-  --color-brand-grey: #4a4030;
-  --color-brand-dark-gold: #7a5e18;
   --color-brand-dark: #1a1614;
 }
 [data-color-mode="light"] .theme-section:not(.bg-brand-dark) .bg-brand-dark\/60 {
@@ -880,7 +863,7 @@ body[data-bg="sunset"] {
    nearly invisible (white on cream ≈ transparent). Remap to a warm cream border so
    all dividers look consistent — matching border-brand-dark-gold/* elements nearby.  */
 [data-color-mode="light"] .bg-brand-dark [class*="border-white\/"] {
-  border-color: rgba(110, 82, 20, 0.18) !important;
+  border-color: color-mix(in srgb, var(--color-brand-gold) 18%, transparent) !important;
 }
 
 /* Reveal-your-code button keyframes — must live in globals.css, not <style jsx>,

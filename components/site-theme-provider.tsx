@@ -149,6 +149,7 @@ export function SiteThemeProvider() {
         try {
           localStorage.setItem(THEME_CACHE_KEY, JSON.stringify(t));
           localStorage.setItem(THEME_TS_KEY, String(Date.now()));
+          window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
         } catch {}
       })
       .catch(() => {});
