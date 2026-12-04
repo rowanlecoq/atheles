@@ -27,15 +27,17 @@ export function FooterLogoBlock() {
     return () => window.removeEventListener("atheles-theme-updated", handler);
   }, []);
 
-  const justifyClass =
-    align === "center" ? "justify-center" : align === "right" ? "justify-end" : "justify-start";
+  const logoMargin =
+    align === "center" ? "mx-auto" : align === "right" ? "ml-auto" : "";
   const textAlign =
     align === "center" ? "text-center" : align === "right" ? "text-right" : "text-left";
 
   return (
     <div className="space-y-4">
-      <Link className={`flex w-full items-center ${justifyClass}`} href="/">
-        <LogoSquare size="sm" />
+      <Link href="/" className="block w-full">
+        <div style={{ width: "fit-content" }} className={logoMargin}>
+          <LogoSquare size="sm" />
+        </div>
       </Link>
       <p className={`text-xs uppercase tracking-[0.14em] text-brand-pale-gold sm:tracking-[0.2em] ${textAlign}`}>
         AUTHENTIC SUPERIORITY.
