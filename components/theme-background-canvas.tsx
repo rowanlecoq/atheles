@@ -341,36 +341,36 @@ function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, the
 }
 
 function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Soft pulsing radial glimmers instead of stripe bands
+  // Pulsing radial glimmers — visible gold pools of light
   const glimmers = [
-    [0.30, 0.38, 0.28], [0.68, 0.22, 0.22], [0.50, 0.65, 0.32],
-    [0.18, 0.72, 0.22], [0.82, 0.58, 0.26],
+    [0.30, 0.38, 0.30], [0.68, 0.22, 0.24], [0.50, 0.65, 0.34],
+    [0.18, 0.72, 0.26], [0.82, 0.58, 0.28],
   ];
   for (let i = 0; i < glimmers.length; i++) {
     const [gx, gy, gr] = glimmers[i]!;
-    const pulse = 1 + Math.sin(time * 1.1 + i * 1.5) * 0.15;
+    const pulse = 1 + Math.sin(time * 1.1 + i * 1.5) * 0.18;
     const radius = gr! * Math.min(w, h) * pulse;
-    const op = 0.040 + Math.sin(time * 0.90 + i * 0.8) * 0.018;
+    const op = 0.085 + Math.sin(time * 0.90 + i * 0.8) * 0.040;
     const rg = ctx.createRadialGradient(gx! * w, gy! * h, 0, gx! * w, gy! * h, radius);
-    rg.addColorStop(0,    `rgba(252,232,110,${(op * 2.2).toFixed(4)})`);
-    rg.addColorStop(0.35, `rgba(248,210,70,${op.toFixed(4)})`);
+    rg.addColorStop(0,    `rgba(255,240,130,${(op * 2.0).toFixed(4)})`);
+    rg.addColorStop(0.35, `rgba(250,215,80,${op.toFixed(4)})`);
     rg.addColorStop(1,    `rgba(220,172,30,0)`);
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, w, h);
   }
-  // Subtle diagonal shimmer sweep — very low opacity
-  const diag = Math.sqrt(w * w + h * h) * 0.8;
+  // Diagonal shimmer sweeps — moving light beams
+  const diag = Math.sqrt(w * w + h * h) * 0.9;
   ctx.save();
   ctx.translate(w * 0.5, h * 0.5);
   ctx.rotate(-28 * Math.PI / 180);
-  for (let i = 0; i < 3; i++) {
-    const offset = ((time * 18 + i * diag * 0.42) % (diag * 1.6)) - diag * 0.4;
-    const bandH = 14 + i * 8;
-    const op = 0.028 + Math.sin(time * 1.2 + i * 1.4) * 0.012;
+  for (let i = 0; i < 4; i++) {
+    const offset = ((time * 22 + i * diag * 0.38) % (diag * 1.5)) - diag * 0.3;
+    const bandH = 12 + i * 10;
+    const op = 0.055 + Math.sin(time * 1.2 + i * 1.4) * 0.025;
     const g = ctx.createLinearGradient(0, offset - bandH, 0, offset + bandH);
-    g.addColorStop(0, `rgba(252,228,100,0)`);
-    g.addColorStop(0.5, `rgba(252,238,120,${op.toFixed(4)})`);
-    g.addColorStop(1, `rgba(252,228,100,0)`);
+    g.addColorStop(0,   `rgba(255,238,120,0)`);
+    g.addColorStop(0.5, `rgba(255,245,140,${op.toFixed(4)})`);
+    g.addColorStop(1,   `rgba(255,238,120,0)`);
     ctx.fillStyle = g;
     ctx.fillRect(-diag, offset - bandH, diag * 2, bandH * 2);
   }
@@ -378,25 +378,43 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const cols = 5, rows = 4;
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      const idx = row * cols + col;
-      const baseX = (col + 0.5) * (w / cols);
-      const baseY = (row + 0.5) * (h / rows);
-      const x = baseX + Math.sin(time * 0.75 + idx * 1.7) * w * 0.055
-                      + Math.cos(time * 0.50 + idx * 2.3) * w * 0.025;
-      const y = baseY + Math.cos(time * 0.60 + idx * 1.4) * h * 0.040
-                      + Math.sin(time * 0.80 + idx * 0.9) * h * 0.020;
-      const r = 28 + Math.sin(time * 1.1 + idx * 0.6) * 14;
-      const op = 0.040 + Math.sin(time * 0.90 + idx * 0.8) * 0.022;
-      const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, `rgba(78,220,252,${(op * 2.2).toFixed(4)})`);
-      gr.addColorStop(0.5, `rgba(38,190,238,${op.toFixed(4)})`);
-      gr.addColorStop(1, `rgba(0,160,220,0)`);
-      ctx.fillStyle = gr;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  // Layered animated ocean waves
+  const layers = [
+    { yFrac: 0.60, amp: 0.032, freq: 2.4, spd:  0.65, r: 55, g: 158, b: 220, alpha: 0.14 },
+    { yFrac: 0.70, amp: 0.026, freq: 3.0, spd: -0.80, r: 32, g: 128, b: 205, alpha: 0.20 },
+    { yFrac: 0.80, amp: 0.019, freq: 2.0, spd:  0.55, r: 15, g: 100, b: 188, alpha: 0.26 },
+    { yFrac: 0.89, amp: 0.013, freq: 3.6, spd: -0.70, r:  6, g:  80, b: 170, alpha: 0.34 },
+  ];
+
+  for (const lyr of layers) {
+    const baseY = lyr.yFrac * h;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let px = 0; px <= w; px += 3) {
+      const ny = baseY
+        + Math.sin((px / w) * Math.PI * lyr.freq + time * lyr.spd) * lyr.amp * h
+        + Math.sin((px / w) * Math.PI * lyr.freq * 1.7 + time * lyr.spd * 0.6) * lyr.amp * h * 0.38;
+      ctx.lineTo(px, ny);
     }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${lyr.r},${lyr.g},${lyr.b},${lyr.alpha})`;
+    ctx.fill();
+  }
+
+  // Sparkle highlights near wave crests
+  const topLayer = layers[0]!;
+  for (let i = 0; i < 14; i++) {
+    const px = ((i + 0.5) / 14) * w + Math.sin(time * 1.3 + i * 1.8) * w * 0.04;
+    const ny = topLayer.yFrac * h + Math.sin((px / w) * Math.PI * topLayer.freq + time * topLayer.spd) * topLayer.amp * h;
+    const y = ny - 8 + Math.cos(time * 1.0 + i * 2.3) * 10;
+    const r = 8 + Math.sin(time * 1.5 + i) * 4;
+    const op = 0.16 + Math.sin(time * 1.2 + i * 0.9) * 0.08;
+    const gr = ctx.createRadialGradient(px, y, 0, px, y, r);
+    gr.addColorStop(0, `rgba(195,242,255,${(op * 2.2).toFixed(4)})`);
+    gr.addColorStop(1, `rgba(120,210,245,0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(px - r, y - r, r * 2, r * 2);
   }
 }
 
@@ -451,25 +469,25 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 
   // Large ambient sky glow
   const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.05);
-  ambient.addColorStop(0,    `rgba(252,128,18,0.18)`);
-  ambient.addColorStop(0.28, `rgba(252,78,118,0.09)`);
-  ambient.addColorStop(0.58, `rgba(178,38,218,0.04)`);
+  ambient.addColorStop(0,    `rgba(252,148,28,0.50)`);
+  ambient.addColorStop(0.22, `rgba(252,88,128,0.28)`);
+  ambient.addColorStop(0.50, `rgba(178,38,218,0.10)`);
   ambient.addColorStop(1,    `rgba(178,38,218,0)`);
   ctx.fillStyle = ambient;
   ctx.fillRect(0, 0, w, h);
 
-  // Crepuscular rays — wedge-shaped triangles radiating from the sun point
-  const numRays = 8;
-  const arcCenter = -Math.PI * 0.72;  // pointing mostly upward-left
-  const arcSpan   =  Math.PI * 0.72;
-  const halfWedge =  Math.PI / numRays * 0.52;
+  // Crepuscular rays — wide wedge-shaped triangles from the sun
+  const numRays = 10;
+  const arcCenter = -Math.PI * 0.75;
+  const arcSpan   =  Math.PI * 0.78;
+  const halfWedge =  Math.PI / numRays * 0.58;
 
   for (let i = 0; i < numRays; i++) {
     const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
-    const wobble    = Math.sin(time * 0.90 + i * 1.3) * 0.028;
+    const wobble    = Math.sin(time * 0.85 + i * 1.3) * 0.035;
     const angle     = baseAngle + wobble;
-    const rayLen    = h * (0.72 + (i % 3) * 0.09);
-    const op        = 0.022 + Math.sin(time * 0.75 + i * 0.9) * 0.009;
+    const rayLen    = h * (0.85 + (i % 3) * 0.10);
+    const op        = 0.070 + Math.sin(time * 0.70 + i * 0.9) * 0.030;
 
     ctx.save();
     ctx.translate(sunX, sunY);
@@ -480,10 +498,10 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
     ctx.closePath();
 
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rayLen);
-    g.addColorStop(0,    `rgba(252,162,50,${(op * 2.4).toFixed(4)})`);
-    g.addColorStop(0.3,  `rgba(252,108,28,${op.toFixed(4)})`);
-    g.addColorStop(0.65, `rgba(252,78,118,${(op * 0.5).toFixed(4)})`);
-    g.addColorStop(1,    `rgba(200,48,180,0)`);
+    g.addColorStop(0,    `rgba(255,210,80,${(op * 2.0).toFixed(4)})`);
+    g.addColorStop(0.25, `rgba(252,130,40,${op.toFixed(4)})`);
+    g.addColorStop(0.60, `rgba(252,80,130,${(op * 0.5).toFixed(4)})`);
+    g.addColorStop(1,    `rgba(180,40,180,0)`);
     ctx.fillStyle = g;
     ctx.fill();
     ctx.restore();
@@ -815,17 +833,15 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
 
       if (theme && theme in THEMES) {
         drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
+        state.time += 0.018;
+        drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time);
       } else {
         ctx.clearRect(0, 0, w, h);
       }
 
       if (state.particles.length === 0) return;
 
-      // 2.5× faster than before for visible movement
-      state.time += 0.018;
       const cfg = THEMES[theme as ThemeKey];
-
-      drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time);
 
       const isFalling = cfg.gravY > 0;
       const isRising  = cfg.gravY < 0;
