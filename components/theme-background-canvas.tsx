@@ -400,41 +400,38 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Underwater light shafts — soft rays from the surface, no hard edges
+  // Fan of underwater light shafts from a single surface point, like crepuscular rays
   const diag = Math.sqrt(w * w + h * h);
-  const rays = [
-    { xFrac: 0.12, angle: Math.PI * 0.52, widthFrac: 0.10, phase: 0.0  },
-    { xFrac: 0.26, angle: Math.PI * 0.49, widthFrac: 0.13, phase: 1.1  },
-    { xFrac: 0.40, angle: Math.PI * 0.51, widthFrac: 0.08, phase: 2.3  },
-    { xFrac: 0.55, angle: Math.PI * 0.48, widthFrac: 0.14, phase: 0.7  },
-    { xFrac: 0.68, angle: Math.PI * 0.53, widthFrac: 0.09, phase: 1.8  },
-    { xFrac: 0.82, angle: Math.PI * 0.50, widthFrac: 0.11, phase: 3.1  },
-    { xFrac: 0.94, angle: Math.PI * 0.47, widthFrac: 0.07, phase: 0.4  },
-  ];
-  for (const ray of rays) {
-    const wobble = Math.sin(time * 0.38 + ray.phase) * 0.018;
-    const angle  = ray.angle + wobble;
-    const halfW  = diag * ray.widthFrac;
-    const op     = 0.038 + Math.sin(time * 0.55 + ray.phase) * 0.016;
-    // source above canvas so top edge is never visible
-    drawSoftRay(ctx, ray.xFrac * w, -h * 0.08, angle, diag * 2.2, halfW, 18, 110, 210, op);
+  // Source drifts slowly left-right like sun through rippling surface
+  const srcX = w * 0.50 + Math.sin(time * 0.18) * w * 0.10;
+  const srcY = -h * 0.06;
+  const numRays  = 10;
+  const arcCenter = Math.PI * 0.500;   // pointing straight down
+  const arcSpan   = Math.PI * 0.620;   // fan spread
+  for (let i = 0; i < numRays; i++) {
+    const baseAngle = arcCenter - arcSpan / 2 + (i / (numRays - 1)) * arcSpan;
+    const wobble    = Math.sin(time * 0.42 + i * 1.3) * 0.028;
+    const angle     = baseAngle + wobble;
+    const halfW     = diag * (0.022 + (i % 3) * 0.007);
+    const op        = 0.042 + Math.sin(time * 0.52 + i * 0.95) * 0.018;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.2, halfW, 18, 110, 210, op);
   }
-  // Subtle deep-water ambient glow at the bottom
-  const deepOp = 0.055 + Math.sin(time * 0.40) * 0.018;
-  const dg = ctx.createLinearGradient(0, h * 0.65, 0, h);
-  dg.addColorStop(0, `rgba(0,60,140,0)`);
-  dg.addColorStop(1, `rgba(0,40,100,${deepOp.toFixed(4)})`);
+  // Subtle deep-water ambient
+  const deepOp = 0.045 + Math.sin(time * 0.35) * 0.014;
+  const dg = ctx.createLinearGradient(0, h * 0.70, 0, h);
+  dg.addColorStop(0, `rgba(0,50,120,0)`);
+  dg.addColorStop(1, `rgba(0,30,90,${deepOp.toFixed(4)})`);
   ctx.fillStyle = dg;
-  ctx.fillRect(0, h * 0.65, w, h * 0.35);
+  ctx.fillRect(0, h * 0.70, w, h * 0.30);
   // Scattered shimmer sparkles
-  for (let i = 0; i < 9; i++) {
-    const px  = w * (0.06 + i * 0.105 + Math.sin(time * 0.35 + i * 1.7) * 0.055);
-    const py  = h * (0.15 + (i % 5) * 0.145) + Math.cos(time * 0.50 + i * 2.2) * 12;
-    const sr  = 5 + Math.sin(time * 1.0 + i) * 2;
-    const sop = 0.10 + Math.sin(time * 0.80 + i * 0.9) * 0.045;
+  for (let i = 0; i < 8; i++) {
+    const px  = w * (0.08 + i * 0.12 + Math.sin(time * 0.32 + i * 1.6) * 0.05);
+    const py  = h * (0.12 + (i % 4) * 0.19) + Math.cos(time * 0.47 + i * 2.0) * 11;
+    const sr  = 4 + Math.sin(time * 0.9 + i) * 2;
+    const sop = 0.08 + Math.sin(time * 0.75 + i * 0.8) * 0.04;
     const sg  = ctx.createRadialGradient(px, py, 0, px, py, sr);
-    sg.addColorStop(0, `rgba(100,200,255,${(sop * 1.8).toFixed(4)})`);
-    sg.addColorStop(1, `rgba(30,130,220,0)`);
+    sg.addColorStop(0, `rgba(100,200,255,${(sop * 2.0).toFixed(4)})`);
+    sg.addColorStop(1, `rgba(20,120,220,0)`);
     ctx.fillStyle = sg;
     ctx.fillRect(px - sr, py - sr, sr * 2, sr * 2);
   }
