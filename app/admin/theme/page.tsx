@@ -51,10 +51,9 @@ const BG_OPTIONS = [
   { id: "hearts",      label: "hearts",        swatch: "linear-gradient(135deg,#ff8098 0%,#f02060 35%,#980040 65%,#100008 100%)" },
   { id: "rain",        label: "rain",          swatch: "linear-gradient(135deg,#8098c8 0%,#3060a8 38%,#102060 68%,#050810 100%)" },
   { id: "rainbow",     label: "rainbow",       swatch: "linear-gradient(135deg,#ff5050 0%,#ffd020 20%,#30e050 40%,#20c0ff 60%,#c050ff 80%,#ff50a0 100%)" },
-  { id: "halloween",   label: "halloween",     swatch: "linear-gradient(135deg,#ff8000 0%,#9000e0 45%,#500078 70%,#0a0210 100%)" },
-  { id: "summer",      label: "summer",        swatch: "linear-gradient(135deg,#ffe040 0%,#ffaa00 35%,#e05000 65%,#1a0800 100%)" },
+  { id: "halloween",   label: "halloween",     swatch: "linear-gradient(135deg,#8020c0 0%,#50008a 45%,#200050 70%,#0a0210 100%)" },
   { id: "stpatricks",  label: "st. patrick's", swatch: "linear-gradient(135deg,#60e050 0%,#20a030 35%,#005018 65%,#010a02 100%)" },
-  { id: "blackfriday", label: "black friday",  swatch: "linear-gradient(135deg,#ffe060 0%,#c8a020 35%,#604800 65%,#050300 100%)" },
+  { id: "blackfriday", label: "black friday",  swatch: "linear-gradient(135deg,#c8c8c8 0%,#707070 35%,#282828 65%,#050505 100%)" },
 ] as const;
 
 const SEASONAL_PRESETS = [
@@ -70,8 +69,6 @@ const SEASONAL_PRESETS = [
   { name: "valentines", bgId: "hearts",       gold: "#f03070", darkGold: "#a01050", dark: "#100008", from: "#f03070", to: "#f890b8", style: "gradient" as const, lightAccent: "#a0003a", lightBg: "#fde8f0", lightText: "#380a1a" },
   // matches stpatricks canvas: green glows
   { name: "spring",     bgId: "stpatricks",   gold: "#58c060", darkGold: "#4a9030", dark: "#010a02", from: "#58c060", to: "#d8e830", style: "gradient" as const, lightAccent: "#287030", lightBg: "#e4f5e4", lightText: "#142814" },
-  // matches summer canvas: amber/orange
-  { name: "summer",     bgId: "summer",       gold: "#ffb020", darkGold: "#e05800", dark: "#1a0800", from: "#ffb020", to: "#ff5820", style: "gradient" as const, lightAccent: "#b85800", lightBg: "#fff3d8", lightText: "#382008" },
   { name: "beach",      bgId: undefined,      gold: "#18c8e0", darkGold: "#0098a8", dark: "#081618", from: "#18c8e0", to: "#ffc820", style: "gradient" as const, lightAccent: "#007888", lightBg: "#daf5f8", lightText: "#082830" },
 ];
 
@@ -115,6 +112,8 @@ export default function AdminThemePage() {
     setDefaultBg(id);
     setBgSaving(true);
     setBgSaved(false);
+    document.body.setAttribute("data-bg", id || "");
+    window.dispatchEvent(new CustomEvent("atheles-bg-change"));
     try {
       await fetch("/api/admin/default-bg", {
         method: "POST",

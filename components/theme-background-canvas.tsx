@@ -67,15 +67,9 @@ const THEMES = {
     minR: 2.0, maxR: 5.5, minAlpha: 0.10, maxAlpha: 0.62, speed: 0.42, gravY: 0,
   },
   halloween: {
-    count: 80, shape: "star" as ParticleShape,
-    colors: [[198,72,0],[158,0,208],[218,92,0],[138,0,188],[208,68,0],[162,18,212]] as [number,number,number][],
-    minR: 1.5, maxR: 6.0, minAlpha: 0.06, maxAlpha: 0.62, speed: 0.18, gravY: 0,
-  },
-  summer: {
-    count: 80, shape: "star" as ParticleShape,
-    // Warm orange/peach — distinct from gold theme
-    colors: [[255,152,12],[238,118,0],[255,188,48],[218,108,0],[252,168,28]] as [number,number,number][],
-    minR: 1.0, maxR: 4.5, minAlpha: 0.06, maxAlpha: 0.58, speed: 0.25, gravY: 0,
+    count: 70, shape: "circle" as ParticleShape,
+    colors: [[160,30,240],[110,0,190],[185,60,255],[80,0,155],[140,20,220],[200,100,255]] as [number,number,number][],
+    minR: 2.0, maxR: 10.0, minAlpha: 0.02, maxAlpha: 0.18, speed: 0.06, gravY: -0.12,
   },
   stpatricks: {
     count: 75, shape: "circle" as ParticleShape,
@@ -83,10 +77,9 @@ const THEMES = {
     minR: 1.0, maxR: 4.2, minAlpha: 0.06, maxAlpha: 0.56, speed: 0.25, gravY: 0,
   },
   blackfriday: {
-    count: 90, shape: "star" as ParticleShape,
-    // Silver-white on dark — premium, not gold
-    colors: [[192,198,212],[172,178,202],[212,218,228],[152,158,182],[202,208,222]] as [number,number,number][],
-    minR: 0.8, maxR: 4.5, minAlpha: 0.06, maxAlpha: 0.58, speed: 0.35, gravY: 0,
+    count: 100, shape: "star" as ParticleShape,
+    colors: [[12,12,15],[45,47,52],[90,95,105],[155,160,168],[215,220,225]] as [number,number,number][],
+    minR: 0.5, maxR: 3.5, minAlpha: 0.04, maxAlpha: 0.52, speed: 0.20, gravY: -0.04,
   },
 } as const;
 
@@ -171,20 +164,13 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.26, 0.68, 0.56, 0.58, 252, 52,182, 0.17, 0.42],
     [0.50, 0.42, 0.80, 0.78, 152, 48,252, 0.14, 0.44],
   ]},
-  halloween: { base: "#0e0400", radial: [
-    [0.50, 0.92, 1.05, 0.44, 252, 85,  0, 0.20, 0.44],
-    [0.50, 0.46, 0.78, 0.68, 208,  0,248, 0.20, 0.44],
-    [0.15, 0.30, 0.65, 0.60, 252,115,  0, 0.18, 0.42],
-    [0.85, 0.52, 0.62, 0.65, 168,  0,238, 0.19, 0.42],
-    [0.50, 0.14, 0.72, 0.58, 252, 72,  0, 0.17, 0.40],
-    [0.28, 0.68, 0.60, 0.60, 188,  0,218, 0.16, 0.40],
-  ]},
-  summer: { base: "#180800", radial: [
-    [0.50, 0.62, 1.50, 0.82, 252,172,  8, 0.21, 0.44],
-    [0.50, 0.42, 0.90, 0.74, 252,212, 38, 0.18, 0.42],
-    [0.26, 0.26, 0.66, 0.56, 252,192, 58, 0.16, 0.40],
-    [0.74, 0.60, 0.58, 0.62, 238,152,  8, 0.17, 0.42],
-    [0.50, 0.90, 1.10, 0.40, 252,132,  0, 0.14, 0.38],
+  halloween: { base: "#0a0218", radial: [
+    [0.50, 0.90, 1.10, 0.52, 100,  0,210, 0.20, 0.44],
+    [0.50, 0.46, 0.80, 0.70, 150, 20,255, 0.18, 0.42],
+    [0.20, 0.30, 0.65, 0.60,  80,  0,180, 0.17, 0.40],
+    [0.80, 0.55, 0.62, 0.65, 130,  0,220, 0.18, 0.42],
+    [0.50, 0.15, 0.72, 0.58,  70,  0,160, 0.16, 0.40],
+    [0.35, 0.72, 0.60, 0.60, 110,  0,195, 0.15, 0.40],
   ]},
   stpatricks: { base: "#021402", radial: [
     [0.50, 0.65, 1.20, 0.80,   4,142, 38, 0.20, 0.44],
@@ -193,12 +179,12 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.74, 0.60, 0.56, 0.58, 162,152,  0, 0.16, 0.42],
     [0.17, 0.72, 0.65, 0.58,   0,122, 28, 0.18, 0.42],
   ]},
-  blackfriday: { base: "#080808", radial: [
-    [0.50, 0.65, 1.20, 0.80, 208,162, 12, 0.14, 0.44],
-    [0.50, 0.42, 0.80, 0.68, 228,188, 48, 0.12, 0.42],
-    [0.26, 0.26, 0.60, 0.56, 242,212, 68, 0.10, 0.40],
-    [0.74, 0.60, 0.56, 0.58, 192,145,  6, 0.12, 0.42],
-    [0.50, 0.90, 0.98, 0.38, 178,128,  0, 0.10, 0.38],
+  blackfriday: { base: "#040404", radial: [
+    [0.50, 0.65, 1.20, 0.80,  95,100,110, 0.09, 0.26],
+    [0.50, 0.42, 0.80, 0.68, 130,135,145, 0.07, 0.22],
+    [0.26, 0.26, 0.60, 0.56,  60, 62, 70, 0.06, 0.20],
+    [0.74, 0.60, 0.56, 0.58,  80, 85, 95, 0.07, 0.22],
+    [0.50, 0.90, 0.98, 0.38,  45, 47, 52, 0.05, 0.18],
   ]},
 };
 
@@ -276,20 +262,13 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.26, 0.68, 0.56, 0.58, 252, 52,182, 0.21, 0.42],
     [0.50, 0.42, 0.80, 0.78, 152, 48,252, 0.17, 0.44],
   ]},
-  halloween: { base: "#160400", radial: [
-    [0.50, 0.90, 1.05, 0.44, 252, 85,  0, 0.23, 0.44],
-    [0.50, 0.46, 0.78, 0.68, 202,  0,245, 0.24, 0.44],
-    [0.15, 0.30, 0.65, 0.60, 252,115,  0, 0.21, 0.42],
-    [0.85, 0.52, 0.62, 0.65, 162,  0,232, 0.22, 0.42],
-    [0.50, 0.14, 0.72, 0.58, 252, 68,  0, 0.19, 0.40],
-    [0.28, 0.68, 0.60, 0.60, 185,  0,212, 0.19, 0.40],
-  ]},
-  summer: { base: "#1c0c00", radial: [
-    [0.50, 0.62, 1.50, 0.82, 252,172,  8, 0.24, 0.44],
-    [0.50, 0.42, 0.90, 0.74, 252,212, 38, 0.21, 0.42],
-    [0.26, 0.26, 0.66, 0.56, 252,192, 58, 0.19, 0.40],
-    [0.74, 0.60, 0.58, 0.62, 238,152,  8, 0.21, 0.42],
-    [0.50, 0.90, 1.10, 0.40, 252,132,  0, 0.17, 0.38],
+  halloween: { base: "#0c0320", radial: [
+    [0.50, 0.90, 1.10, 0.52, 110,  0,220, 0.23, 0.44],
+    [0.50, 0.46, 0.80, 0.70, 160, 25,255, 0.21, 0.42],
+    [0.20, 0.30, 0.65, 0.60,  85,  0,185, 0.19, 0.40],
+    [0.80, 0.55, 0.62, 0.65, 135,  0,225, 0.22, 0.42],
+    [0.50, 0.15, 0.72, 0.58,  75,  0,165, 0.18, 0.40],
+    [0.35, 0.72, 0.60, 0.60, 115,  0,200, 0.18, 0.40],
   ]},
   stpatricks: { base: "#061606", radial: [
     [0.50, 0.65, 1.20, 0.80,   4,142, 38, 0.24, 0.44],
@@ -298,12 +277,12 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.74, 0.60, 0.56, 0.58, 162,152,  0, 0.19, 0.42],
     [0.17, 0.72, 0.65, 0.58,   0,122, 28, 0.21, 0.42],
   ]},
-  blackfriday: { base: "#0c0c0c", radial: [
-    [0.50, 0.65, 1.20, 0.80, 208,162, 12, 0.17, 0.44],
-    [0.50, 0.42, 0.80, 0.68, 228,188, 48, 0.14, 0.42],
-    [0.26, 0.26, 0.60, 0.56, 242,212, 68, 0.12, 0.40],
-    [0.74, 0.60, 0.56, 0.58, 192,145,  6, 0.14, 0.42],
-    [0.50, 0.90, 0.98, 0.38, 178,128,  0, 0.11, 0.38],
+  blackfriday: { base: "#050505", radial: [
+    [0.50, 0.65, 1.20, 0.80, 100,105,115, 0.10, 0.28],
+    [0.50, 0.42, 0.80, 0.68, 140,145,155, 0.08, 0.24],
+    [0.26, 0.26, 0.60, 0.56,  65, 68, 75, 0.07, 0.22],
+    [0.74, 0.60, 0.56, 0.58,  85, 90,100, 0.08, 0.24],
+    [0.50, 0.90, 0.98, 0.38,  50, 52, 58, 0.06, 0.20],
   ]},
 };
 
@@ -732,31 +711,56 @@ function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   }
 }
 
-function drawHalloweenMist(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const mists: [number,number,number,number,number,number,number][] = [
-    [0.15, 0.65, 0.32, 0.12, 252, 88, 0],
-    [0.60, 0.80, 0.38, 0.10, 158, 0, 228],
-    [0.85, 0.45, 0.28, 0.14, 252, 72, 0],
-    [0.35, 0.90, 0.42, 0.08, 188, 0, 238],
-    [0.70, 0.25, 0.25, 0.10, 252, 58, 0],
-    [0.20, 0.35, 0.28, 0.08, 148, 0, 198],
-  ];
-  for (let i = 0; i < mists.length; i++) {
-    const [mx, my, mrx, mry, mr, mg, mb] = mists[i]!;
-    const driftX = Math.sin(time * 0.36 + i * 1.3) * w * 0.055;
-    const driftY = Math.cos(time * 0.28 + i * 0.9) * h * 0.030;
-    const cx = mx * w + driftX, cy = my * h + driftY;
-    const rx = mrx * w, ry = mry * h;
-    const op = 0.08 + Math.sin(time * 0.50 + i * 0.7) * 0.028;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(rx, ry);
-    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    gr.addColorStop(0, `rgba(${mr},${mg},${mb},${(op * 1.6).toFixed(4)})`);
-    gr.addColorStop(0.5, `rgba(${mr},${mg},${mb},${op.toFixed(4)})`);
-    gr.addColorStop(1, `rgba(${mr},${mg},${mb},0)`);
+function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
+  // Deep purple ambient from below
+  const ambOp = 0.18 + Math.sin(time * 0.30) * 0.05;
+  const amb = ctx.createRadialGradient(w * 0.5, h * 0.70, 0, w * 0.5, h * 0.70, h * 1.05);
+  amb.addColorStop(0,   `rgba(110,0,200,${(ambOp * 1.6).toFixed(4)})`);
+  amb.addColorStop(0.4, `rgba(70,0,150,${ambOp.toFixed(4)})`);
+  amb.addColorStop(1,   `rgba(25,0,70,0)`);
+  ctx.fillStyle = amb;
+  ctx.fillRect(0, 0, w, h);
+  // 9 rising smoke volumes cycling from bottom to top
+  const sourceXs = [0.06, 0.18, 0.31, 0.44, 0.56, 0.68, 0.80, 0.90, 0.13];
+  for (let s = 0; s < 9; s++) {
+    const sx = w * sourceXs[s]!;
+    const cycLen = 8.0 + s * 0.7;
+    const phase = (time / cycLen + s * 0.41) % 1.0;
+    const cloudY = h * (0.98 - phase * 1.08);
+    if (cloudY < -h * 0.15) continue;
+    const r = Math.min(w, h) * (0.08 + (s % 3) * 0.04) * (0.4 + phase * 0.9);
+    const op = 0.13 * (1 - phase * 0.88);
+    if (op < 0.004) continue;
+    const driftX = Math.sin(time * 0.15 + s * 1.1 + phase * Math.PI) * w * 0.065;
+    const gr = ctx.createRadialGradient(sx + driftX, cloudY, 0, sx + driftX, cloudY, r);
+    gr.addColorStop(0,   `rgba(175,30,255,${(op * 1.5).toFixed(4)})`);
+    gr.addColorStop(0.4, `rgba(110,0,210,${op.toFixed(4)})`);
+    gr.addColorStop(0.8, `rgba(55,0,135,${(op * 0.4).toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(20,0,70,0)`);
     ctx.fillStyle = gr;
-    ctx.fillRect(-1, -1, 2, 2);
+    ctx.fillRect(sx + driftX - r, cloudY - r, r * 2, r * 2);
+  }
+  // Thin incense tendrils curling upward from base
+  for (let t = 0; t < 6; t++) {
+    const sx = w * (0.09 + t * 0.165);
+    const ph = time * 0.22 + t * 1.618;
+    ctx.save();
+    ctx.lineWidth = 1.5 + (t % 2);
+    ctx.lineCap = "round";
+    const steps = 18;
+    ctx.beginPath();
+    ctx.moveTo(sx, h * 0.97);
+    for (let j = 1; j <= steps; j++) {
+      const frac = j / steps;
+      const curl = Math.sin(ph + frac * Math.PI * 2.8) * w * 0.042 * frac;
+      ctx.lineTo(sx + curl, h * (0.97 - frac * 0.82));
+    }
+    const sg = ctx.createLinearGradient(sx, h * 0.97, sx, h * 0.15);
+    sg.addColorStop(0,   `rgba(210,80,255,0.16)`);
+    sg.addColorStop(0.4, `rgba(150,20,230,0.08)`);
+    sg.addColorStop(1,   `rgba(80,0,170,0)`);
+    ctx.strokeStyle = sg;
+    ctx.stroke();
     ctx.restore();
   }
 }
@@ -818,6 +822,23 @@ function drawCloverGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   ctx.fillRect(0, 0, w, h);
 }
 
+function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
+  const pulse = 1 + Math.sin(time * 0.40) * 0.05;
+  const r = Math.min(w, h) * 0.58 * pulse;
+  const gr = ctx.createRadialGradient(w * 0.5, h * 0.44, 0, w * 0.5, h * 0.44, r);
+  gr.addColorStop(0,   `rgba(90,95,105,0.07)`);
+  gr.addColorStop(0.5, `rgba(55,58,65,0.04)`);
+  gr.addColorStop(1,   `rgba(20,22,25,0)`);
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, w, h);
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+  vig.addColorStop(0,   `rgba(0,0,0,0)`);
+  vig.addColorStop(0.6, `rgba(0,0,0,0.10)`);
+  vig.addColorStop(1,   `rgba(0,0,0,0.48)`);
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+}
+
 function drawGoldVignette(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
   const pulse = 1 + Math.sin(time * 0.60) * 0.06;
   const r = Math.min(w, h) * 0.55 * pulse;
@@ -842,12 +863,11 @@ function drawThemeEffects(ctx: CanvasRenderingContext2D, w: number, h: number, t
     case "tropical":    drawTropicalDapples(ctx, w, h, time); break;
     case "midnight":    drawMidnightNebula(ctx, w, h, time); break;
     case "sunset":      drawSunsetGlow(ctx, w, h, time, mx, my);     break;
-    case "hearts":      drawHeartGlow(ctx, w, h, time);      break;
-    case "rainbow":     drawRainbowArcs(ctx, w, h, time);    break;
-    case "halloween":   drawHalloweenMist(ctx, w, h, time);  break;
-    case "summer":      drawSunRays(ctx, w, h, time);        break;
-    case "stpatricks":  drawCloverGlow(ctx, w, h, time);     break;
-    case "blackfriday": drawGoldVignette(ctx, w, h, time);   break;
+    case "hearts":      drawHeartGlow(ctx, w, h, time);        break;
+    case "rainbow":     drawRainbowArcs(ctx, w, h, time);      break;
+    case "halloween":   drawHalloweenSmoke(ctx, w, h, time);   break;
+    case "stpatricks":  drawCloverGlow(ctx, w, h, time);       break;
+    case "blackfriday": drawBlackFridayDark(ctx, w, h, time);  break;
   }
 }
 
@@ -1078,13 +1098,16 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         const alphaStr = p.alpha.toFixed(3);
 
         if (p.shape === "rain") {
-          ctx.strokeStyle = `rgba(${r},${g},${b},${alphaStr})`;
-          ctx.lineWidth = p.r;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          // Draw streak: tail is behind (up-left), head is current pos (down-right)
           const tailX = p.x - (p.vx / p.vy) * p.len;
           const tailY = p.y - p.len;
+          const sg = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
+          sg.addColorStop(0,   `rgba(${r},${g},${b},0)`);
+          sg.addColorStop(0.45,`rgba(${r},${g},${b},${(p.alpha * 0.32).toFixed(3)})`);
+          sg.addColorStop(1,   `rgba(${r},${g},${b},${alphaStr})`);
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = p.r * 0.85;
+          ctx.lineCap = "round";
+          ctx.beginPath();
           ctx.moveTo(tailX, tailY);
           ctx.lineTo(p.x, p.y);
           ctx.stroke();
