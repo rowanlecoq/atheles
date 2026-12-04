@@ -34,7 +34,7 @@ export function FooterLogoBlock() {
 
   return (
     <div className="space-y-4">
-      <Link className={`flex items-center ${justifyClass}`} href="/">
+      <Link className={`flex w-full items-center ${justifyClass}`} href="/">
         <LogoSquare size="sm" />
       </Link>
       <p className={`text-xs tracking-[0.14em] text-brand-pale-gold sm:tracking-[0.2em] ${textAlign}`}>
