@@ -45,6 +45,6 @@ export async function POST(request: Request) {
 
   const err = await writeMetafield("announcements", { announcements, rotationInterval });
   if (err) return NextResponse.json({ error: err }, { status: 500 });
-  revalidateTag("announcements");
+  revalidateTag("announcements", "seconds");
   return NextResponse.json({ success: true, count: announcements.length });
 }
