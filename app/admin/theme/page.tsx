@@ -456,7 +456,7 @@ export default function AdminThemePage() {
                           window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
                         } catch {}
                       }}
-                      className={`flex-1 rounded border py-1.5 text-xs capitalize transition-colors ${theme.logoSmallAlign === a ? "border-brand-gold bg-brand-gold/10 text-brand-gold" : "border-brand-dark-gold/20 text-brand-grey hover:border-brand-gold/40"}`}
+                      className={`flex-1 rounded border py-1.5 text-xs transition-colors ${theme.logoSmallAlign === a ? "border-brand-gold bg-brand-gold/10 text-brand-gold" : "border-brand-dark-gold/20 text-brand-grey hover:border-brand-gold/40"}`}
                     >
                       {a}
                     </button>
