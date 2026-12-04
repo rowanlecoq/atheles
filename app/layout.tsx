@@ -33,33 +33,37 @@ const playfair = localFont({
   display: "optional",
 });
 
-export const metadata = {
-  metadataBase: new URL(baseUrl),
-  title: {
-    default: "atheles: official store 🔱 to ascend.",
-    template: `%s | atheles 🔱`,
-  },
-  description:
-    "the new era of gymwear and streetwear. unlock your fullest potential 🔱 craft your aesthetic.",
-  icons: {
-    icon: [
-      { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: "/apple-touch-icon.png",
-    shortcut: "/icon-32.png",
-  },
-  appleWebApp: {
-    capable: true,
-    title: "atheles",
-    statusBarStyle: "black-translucent",
-  },
-  robots: {
-    follow: true,
-    index: true,
-  },
-};
+export async function generateMetadata() {
+  const theme = await getServerSiteTheme().catch(() => null);
+  const title = theme?.siteTitle || "atheles: official store 🔱 to ascend.";
+  const description = theme?.siteDescription || "the new era of gymwear and streetwear. unlock your fullest potential 🔱 craft your aesthetic.";
+  return {
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: title,
+      template: `%s | atheles 🔱`,
+    },
+    description,
+    icons: {
+      icon: [
+        { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: "/apple-touch-icon.png",
+      shortcut: "/icon-32.png",
+    },
+    appleWebApp: {
+      capable: true,
+      title: "atheles",
+      statusBarStyle: "black-translucent",
+    },
+    robots: {
+      follow: true,
+      index: true,
+    },
+  };
+}
 
 export default async function RootLayout({
   children,

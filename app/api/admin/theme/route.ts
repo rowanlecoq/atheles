@@ -16,6 +16,8 @@ export type SiteTheme = {
   lightAccent: string;
   lightBackground: string;
   lightText: string;
+  siteTitle: string;
+  siteDescription: string;
 };
 
 const DEFAULT_THEME: SiteTheme = {
@@ -32,6 +34,8 @@ const DEFAULT_THEME: SiteTheme = {
   lightAccent: "#6e5214",
   lightBackground: "#e8dfc9",
   lightText: "#4a4030",
+  siteTitle: "atheles: official store 🔱 to ascend.",
+  siteDescription: "the new era of gymwear and streetwear. unlock your fullest potential 🔱 craft your aesthetic.",
 };
 
 export async function GET() {

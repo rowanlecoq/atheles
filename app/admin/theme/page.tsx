@@ -17,6 +17,8 @@ type SiteTheme = {
   lightAccent: string;
   lightBackground: string;
   lightText: string;
+  siteTitle: string;
+  siteDescription: string;
 };
 
 const DEFAULT_THEME: SiteTheme = {
@@ -33,6 +35,8 @@ const DEFAULT_THEME: SiteTheme = {
   lightAccent: "#6e5214",
   lightBackground: "#e8dfc9",
   lightText: "#4a4030",
+  siteTitle: "atheles: official store 🔱 to ascend.",
+  siteDescription: "the new era of gymwear and streetwear. unlock your fullest potential 🔱 craft your aesthetic.",
 };
 
 const BG_OPTIONS = [
@@ -351,6 +355,34 @@ export default function AdminThemePage() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Site title & description */}
+          <div className="mb-5 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+            <h2 className="mb-1 text-sm font-medium text-brand-pale-gold">site title &amp; description</h2>
+            <p className="mb-4 text-xs text-brand-grey">shown in browser tabs and search results.</p>
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">tab title</label>
+                <input
+                  type="text"
+                  value={theme.siteTitle}
+                  onChange={(e) => setTheme((prev) => ({ ...prev, siteTitle: e.target.value }))}
+                  placeholder="atheles: official store 🔱 to ascend."
+                  className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">meta description</label>
+                <textarea
+                  value={theme.siteDescription}
+                  onChange={(e) => setTheme((prev) => ({ ...prev, siteDescription: e.target.value }))}
+                  placeholder="the new era of gymwear and streetwear..."
+                  rows={2}
+                  className="w-full resize-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 
