@@ -3,162 +3,275 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "lib/hooks/use-reduced-motion";
 
+type ParticleShape = "circle" | "star" | "heart" | "snow" | "rain" | "petal";
+
 type Particle = {
   x: number; y: number;
   vx: number; vy: number;
   r: number;
   alpha: number; targetAlpha: number; fadeSpeed: number;
   color: [number, number, number];
-  isStar: boolean;
+  shape: ParticleShape;
   rotation: number; rotSpeed: number;
   phase: number;
+  len: number;
 };
 
-// Per-theme particle config — gold, midnight, sunset use star shapes for sparkle
 const THEMES = {
   gold: {
-    count: 40,
-    colors: [[255, 210, 60],  [220, 185, 90],  [255, 240, 160], [190, 160, 80]] as [number,number,number][],
-    minR: 1.0, maxR: 3.5,
-    minAlpha: 0.04, maxAlpha: 0.72,
-    speed: 0.06, isStar: true,
+    count: 55, shape: "star" as ParticleShape,
+    colors: [[255,215,65],[228,190,98],[255,248,170],[198,168,88],[245,220,120]] as [number,number,number][],
+    minR: 1.2, maxR: 4.2, minAlpha: 0.04, maxAlpha: 0.82, speed: 0.07, gravY: 0,
   },
   water: {
-    count: 38,
-    colors: [[0, 225, 240],   [0, 170, 230],   [120, 245, 255], [0, 195, 215]] as [number,number,number][],
-    minR: 1.0, maxR: 3.5,
-    minAlpha: 0.08, maxAlpha: 0.50,
-    speed: 0.12, isStar: false,
+    count: 48, shape: "circle" as ParticleShape,
+    colors: [[0,232,248],[0,178,238],[140,252,255],[0,205,225],[60,220,255]] as [number,number,number][],
+    minR: 1.0, maxR: 3.8, minAlpha: 0.08, maxAlpha: 0.58, speed: 0.14, gravY: 0,
   },
   tropical: {
-    count: 40,
-    colors: [[20, 230, 110],  [0, 195, 255],   [255, 175, 30],  [80, 255, 160]] as [number,number,number][],
-    minR: 1.0, maxR: 3.5,
-    minAlpha: 0.06, maxAlpha: 0.55,
-    speed: 0.14, isStar: false,
+    count: 52, shape: "circle" as ParticleShape,
+    colors: [[25,245,118],[0,210,255],[255,188,22],[95,255,175],[255,122,30],[30,255,200]] as [number,number,number][],
+    minR: 1.2, maxR: 4.2, minAlpha: 0.06, maxAlpha: 0.62, speed: 0.17, gravY: 0,
   },
   midnight: {
-    count: 60,
-    colors: [[255, 255, 255], [225, 185, 255], [255, 185, 225], [210, 165, 255]] as [number,number,number][],
-    minR: 1.0, maxR: 3.5,
-    minAlpha: 0.04, maxAlpha: 0.78,
-    speed: 0.04, isStar: true,
+    count: 78, shape: "star" as ParticleShape,
+    colors: [[255,255,255],[235,195,255],[255,195,235],[218,175,255],[175,215,255],[210,180,255]] as [number,number,number][],
+    minR: 0.8, maxR: 4.2, minAlpha: 0.04, maxAlpha: 0.92, speed: 0.04, gravY: 0,
   },
   sunset: {
-    count: 40,
-    colors: [[255, 90, 145],  [255, 145, 50],  [200, 75, 225],  [255, 125, 90]] as [number,number,number][],
-    minR: 1.0, maxR: 3.5,
-    minAlpha: 0.04, maxAlpha: 0.72,
-    speed: 0.07, isStar: true,
+    count: 52, shape: "star" as ParticleShape,
+    colors: [[255,98,152],[255,152,55],[208,82,235],[255,132,98],[255,62,122],[255,200,60]] as [number,number,number][],
+    minR: 1.0, maxR: 4.2, minAlpha: 0.04, maxAlpha: 0.80, speed: 0.08, gravY: 0,
+  },
+  snow: {
+    count: 85, shape: "snow" as ParticleShape,
+    colors: [[255,255,255],[222,238,255],[198,218,255],[242,250,255]] as [number,number,number][],
+    minR: 1.0, maxR: 4.8, minAlpha: 0.32, maxAlpha: 0.92, speed: 0.09, gravY: 0.38,
+  },
+  hearts: {
+    count: 36, shape: "heart" as ParticleShape,
+    colors: [[255,82,122],[255,122,162],[255,55,102],[255,172,198],[232,32,82],[255,210,222]] as [number,number,number][],
+    minR: 3.5, maxR: 9.5, minAlpha: 0.25, maxAlpha: 0.82, speed: 0.06, gravY: -0.24,
+  },
+  rain: {
+    count: 95, shape: "rain" as ParticleShape,
+    colors: [[122,168,228],[102,148,208],[88,132,198],[145,188,238]] as [number,number,number][],
+    minR: 1, maxR: 1.5, minAlpha: 0.18, maxAlpha: 0.58, speed: 0.0, gravY: 3.2,
+  },
+  rainbow: {
+    count: 65, shape: "circle" as ParticleShape,
+    colors: [[255,80,80],[255,168,28],[255,238,0],[80,228,80],[28,168,255],[148,80,255],[255,80,205]] as [number,number,number][],
+    minR: 2.2, maxR: 5.5, minAlpha: 0.15, maxAlpha: 0.72, speed: 0.15, gravY: 0,
+  },
+  halloween: {
+    count: 58, shape: "star" as ParticleShape,
+    colors: [[255,108,0],[195,0,245],[255,148,0],[135,0,200],[255,72,0],[200,80,255]] as [number,number,number][],
+    minR: 1.5, maxR: 5.8, minAlpha: 0.06, maxAlpha: 0.72, speed: 0.06, gravY: 0,
+  },
+  summer: {
+    count: 55, shape: "star" as ParticleShape,
+    colors: [[255,230,0],[255,180,20],[255,255,170],[255,210,50],[255,250,100]] as [number,number,number][],
+    minR: 1.2, maxR: 4.2, minAlpha: 0.04, maxAlpha: 0.80, speed: 0.08, gravY: 0,
+  },
+  stpatricks: {
+    count: 50, shape: "circle" as ParticleShape,
+    colors: [[0,180,60],[30,210,80],[180,160,0],[0,150,50],[220,200,0]] as [number,number,number][],
+    minR: 1.2, maxR: 4.0, minAlpha: 0.06, maxAlpha: 0.68, speed: 0.08, gravY: 0,
+  },
+  blackfriday: {
+    count: 65, shape: "star" as ParticleShape,
+    colors: [[255,215,50],[255,255,200],[210,180,80],[255,240,120],[255,200,30]] as [number,number,number][],
+    minR: 1.2, maxR: 4.5, minAlpha: 0.04, maxAlpha: 0.78, speed: 0.12, gravY: 0,
   },
 } as const;
 
 type ThemeKey = keyof typeof THEMES;
 
-// Gradient background data used by drawGradientBg on desktop.
-// Layers listed bottom-to-top. Radial entry: [cx, cy, rx, ry, r, g, b, alpha, fadeStop]
-//   cx/cy = centre as fraction of canvas w/h
-//   rx/ry = half-radii as fractions (CSS 140% → rx = 0.70)
-//   fadeStop = gradient stop where colour reaches 0
 type RLayer = readonly [number,number,number,number,number,number,number,number,number];
-type LStop  = readonly [number,number,number,number,number]; // r,g,b,a,pos
+type LStop  = readonly [number,number,number,number,number];
+
 const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[] }> = {
-  gold: { base: '#0a0700', radial: [
-    [0.50, 0.62, 1.45, 0.80, 190, 158, 88,  0.20, 0.88],  // wide soft warm ambient
-    [0.50, 0.48, 0.88, 0.72, 210, 182, 118, 0.32, 0.72],  // brand-gold core (#ccb173 range)
-    [0.50, 0.28, 0.55, 0.48, 228, 200, 138, 0.14, 0.65],  // bright upper highlight
+  gold: { base: "#0a0700", radial: [
+    [0.50, 0.65, 1.50, 0.82, 190,158, 88, 0.22, 0.88],
+    [0.50, 0.46, 0.90, 0.74, 215,185,122, 0.34, 0.72],
+    [0.30, 0.30, 0.65, 0.55, 235,205,145, 0.16, 0.65],
+    [0.72, 0.60, 0.55, 0.60, 200,165, 95, 0.18, 0.68],
   ]},
-  water: { base: '#020a10', radial: [
-    [0.50, 1.22, 1.00, 0.40,  20, 100, 200, 0.14, 0.48],
-    [0.50, 0.70, 0.65, 0.50,   0, 160, 200, 0.16, 0.55],
-    [0.50, 0.50, 0.55, 0.55,  40, 210, 240, 0.18, 0.55],
-    [0.70, 0.65, 0.60, 0.70,  20, 100, 200, 0.26, 0.60],
-    [0.50, 0.35, 0.70, 0.60,  30, 180, 220, 0.30, 0.60],
+  water: { base: "#020a10", radial: [
+    [0.50, 1.25, 1.05, 0.42,  18,100,205, 0.15, 0.48],
+    [0.50, 0.68, 0.68, 0.52,   0,162,205, 0.18, 0.56],
+    [0.50, 0.48, 0.58, 0.58,  42,215,245, 0.20, 0.56],
+    [0.72, 0.62, 0.62, 0.72,  18,105,205, 0.28, 0.62],
+    [0.28, 0.32, 0.72, 0.62,  30,185,228, 0.32, 0.62],
   ]},
-  tropical: { base: '#020d06', radial: [
-    [0.50, 0.85, 1.20, 0.50,  10, 130,  72, 0.24, 0.60],  // bottom dark forest green
-    [0.78, 0.72, 0.72, 0.55, 255, 190,  50, 0.26, 0.55],  // lower-right amber haze
-    [0.50, 0.48, 0.68, 0.68,  12, 155, 100, 0.24, 0.55],  // centre dark teal
-    [0.48, 0.22, 0.68, 0.72, 255, 170,  11, 0.27, 0.58],  // upper-centre amber
-    [0.18, 0.65, 0.82, 0.68,   8, 138,  78, 0.32, 0.58],  // left dark green
-    [0.72, 0.88, 0.65, 0.52, 255, 162,  18, 0.24, 0.56],  // lower-right amber accent
-    [0.28, 0.90, 0.62, 0.48,  10, 142,  82, 0.22, 0.58],  // lower-left dark teal
+  tropical: { base: "#020d06", radial: [
+    [0.50, 0.88, 1.22, 0.52,  10,132, 72, 0.26, 0.60],
+    [0.80, 0.70, 0.74, 0.56, 255,192, 48, 0.28, 0.56],
+    [0.50, 0.46, 0.70, 0.70,  12,158,105, 0.26, 0.56],
+    [0.46, 0.20, 0.70, 0.74, 255,172,  8, 0.28, 0.58],
+    [0.18, 0.62, 0.84, 0.70,   8,140, 80, 0.34, 0.58],
+    [0.74, 0.86, 0.66, 0.54, 255,165, 15, 0.26, 0.56],
   ]},
-  midnight: { base: '#02000c', radial: [
-    [0.12, 0.10, 0.62, 0.55,  55,  18, 205, 0.20, 0.72],  // deep indigo top-left
-    [0.42, 0.28, 0.70, 0.64,  95,  28, 232, 0.18, 0.75],  // purple upper-center
-    [0.72, 0.50, 0.74, 0.68,  15,  52, 210, 0.22, 0.75],  // cobalt blue center-right
-    [0.82, 0.78, 0.60, 0.58,  80,  20, 218, 0.20, 0.72],  // deep violet lower-right
-    [0.22, 0.70, 0.62, 0.58,  38,  10, 185, 0.16, 0.70],  // navy lower-left
-    [0.50, 0.42, 0.68, 0.60, 110,  40, 240, 0.14, 0.68],  // bright violet center
-    [0.06, 0.88, 0.55, 0.50,  58,  14, 200, 0.18, 0.68],  // bottom-left fill
+  midnight: { base: "#02000c", radial: [
+    [0.12, 0.10, 0.65, 0.58,  52, 15,208, 0.22, 0.72],
+    [0.42, 0.26, 0.72, 0.66,  98, 25,238, 0.20, 0.76],
+    [0.74, 0.48, 0.76, 0.70,  12, 50,215, 0.24, 0.76],
+    [0.84, 0.76, 0.62, 0.60,  78, 18,222, 0.22, 0.72],
+    [0.20, 0.72, 0.64, 0.60,  35,  8,188, 0.18, 0.70],
+    [0.50, 0.40, 0.70, 0.62, 115, 38,245, 0.16, 0.68],
+    [0.60, 0.88, 0.58, 0.52,  60, 12,205, 0.20, 0.68],
   ]},
-  sunset: { base: '#0e0206', radial: [
-    [0.50, 1.18, 1.10, 0.40, 255, 140,  20, 0.22, 0.48],  // orange bottom horizon
-    [0.20, 0.12, 0.55, 0.52, 147,  51, 234, 0.50, 0.60],  // violet upper-left
-    [0.78, 0.28, 0.65, 0.55, 255,  80, 150, 0.52, 0.60],  // hot pink upper-right
-    [0.15, 0.52, 0.60, 0.55, 219,  39, 119, 0.44, 0.55],  // deep pink mid-left
-    [0.80, 0.68, 0.55, 0.55, 255, 100, 160, 0.36, 0.55],  // pink lower-right
-    [0.50, 0.55, 1.00, 0.28, 249, 115,  22, 0.26, 0.55],  // orange center wash
+  sunset: { base: "#0e0206", radial: [
+    [0.50, 1.20, 1.12, 0.42, 255,142, 18, 0.24, 0.48],
+    [0.18, 0.10, 0.58, 0.54, 148, 48,238, 0.52, 0.60],
+    [0.80, 0.26, 0.68, 0.58, 255, 78,152, 0.54, 0.60],
+    [0.14, 0.50, 0.62, 0.58, 222, 36,122, 0.46, 0.56],
+    [0.82, 0.66, 0.58, 0.58, 255,102,162, 0.38, 0.56],
+    [0.50, 0.52, 1.02, 0.30, 252,115, 20, 0.28, 0.56],
   ], linear: [
-    [147,  51, 234, 0.28, 0.00],  // violet at top
-    [147,  51, 234, 0.00, 0.35],  // fade to transparent
-    [249, 115,  22, 0.00, 0.68],  // transparent
-    [255, 140,  20, 0.20, 1.00],  // orange at bottom
+    [148, 48,238, 0.30, 0.00],
+    [148, 48,238, 0.00, 0.35],
+    [252,115, 20, 0.00, 0.68],
+    [255,142, 18, 0.22, 1.00],
+  ]},
+  snow: { base: "#060d1a", radial: [
+    [0.50, 1.20, 1.10, 0.45,  40, 90,205, 0.14, 0.50],
+    [0.50, 0.55, 0.80, 0.70,  60,120,230, 0.18, 0.60],
+    [0.20, 0.30, 0.65, 0.60,  80,145,250, 0.16, 0.65],
+    [0.80, 0.40, 0.65, 0.65,  50,100,220, 0.14, 0.62],
+    [0.50, 0.15, 0.70, 0.55,  90,160,255, 0.12, 0.60],
+  ]},
+  hearts: { base: "#100008", radial: [
+    [0.50, 0.90, 1.05, 0.45, 220, 20, 80, 0.20, 0.52],
+    [0.50, 0.50, 0.75, 0.68, 255, 55,110, 0.24, 0.62],
+    [0.20, 0.35, 0.65, 0.60, 255, 80,130, 0.20, 0.60],
+    [0.80, 0.55, 0.60, 0.65, 230, 35, 95, 0.22, 0.62],
+    [0.50, 0.18, 0.72, 0.58, 255, 60,120, 0.16, 0.58],
+  ]},
+  rain: { base: "#050810", radial: [
+    [0.50, 1.15, 1.00, 0.42,  50, 90,180, 0.12, 0.48],
+    [0.50, 0.55, 0.78, 0.65,  60,105,200, 0.14, 0.58],
+    [0.25, 0.35, 0.60, 0.58,  70,120,215, 0.12, 0.60],
+    [0.75, 0.45, 0.58, 0.62,  55, 98,195, 0.12, 0.58],
+    [0.50, 0.12, 0.65, 0.52,  80,135,225, 0.10, 0.55],
+  ]},
+  rainbow: { base: "#07020a", radial: [
+    [0.15, 0.30, 0.55, 0.55, 255, 60, 60, 0.18, 0.60],
+    [0.38, 0.22, 0.55, 0.55, 255,170, 20, 0.16, 0.58],
+    [0.60, 0.28, 0.55, 0.55,  50,220, 70, 0.16, 0.58],
+    [0.78, 0.40, 0.55, 0.60,  25,165,255, 0.18, 0.60],
+    [0.60, 0.65, 0.55, 0.60, 155, 70,255, 0.18, 0.62],
+    [0.28, 0.72, 0.55, 0.58, 255, 60,185, 0.16, 0.60],
+    [0.50, 0.45, 0.80, 0.80, 160, 60,255, 0.10, 0.70],
+  ]},
+  halloween: { base: "#0c0210", radial: [
+    [0.50, 0.90, 1.05, 0.45, 255, 90,  0, 0.20, 0.52],
+    [0.50, 0.50, 0.78, 0.68, 200,  0,245, 0.22, 0.62],
+    [0.18, 0.35, 0.65, 0.60, 255,120,  0, 0.18, 0.60],
+    [0.82, 0.55, 0.62, 0.65, 160,  0,230, 0.20, 0.62],
+    [0.50, 0.18, 0.72, 0.58, 255, 80,  0, 0.14, 0.58],
+    [0.30, 0.70, 0.60, 0.60, 180,  0,210, 0.16, 0.60],
+  ]},
+  sakura: { base: "#0c0410", radial: [
+    [0.50, 0.90, 1.05, 0.45, 255,120,180, 0.20, 0.52],
+    [0.50, 0.52, 0.78, 0.68, 240, 80,155, 0.22, 0.62],
+    [0.18, 0.32, 0.65, 0.60, 255,145,195, 0.18, 0.60],
+    [0.82, 0.55, 0.62, 0.65, 230, 60,145, 0.20, 0.62],
+    [0.50, 0.15, 0.72, 0.58, 255,110,175, 0.14, 0.58],
   ]},
 };
 
-// Light-mode palette — same dark atmospheric look as MOBILE_BG but with the
-// base lifted ~10–15% lightness and radial opacities boosted ~1.6× for more
-// vivid glows. Result: dark mode feel, noticeably brighter, not a reversal.
 const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[] }> = {
-  gold: { base: '#2a1800', radial: [
-    [0.50, 0.62, 1.45, 0.80, 190, 158, 88,  0.32, 0.88],
-    [0.50, 0.48, 0.88, 0.72, 210, 182, 118, 0.50, 0.72],
-    [0.50, 0.28, 0.55, 0.48, 228, 200, 138, 0.24, 0.65],
+  gold: { base: "#2a1800", radial: [
+    [0.50, 0.65, 1.50, 0.82, 190,158, 88, 0.36, 0.88],
+    [0.50, 0.46, 0.90, 0.74, 215,185,122, 0.52, 0.72],
+    [0.30, 0.30, 0.65, 0.55, 235,205,145, 0.26, 0.65],
+    [0.72, 0.60, 0.55, 0.60, 200,165, 95, 0.28, 0.68],
   ]},
-  water: { base: '#081e30', radial: [
-    [0.50, 1.22, 1.00, 0.40,  20, 100, 200, 0.22, 0.48],
-    [0.50, 0.70, 0.65, 0.50,   0, 160, 200, 0.26, 0.55],
-    [0.50, 0.50, 0.55, 0.55,  40, 210, 240, 0.28, 0.55],
-    [0.70, 0.65, 0.60, 0.70,  20, 100, 200, 0.42, 0.60],
-    [0.50, 0.35, 0.70, 0.60,  30, 180, 220, 0.48, 0.60],
+  water: { base: "#081e30", radial: [
+    [0.50, 1.25, 1.05, 0.42,  18,100,205, 0.24, 0.48],
+    [0.50, 0.68, 0.68, 0.52,   0,162,205, 0.28, 0.56],
+    [0.50, 0.48, 0.58, 0.58,  42,215,245, 0.30, 0.56],
+    [0.72, 0.62, 0.62, 0.72,  18,105,205, 0.42, 0.62],
+    [0.28, 0.32, 0.72, 0.62,  30,185,228, 0.48, 0.62],
   ]},
-  tropical: { base: '#081f0f', radial: [
-    [0.50, 0.85, 1.20, 0.50,  10, 130,  72, 0.38, 0.60],
-    [0.78, 0.72, 0.72, 0.55, 255, 190,  50, 0.42, 0.55],
-    [0.50, 0.48, 0.68, 0.68,  12, 155, 100, 0.38, 0.55],
-    [0.48, 0.22, 0.68, 0.72, 255, 170,  11, 0.44, 0.58],
-    [0.18, 0.65, 0.82, 0.68,   8, 138,  78, 0.50, 0.58],
-    [0.72, 0.88, 0.65, 0.52, 255, 162,  18, 0.38, 0.56],
-    [0.28, 0.90, 0.62, 0.48,  10, 142,  82, 0.36, 0.58],
+  tropical: { base: "#081f0f", radial: [
+    [0.50, 0.88, 1.22, 0.52,  10,132, 72, 0.40, 0.60],
+    [0.80, 0.70, 0.74, 0.56, 255,192, 48, 0.44, 0.56],
+    [0.50, 0.46, 0.70, 0.70,  12,158,105, 0.40, 0.56],
+    [0.46, 0.20, 0.70, 0.74, 255,172,  8, 0.44, 0.58],
+    [0.18, 0.62, 0.84, 0.70,   8,140, 80, 0.52, 0.58],
+    [0.74, 0.86, 0.66, 0.54, 255,165, 15, 0.40, 0.56],
   ]},
-  midnight: { base: '#100828', radial: [
-    [0.12, 0.10, 0.62, 0.55,  55,  18, 205, 0.32, 0.72],
-    [0.42, 0.28, 0.70, 0.64,  95,  28, 232, 0.28, 0.75],
-    [0.72, 0.50, 0.74, 0.68,  15,  52, 210, 0.36, 0.75],
-    [0.82, 0.78, 0.60, 0.58,  80,  20, 218, 0.32, 0.72],
-    [0.22, 0.70, 0.62, 0.58,  38,  10, 185, 0.26, 0.70],
-    [0.50, 0.42, 0.68, 0.60, 110,  40, 240, 0.22, 0.68],
-    [0.06, 0.88, 0.55, 0.50,  58,  14, 200, 0.28, 0.68],
+  midnight: { base: "#100828", radial: [
+    [0.12, 0.10, 0.65, 0.58,  52, 15,208, 0.34, 0.72],
+    [0.42, 0.26, 0.72, 0.66,  98, 25,238, 0.30, 0.76],
+    [0.74, 0.48, 0.76, 0.70,  12, 50,215, 0.38, 0.76],
+    [0.84, 0.76, 0.62, 0.60,  78, 18,222, 0.34, 0.72],
+    [0.20, 0.72, 0.64, 0.60,  35,  8,188, 0.28, 0.70],
+    [0.50, 0.40, 0.70, 0.62, 115, 38,245, 0.24, 0.68],
+    [0.60, 0.88, 0.58, 0.52,  60, 12,205, 0.30, 0.68],
   ]},
-  sunset: { base: '#1e0812', radial: [
-    [0.50, 1.18, 1.10, 0.40, 255, 140,  20, 0.36, 0.48],
-    [0.20, 0.12, 0.55, 0.52, 147,  51, 234, 0.78, 0.60],
-    [0.78, 0.28, 0.65, 0.55, 255,  80, 150, 0.80, 0.60],
-    [0.15, 0.52, 0.60, 0.55, 219,  39, 119, 0.68, 0.55],
-    [0.80, 0.68, 0.55, 0.55, 255, 100, 160, 0.56, 0.55],
-    [0.50, 0.55, 1.00, 0.28, 249, 115,  22, 0.42, 0.55],
+  sunset: { base: "#1e0812", radial: [
+    [0.50, 1.20, 1.12, 0.42, 255,142, 18, 0.38, 0.48],
+    [0.18, 0.10, 0.58, 0.54, 148, 48,238, 0.80, 0.60],
+    [0.80, 0.26, 0.68, 0.58, 255, 78,152, 0.82, 0.60],
+    [0.14, 0.50, 0.62, 0.58, 222, 36,122, 0.70, 0.56],
+    [0.82, 0.66, 0.58, 0.58, 255,102,162, 0.58, 0.56],
+    [0.50, 0.52, 1.02, 0.30, 252,115, 20, 0.44, 0.56],
   ], linear: [
-    [147,  51, 234, 0.44, 0.00],
-    [147,  51, 234, 0.00, 0.35],
-    [249, 115,  22, 0.00, 0.68],
-    [255, 140,  20, 0.32, 1.00],
+    [148, 48,238, 0.46, 0.00],
+    [148, 48,238, 0.00, 0.35],
+    [252,115, 20, 0.00, 0.68],
+    [255,142, 18, 0.34, 1.00],
+  ]},
+  snow: { base: "#0e1e38", radial: [
+    [0.50, 1.20, 1.10, 0.45,  40, 90,205, 0.22, 0.50],
+    [0.50, 0.55, 0.80, 0.70,  60,120,230, 0.28, 0.60],
+    [0.20, 0.30, 0.65, 0.60,  80,145,250, 0.26, 0.65],
+    [0.80, 0.40, 0.65, 0.65,  50,100,220, 0.22, 0.62],
+    [0.50, 0.15, 0.70, 0.55,  90,160,255, 0.20, 0.60],
+  ]},
+  hearts: { base: "#200010", radial: [
+    [0.50, 0.90, 1.05, 0.45, 220, 20, 80, 0.32, 0.52],
+    [0.50, 0.50, 0.75, 0.68, 255, 55,110, 0.38, 0.62],
+    [0.20, 0.35, 0.65, 0.60, 255, 80,130, 0.32, 0.60],
+    [0.80, 0.55, 0.60, 0.65, 230, 35, 95, 0.36, 0.62],
+    [0.50, 0.18, 0.72, 0.58, 255, 60,120, 0.26, 0.58],
+  ]},
+  rain: { base: "#0a1020", radial: [
+    [0.50, 1.15, 1.00, 0.42,  50, 90,180, 0.20, 0.48],
+    [0.50, 0.55, 0.78, 0.65,  60,105,200, 0.22, 0.58],
+    [0.25, 0.35, 0.60, 0.58,  70,120,215, 0.20, 0.60],
+    [0.75, 0.45, 0.58, 0.62,  55, 98,195, 0.20, 0.58],
+    [0.50, 0.12, 0.65, 0.52,  80,135,225, 0.16, 0.55],
+  ]},
+  rainbow: { base: "#120415", radial: [
+    [0.15, 0.30, 0.55, 0.55, 255, 60, 60, 0.28, 0.60],
+    [0.38, 0.22, 0.55, 0.55, 255,170, 20, 0.26, 0.58],
+    [0.60, 0.28, 0.55, 0.55,  50,220, 70, 0.26, 0.58],
+    [0.78, 0.40, 0.55, 0.60,  25,165,255, 0.28, 0.60],
+    [0.60, 0.65, 0.55, 0.60, 155, 70,255, 0.28, 0.62],
+    [0.28, 0.72, 0.55, 0.58, 255, 60,185, 0.26, 0.60],
+    [0.50, 0.45, 0.80, 0.80, 160, 60,255, 0.16, 0.70],
+  ]},
+  halloween: { base: "#180420", radial: [
+    [0.50, 0.90, 1.05, 0.45, 255, 90,  0, 0.32, 0.52],
+    [0.50, 0.50, 0.78, 0.68, 200,  0,245, 0.36, 0.62],
+    [0.18, 0.35, 0.65, 0.60, 255,120,  0, 0.28, 0.60],
+    [0.82, 0.55, 0.62, 0.65, 160,  0,230, 0.32, 0.62],
+    [0.50, 0.18, 0.72, 0.58, 255, 80,  0, 0.22, 0.58],
+    [0.30, 0.70, 0.60, 0.60, 180,  0,210, 0.26, 0.60],
+  ]},
+  sakura: { base: "#180820", radial: [
+    [0.50, 0.90, 1.05, 0.45, 255,120,180, 0.32, 0.52],
+    [0.50, 0.52, 0.78, 0.68, 240, 80,155, 0.36, 0.62],
+    [0.18, 0.32, 0.65, 0.60, 255,145,195, 0.28, 0.60],
+    [0.82, 0.55, 0.62, 0.65, 230, 60,145, 0.32, 0.62],
+    [0.50, 0.15, 0.72, 0.58, 255,110,175, 0.22, 0.58],
   ]},
 };
 
-// Draw the theme gradient directly onto the canvas (used on mobile so the
-// gradient + particles are a single composited layer with no CSS overlay fighting it).
 function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, theme: ThemeKey, lightMode: boolean) {
   const T = lightMode ? LIGHT_BG[theme] : MOBILE_BG[theme];
   ctx.fillStyle = T.base;
@@ -185,32 +298,24 @@ function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, the
   }
 }
 
-// Diagonal light rays — water caustics for ocean, sun rays for tropical.
-const BLUR_OFFSETS  = [-18, -12, -6,  0,  6, 12, 18] as const;
-const BLUR_WEIGHTS  = [0.25, 0.55, 0.82, 1.0, 0.82, 0.55, 0.25] as const;
-const BLUR_WEIGHT_SUM = BLUR_WEIGHTS.reduce((s, w) => s + w, 0);
+const BLUR_OFFSETS = [-18,-12,-6,0,6,12,18] as const;
+const BLUR_WEIGHTS = [0.25,0.55,0.82,1.0,0.82,0.55,0.25] as const;
+const BLUR_WEIGHT_SUM = BLUR_WEIGHTS.reduce((s,w) => s+w, 0);
 
 function drawBeam(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  cx: number, // horizontal origin as fraction of width (0–1)
-  cy: number, angle: number, stripH: number, opacity: number,
-  rgbaEdge: (o: number) => string,
-  rgbaMid:  (o: number) => string,
-  hasFilter: boolean,
+  ctx: CanvasRenderingContext2D, w: number,
+  cx: number, cy: number, angle: number, stripH: number, opacity: number,
+  rgbaEdge: (o: number) => string, rgbaMid: (o: number) => string, hasFilter: boolean,
 ) {
   if (hasFilter) {
     ctx.save();
     ctx.translate(w * cx, cy);
     ctx.rotate(angle);
     const g = ctx.createLinearGradient(-w * 1.5, 0, w * 1.5, 0);
-    g.addColorStop(0,   "transparent");
-    g.addColorStop(0.1, rgbaEdge(opacity));
-    g.addColorStop(0.5, rgbaMid(opacity * 1.35));
-    g.addColorStop(0.9, rgbaEdge(opacity));
-    g.addColorStop(1,   "transparent");
-    ctx.fillStyle = g;
-    ctx.fillRect(-w * 1.5, -stripH / 2, w * 3, stripH);
+    g.addColorStop(0, "transparent"); g.addColorStop(0.1, rgbaEdge(opacity));
+    g.addColorStop(0.5, rgbaMid(opacity * 1.35)); g.addColorStop(0.9, rgbaEdge(opacity));
+    g.addColorStop(1, "transparent");
+    ctx.fillStyle = g; ctx.fillRect(-w * 1.5, -stripH / 2, w * 3, stripH);
     ctx.restore();
   } else {
     for (let p = 0; p < 7; p++) {
@@ -219,13 +324,10 @@ function drawBeam(
       ctx.translate(w * cx, cy + BLUR_OFFSETS[p]!);
       ctx.rotate(angle);
       const g = ctx.createLinearGradient(-w * 1.5, 0, w * 1.5, 0);
-      g.addColorStop(0,   "transparent");
-      g.addColorStop(0.1, rgbaEdge(o));
-      g.addColorStop(0.5, rgbaMid(o * 1.35));
-      g.addColorStop(0.9, rgbaEdge(o));
-      g.addColorStop(1,   "transparent");
-      ctx.fillStyle = g;
-      ctx.fillRect(-w * 1.5, -stripH / 2, w * 3, stripH);
+      g.addColorStop(0, "transparent"); g.addColorStop(0.1, rgbaEdge(o));
+      g.addColorStop(0.5, rgbaMid(o * 1.35)); g.addColorStop(0.9, rgbaEdge(o));
+      g.addColorStop(1, "transparent");
+      ctx.fillStyle = g; ctx.fillRect(-w * 1.5, -stripH / 2, w * 3, stripH);
       ctx.restore();
     }
   }
@@ -235,121 +337,59 @@ function drawRays(ctx: CanvasRenderingContext2D, w: number, h: number, theme: Th
   const hasFilter = "filter" in ctx;
   if (hasFilter) ctx.filter = "blur(20px)";
 
-  if (theme === "water") {
-    const eCol = "34,211,238";
-    const mCol = "6,182,212";
-    for (let i = 0; i < 8; i++) {
-      const angle   = (-10 + i * 3) * (Math.PI / 180);
-      const stripH  = 24 + (i % 4) * 8;
-      const opacity = 0.060 + (i % 3) * 0.022;
-      const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.4 + i) * 20;
-      drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
-        (o) => `rgba(${eCol},${o.toFixed(4)})`,
-        (o) => `rgba(${mCol},${o.toFixed(4)})`,
-        hasFilter);
-    }
-    const blFill = [
-      [0.10, 0.80,  8, 16, 0.040],
-      [0.06, 0.90, 10, 20, 0.044],
-      [0.15, 0.96, 11, 14, 0.034],
-    ] as const;
-    for (const [cx, cyF, deg, sH, op] of blFill) {
-      const cy = h * cyF + Math.sin(time * 0.3 + cx * 10) * 8;
-      drawBeam(ctx, w, cx, cy, deg * (Math.PI / 180), sH, op,
-        (o) => `rgba(${eCol},${o.toFixed(4)})`,
-        (o) => `rgba(${mCol},${o.toFixed(4)})`,
-        hasFilter);
-    }
-  }
+  const beamSets: Record<string, Array<[string, string]>> = {
+    water:    [["34,211,238","6,182,212"],["34,211,238","6,182,212"],["34,211,238","6,182,212"],
+               ["0,200,250","10,170,220"],["50,220,255","0,185,230"],["34,211,238","6,182,212"],
+               ["20,195,245","0,160,210"],["60,225,255","10,195,238"]],
+    tropical: [["16,185,129","12,160,110"],["245,158,11","220,135,8"],["0,210,175","0,185,152"],
+               ["255,185,0","230,160,0"],["20,220,140","15,195,120"],["255,170,10","228,145,8"],
+               ["0,225,180","0,200,160"],["250,165,5","225,142,5"]],
+    sunset:   [["147,51,234","120,30,210"],["255,80,150","230,55,125"],["255,130,60","230,105,35"],
+               ["165,60,245","140,38,220"],["255,90,160","230,65,135"],["255,145,70","230,120,45"],
+               ["155,45,240","130,22,215"],["255,70,140","230,48,118"]],
+    gold:     [["222,194,128","192,162,88"],["215,188,118","185,155,80"],["228,200,135","198,168,95"],
+               ["210,178,108","182,148,70"],["232,205,140","202,172,98"],["218,192,122","188,160,84"],
+               ["225,197,130","195,165,90"],["220,190,120","190,158,82"]],
+    midnight: [["110,40,245","75,15,218"],["80,135,255","45,100,228"],["148,88,252","110,52,225"],
+               ["95,25,235","62,0,210"],["85,142,255","50,108,232"],["155,95,255","118,58,230"],
+               ["100,30,240","68,5,215"],["90,148,255","55,115,235"]],
+    halloween:[["255,100,0","220,65,0"],["190,0,240","155,0,205"],["255,135,0","220,100,0"],
+               ["200,10,250","165,0,215"],["255,80,0","218,45,0"],["180,0,235","148,0,200"],
+               ["255,118,0","220,82,0"],["195,5,245","160,0,210"]],
+    sakura:   [["255,170,195","235,140,170"],["255,145,180","235,115,155"],["255,195,215","235,165,190"],
+               ["245,155,185","225,125,160"],["255,180,205","235,152,178"],["248,148,178","228,118,152"],
+               ["255,160,190","235,132,165"],["252,140,172","232,110,148"]],
+  };
 
-  if (theme === "tropical") {
+  const makeBeamSet = (key: string) => {
+    const set = beamSets[key];
+    if (!set) return;
     for (let i = 0; i < 8; i++) {
-      const angle  = (-6 + i * 3.5) * (Math.PI / 180);
-      const stripH = 28 + (i % 4) * 12;
-      const opacity = 0.052 + (i % 3) * 0.018;
-      const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.35 + i * 1.5) * 16;
-      const rgb = i % 3 === 0 ? "16,185,129" : i % 3 === 1 ? "245,158,11" : "0,210,175";
-      drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
-        (o) => `rgba(${rgb},${o.toFixed(4)})`,
-        (o) => `rgba(${rgb},${o.toFixed(4)})`,
-        hasFilter);
-    }
-  }
-
-  if (theme === "sunset") {
-    for (let i = 0; i < 6; i++) {
-      const angle   = (-12 + i * 4.5) * (Math.PI / 180);
-      const stripH  = 24 + i * 5;
-      const opacity = 0.058 + i * 0.012;
-      const cy = h * (0.06 + i * 0.16) + Math.sin(time * 0.28 + i * 1.3) * 14;
-      const rgb = i % 3 === 0 ? "147,51,234" : i % 3 === 1 ? "255,80,150" : "255,130,60";
-      drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
-        (o) => `rgba(${rgb},${o.toFixed(4)})`,
-        (o) => `rgba(${rgb},${o.toFixed(4)})`,
-        hasFilter);
-    }
-    const blFill = [
-      [0.10, 0.80, 6, 16, 0.040, "255,130,60"],
-      [0.06, 0.90, 8, 20, 0.044, "255,80,150"],
-      [0.15, 0.96, 10, 14, 0.034, "255,130,60"],
-    ] as const;
-    for (const [cx, cyF, deg, sH, op, rgb] of blFill) {
-      const cy = h * cyF + Math.sin(time * 0.28 + cx * 10) * 8;
-      drawBeam(ctx, w, cx, cy, deg * (Math.PI / 180), sH, op,
-        (o) => `rgba(${rgb},${o.toFixed(4)})`,
-        (o) => `rgba(${rgb},${o.toFixed(4)})`,
-        hasFilter);
-    }
-  }
-
-  if (theme === "gold") {
-    for (let i = 0; i < 8; i++) {
-      const angle   = (-8 + i * 3) * (Math.PI / 180);
-      const stripH  = 24 + (i % 4) * 8;
-      const opacity = 0.052 + (i % 3) * 0.018;
-      const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.28 + i) * 20;
-      const eRgb = i % 3 === 0 ? "192,162,88"  : i % 3 === 1 ? "200,170,96"  : "184,154,80";
-      const mRgb = i % 3 === 0 ? "222,194,128" : i % 3 === 1 ? "230,202,136" : "216,188,120";
+      const angle  = (-10 + i * 3) * (Math.PI / 180);
+      const stripH = 24 + (i % 4) * 10;
+      const opacity = 0.055 + (i % 3) * 0.020;
+      const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.35 + i * 1.2) * 18;
+      const [eRgb, mRgb] = set[i]!;
       drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
         (o) => `rgba(${eRgb},${o.toFixed(4)})`,
         (o) => `rgba(${mRgb},${o.toFixed(4)})`,
         hasFilter);
     }
-    const goldFill = [
-      [0.10, 0.80,  8, 16, 0.038, "222,194,128", "192,162,88"],
-      [0.06, 0.90, 10, 20, 0.042, "216,188,120", "184,154,80"],
-      [0.15, 0.96, 11, 14, 0.032, "230,202,136", "200,170,96"],
-    ] as const;
-    for (const [cx, cyF, deg, sH, op, mRgb, eRgb] of goldFill) {
-      const cy = h * cyF + Math.sin(time * 0.28 + cx * 10) * 8;
-      drawBeam(ctx, w, cx, cy, deg * (Math.PI / 180), sH, op,
-        (o) => `rgba(${eRgb},${o.toFixed(4)})`,
-        (o) => `rgba(${mRgb},${o.toFixed(4)})`,
-        hasFilter);
-    }
-  }
+  };
 
-  if (theme === "midnight") {
-    for (let i = 0; i < 8; i++) {
-      const angle   = (-5 + i * 3) * (Math.PI / 180);
-      const stripH  = 24 + (i % 4) * 8;
-      const opacity = 0.062 + (i % 4) * 0.016;
-      const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.22 + i) * 14;
-      const eRgb = i % 4 === 0 ? "75,35,200"   : i % 4 === 1 ? "15,55,205"   : i % 4 === 2 ? "90,22,215"   : "120,68,238";
-      const mRgb = i % 4 === 0 ? "155,118,255" : i % 4 === 1 ? "80,138,255"  : i % 4 === 2 ? "148,92,248"  : "188,155,255";
-      drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
-        (o) => `rgba(${eRgb},${o.toFixed(4)})`,
-        (o) => `rgba(${mRgb},${o.toFixed(4)})`,
-        hasFilter);
-    }
-    const midFill = [
-      [0.10, 0.80, 12, 16, 0.044, "155,118,255", "75,35,200"],
-      [0.06, 0.90, 14, 20, 0.048, "80,138,255",  "15,55,205"],
-      [0.15, 0.96, 16, 14, 0.038, "148,92,248",  "90,22,215"],
-    ] as const;
-    for (const [cx, cyF, deg, sH, op, mRgb, eRgb] of midFill) {
-      const cy = h * cyF + Math.sin(time * 0.22 + cx * 10) * 8;
-      drawBeam(ctx, w, cx, cy, deg * (Math.PI / 180), sH, op,
+  if (theme in beamSets) makeBeamSet(theme);
+
+  if (theme === "water" || theme === "sunset") {
+    const fillDefs = theme === "water"
+      ? [[0.10, 0.80, 8, 16, 0.042, "34,211,238", "6,182,212"],
+         [0.06, 0.90, 10, 20, 0.046, "34,211,238", "6,182,212"],
+         [0.15, 0.96, 11, 14, 0.036, "34,211,238", "6,182,212"]] as const
+      : [[0.10, 0.80, 6, 16, 0.042, "255,130,60", "230,105,35"],
+         [0.06, 0.90, 8, 20, 0.046, "255,80,150", "230,55,125"],
+         [0.15, 0.96, 10, 14, 0.036, "255,130,60", "230,105,35"]] as const;
+    for (const [cx, cyF, deg, sH, op, eRgb, mRgb] of fillDefs) {
+      const cy = h * (cyF as number) + Math.sin(time * 0.30 + (cx as number) * 10) * 8;
+      drawBeam(ctx, w, cx as number, cy, (deg as number) * (Math.PI / 180), sH as number, op as number,
         (o) => `rgba(${eRgb},${o.toFixed(4)})`,
         (o) => `rgba(${mRgb},${o.toFixed(4)})`,
         hasFilter);
@@ -359,16 +399,63 @@ function drawRays(ctx: CanvasRenderingContext2D, w: number, h: number, theme: Th
   if (hasFilter) ctx.filter = "none";
 }
 
-function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, outerR: number, rotation: number) {
-  const innerR = outerR * 0.35;
+function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, rotation: number) {
+  const inner = r * 0.35;
   ctx.beginPath();
   for (let i = 0; i < 8; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
+    const radius = i % 2 === 0 ? r : inner;
     const angle = (i * Math.PI) / 4 + rotation;
-    if (i === 0) ctx.moveTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
-    else ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+    if (i === 0) ctx.moveTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+    else          ctx.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
   }
   ctx.closePath();
+}
+
+function drawHeart(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, rotation: number) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+  const s = r * 0.9;
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.4);
+  ctx.bezierCurveTo(-s * 1.1, -s * 0.2, -s * 1.1, -s * 1.0,  0, -s * 0.5);
+  ctx.bezierCurveTo( s * 1.1, -s * 1.0,  s * 1.1, -s * 0.2,  0,  s * 0.4);
+  ctx.closePath();
+  ctx.restore();
+}
+
+function drawSnowflake(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, rotation: number) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * Math.PI) / 3;
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(cos * r, sin * r);
+    ctx.stroke();
+    const b1x = cos * r * 0.5, b1y = sin * r * 0.5;
+    const ba = angle + Math.PI / 3;
+    ctx.beginPath();
+    ctx.moveTo(b1x, b1y);
+    ctx.lineTo(b1x + Math.cos(ba) * r * 0.3, b1y + Math.sin(ba) * r * 0.3);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(b1x, b1y);
+    ctx.lineTo(b1x + Math.cos(angle - Math.PI / 3) * r * 0.3, b1y + Math.sin(angle - Math.PI / 3) * r * 0.3);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPetal(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, rotation: number) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * 0.45, r, 0, 0, Math.PI * 2);
+  ctx.restore();
 }
 
 export function ThemeBackgroundCanvas() {
@@ -390,24 +477,34 @@ export function ThemeBackgroundCanvas() {
     const total = cols * rows;
     const cellW = w / cols;
     const cellH = h / rows;
+    const isFalling = cfg.gravY > 0;
+    const isRising = cfg.gravY < 0;
+
     return Array.from({ length: total }, (_, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
       const color = cfg.colors[i % cfg.colors.length]!;
+      const baseVy = isFalling ? cfg.gravY * (0.5 + Math.random() * 0.8) : isRising ? cfg.gravY * (0.5 + Math.random() * 0.8) : 0;
+      const isRain = cfg.shape === "rain";
       return {
         x: col * cellW + Math.random() * cellW,
-        y: row * cellH + Math.random() * cellH,
-        vx: (Math.random() - 0.5) * cfg.speed,
-        vy: (Math.random() - 0.5) * cfg.speed * 0.5,
+        y: isFalling
+          ? Math.random() * h
+          : isRising
+          ? h - (row * cellH + Math.random() * cellH)
+          : row * cellH + Math.random() * cellH,
+        vx: isRain ? 0.4 + Math.random() * 0.3 : (Math.random() - 0.5) * cfg.speed,
+        vy: isRain ? cfg.gravY * (0.8 + Math.random() * 0.4) : baseVy + (Math.random() - 0.5) * cfg.speed * 0.4,
         r: cfg.minR + Math.random() * (cfg.maxR - cfg.minR),
         alpha: cfg.minAlpha + Math.random() * (cfg.maxAlpha - cfg.minAlpha),
         targetAlpha: cfg.minAlpha + Math.random() * (cfg.maxAlpha - cfg.minAlpha),
         fadeSpeed: 0.003 + Math.random() * 0.010,
         color,
-        isStar: cfg.isStar,
-        rotation: Math.random() * Math.PI,
-        rotSpeed: (Math.random() - 0.5) * 0.005,
+        shape: cfg.shape,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * (isRain ? 0 : 0.008),
         phase: Math.random() * Math.PI * 2,
+        len: isRain ? 12 + Math.random() * 20 : 0,
       };
     });
   }, []);
@@ -426,16 +523,13 @@ export function ThemeBackgroundCanvas() {
     canvas.style.willChange = "transform";
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-    let lastW = 0;
-    let lastH = 0;
+    let lastW = 0, lastH = 0;
     const resize = () => {
       const newW = document.documentElement.clientWidth;
       const newH = canvas.offsetHeight || window.innerHeight;
       if (Math.abs(newW - lastW) < 30 && Math.abs(newH - lastH) < 150) return;
-      canvas.width = newW;
-      canvas.height = newH;
-      lastW = newW;
-      lastH = newH;
+      canvas.width = newW; canvas.height = newH;
+      lastW = newW; lastH = newH;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (state.theme && state.theme in THEMES) {
@@ -456,8 +550,7 @@ export function ThemeBackgroundCanvas() {
           : [];
       }
 
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
 
       if (theme && theme in THEMES) {
         drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
@@ -470,17 +563,40 @@ export function ThemeBackgroundCanvas() {
       state.time += 0.007;
       const cfg = THEMES[theme as ThemeKey];
 
-      drawRays(ctx, w, h, theme as ThemeKey, state.time);
+      const rayThemes = ["gold","water","tropical","midnight","sunset","halloween","sakura"];
+      if (rayThemes.includes(theme as string)) {
+        drawRays(ctx, w, h, theme as ThemeKey, state.time);
+      }
+
+      const isFalling = cfg.gravY > 0;
+      const isRising  = cfg.gravY < 0;
 
       for (const p of state.particles) {
         p.x += p.vx;
-        p.y += p.vy + Math.sin(state.time + p.phase) * 0.08;
-        if (p.isStar) p.rotation += p.rotSpeed;
 
-        if (p.x < -20) p.x = w + 20;
-        if (p.x > w + 20) p.x = -20;
-        if (p.y < -20) p.y = h + 20;
-        if (p.y > h + 20) p.y = -20;
+        if (isFalling || isRising) {
+          p.y += p.vy;
+          if (p.shape === "snow" || p.shape === "petal") {
+            p.x += Math.sin(state.time * 0.8 + p.phase) * 0.3;
+          }
+          if (isFalling && p.y > h + p.r + (p.len || 0)) {
+            p.y = -p.r - (p.len || 0);
+            p.x = Math.random() * w;
+          } else if (isRising && p.y < -p.r * 2) {
+            p.y = h + p.r * 2;
+            p.x = Math.random() * w;
+          }
+          if (p.x < -20) p.x = w + 20;
+          if (p.x > w + 20) p.x = -20;
+        } else {
+          p.y += p.vy + Math.sin(state.time + p.phase) * 0.08;
+          if (p.x < -20) p.x = w + 20;
+          if (p.x > w + 20) p.x = -20;
+          if (p.y < -20) p.y = h + 20;
+          if (p.y > h + 20) p.y = -20;
+        }
+
+        if (p.shape !== "snow") p.rotation += p.rotSpeed;
 
         p.alpha += (p.targetAlpha - p.alpha) * p.fadeSpeed;
         if (Math.abs(p.alpha - p.targetAlpha) < 0.004) {
@@ -488,20 +604,49 @@ export function ThemeBackgroundCanvas() {
         }
 
         const [r, g, b] = p.color;
-        ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha.toFixed(3)})`;
-        if (p.isStar) {
+        const alphaStr = p.alpha.toFixed(3);
+
+        if (p.shape === "rain") {
+          ctx.strokeStyle = `rgba(${r},${g},${b},${alphaStr})`;
+          ctx.lineWidth = p.r;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * p.len / p.vy, p.y - p.len);
+          ctx.stroke();
+        } else if (p.shape === "snow") {
+          ctx.strokeStyle = `rgba(${r},${g},${b},${alphaStr})`;
+          ctx.lineWidth = Math.max(0.5, p.r * 0.25);
+          if (p.r < 2) {
+            ctx.fillStyle = `rgba(${r},${g},${b},${alphaStr})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            drawSnowflake(ctx, p.x, p.y, p.r, state.time * 0.3 + p.phase);
+          }
+        } else if (p.shape === "heart") {
+          ctx.fillStyle = `rgba(${r},${g},${b},${alphaStr})`;
+          drawHeart(ctx, p.x, p.y, p.r, p.rotation);
+          ctx.fill();
+        } else if (p.shape === "petal") {
+          ctx.fillStyle = `rgba(${r},${g},${b},${alphaStr})`;
+          drawPetal(ctx, p.x, p.y, p.r, p.rotation);
+          ctx.fill();
+        } else if (p.shape === "star") {
+          ctx.fillStyle = `rgba(${r},${g},${b},${alphaStr})`;
           drawStar(ctx, p.x, p.y, p.r, p.rotation);
+          ctx.fill();
         } else {
+          ctx.fillStyle = `rgba(${r},${g},${b},${alphaStr})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.fill();
       }
     };
 
-    const TARGET_MS = 1000 / 30; // 30 fps cap
+    const TARGET_MS = 1000 / 30;
     let lastFrameTime = 0;
-
     const loop = (ts: number) => {
       state.animId = requestAnimationFrame(loop);
       if (document.hidden) return;
@@ -520,15 +665,10 @@ export function ThemeBackgroundCanvas() {
       state.particles = t && t in THEMES
         ? buildParticles(t as ThemeKey, canvas.width, canvas.height)
         : [];
-      // Draw synchronously so the canvas has the gradient painted before
-      // the browser's next frame — prevents the body CSS gradient from
-      // flashing through the still-transparent canvas.
       renderFrame();
     };
     window.addEventListener("atheles-bg-change", onBgChange);
 
-    // Re-paint immediately when the user switches colour mode so the
-    // light/dark palette swap is instant (no waiting for next frame).
     const onColorModeChange = () => { renderFrame(); };
     window.addEventListener("atheles-color-mode-change", onColorModeChange);
 
