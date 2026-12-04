@@ -14,6 +14,9 @@ type SiteTheme = {
   logoDefault: string | null;
   logoHover: string | null;
   logoSmall: string | null;
+  lightAccent: string;
+  lightBackground: string;
+  lightText: string;
 };
 
 const DEFAULT_THEME: SiteTheme = {
@@ -27,6 +30,9 @@ const DEFAULT_THEME: SiteTheme = {
   logoDefault: null,
   logoHover: null,
   logoSmall: null,
+  lightAccent: "#6e5214",
+  lightBackground: "#e8dfc9",
+  lightText: "#4a4030",
 };
 
 const SEASONAL_PRESETS = [
@@ -84,6 +90,10 @@ export default function AdminThemePage() {
       if (res.ok) {
         setSaved(true);
         setTimeout(() => setSaved(false), 3000);
+        try {
+          localStorage.setItem("atheles-site-theme", JSON.stringify(theme));
+          localStorage.setItem("atheles-site-theme-ts", String(Date.now()));
+        } catch {}
       } else {
         setSaveError(d.error || "save failed");
       }

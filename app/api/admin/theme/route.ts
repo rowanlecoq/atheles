@@ -13,6 +13,9 @@ export type SiteTheme = {
   logoDefault: string | null;
   logoHover: string | null;
   logoSmall: string | null;
+  lightAccent: string;
+  lightBackground: string;
+  lightText: string;
 };
 
 const DEFAULT_THEME: SiteTheme = {
@@ -26,6 +29,9 @@ const DEFAULT_THEME: SiteTheme = {
   logoDefault: null,
   logoHover: null,
   logoSmall: null,
+  lightAccent: "#6e5214",
+  lightBackground: "#e8dfc9",
+  lightText: "#4a4030",
 };
 
 export async function GET() {
@@ -60,7 +66,7 @@ export async function POST(request: Request) {
       else if (logoType === "small") current.logoSmall = logoUrl;
       const err = await writeMetafield("site_theme", current);
       if (err) return NextResponse.json({ error: err }, { status: 500 });
-      revalidateTag("site-theme", "seconds");
+      revalidateTag("site-theme");
       return NextResponse.json({ success: true, theme: current });
     }
 
@@ -68,7 +74,7 @@ export async function POST(request: Request) {
     if (theme) {
       const err = await writeMetafield("site_theme", theme);
       if (err) return NextResponse.json({ error: err }, { status: 500 });
-      revalidateTag("site-theme", "seconds");
+      revalidateTag("site-theme");
       return NextResponse.json({ success: true });
     }
 

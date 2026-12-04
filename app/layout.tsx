@@ -19,6 +19,7 @@ import { SiteImagesProvider } from "components/site-images-context";
 import { SiteThemeProvider } from "components/site-theme-provider";
 import { getCart } from "lib/shopify";
 import { getSiteImagesData } from "lib/site-images-server";
+import { getServerSiteTheme, buildThemeCss } from "lib/theme-server";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -70,6 +71,9 @@ export default async function RootLayout({
   const pathname = headersList.get("x-pathname") || "";
   const isComingSoon = pathname === "/coming-soon";
 
+  const siteTheme = await getServerSiteTheme().catch(() => null);
+  const themeCss = siteTheme ? buildThemeCss(siteTheme) : "";
+
   return (
     <html
       lang="en"
@@ -78,10 +82,20 @@ export default async function RootLayout({
       style={{ colorScheme: "dark" }}
       suppressHydrationWarning
     >
+      <head>
+        {/* Color mode: runs before CSS evaluates so [data-color-mode="light"] selectors work on first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var _cm=localStorage.getItem("atheles-color-mode");var _eff="dark";if(window.innerWidth<1024){if(_cm==="light"){_eff="light";}else if(_cm==="system"){_eff=window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";}}document.documentElement.setAttribute("data-color-mode",_eff);if(_eff==="light"){document.documentElement.style.colorScheme="light";}}catch(e){}`,
+          }}
+        />
+        {/* Server-rendered theme: eliminates flash of default colours on first paint */}
+        {themeCss && (
+          <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+        )}
+      </head>
       <body className="bg-brand-dark text-white isolate">
-        {/* Inline scripts run synchronously before React hydrates — prevents
-            flashing between SSR paint and client hydration.                  */}
-        {/* Color mode: apply before first paint to prevent flash */}
+        {/* Color mode fallback for body-level scripts that run after hydration */}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{
@@ -93,31 +107,6 @@ export default async function RootLayout({
               }
               document.documentElement.setAttribute("data-color-mode",_eff);
               if(_eff==="light"){document.documentElement.style.colorScheme="light";}
-            }catch(e){}`,
-          }}
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{
-              var r=document.documentElement;
-              var _isLt=r.getAttribute("data-color-mode")==="light";
-              if(_isLt){
-                r.style.setProperty("--color-brand-gold","#6e5214");r.style.setProperty("--color-brand-dark-gold","#7a5e18");
-                r.style.setProperty("--color-brand-pale-gold","#614a12");r.style.setProperty("--color-brand-light-gold","#8a6a20");
-                r.style.setProperty("--color-brand-dark","#e8dfc9");r.style.setProperty("--color-brand-grey","#4a4030");
-                r.style.setProperty("--color-brand-medium-grey","#6a6058");r.style.setProperty("--color-brand-gold-wash","#7a6228");
-              } else {
-                var st=localStorage.getItem("atheles-site-theme");
-                if(st){
-                  var th=JSON.parse(st);
-                  if(th.brandGold){r.style.setProperty("--color-brand-gold",th.brandGold);r.style.setProperty("--color-brand-dark-gold",th.brandDarkGold);r.style.setProperty("--color-brand-dark",th.brandDark)}
-                  if(th.headingStyle==="gradient"&&th.headingGradientFrom){
-                    var gs=document.createElement("style");gs.id="atheles-heading-gradient";
-                    gs.textContent=".text-brand-gold,.text-brand-dark-gold,.text-brand-pale-gold,.text-brand-light-gold{background:linear-gradient(90deg,"+th.headingGradientFrom+","+th.headingGradientTo+") !important;-webkit-background-clip:text !important;-webkit-text-fill-color:transparent !important;background-clip:text !important}.text-brand-dark-gold{background:linear-gradient(90deg,"+th.headingGradientFrom+"99,"+th.headingGradientTo+"99) !important}";
-                    document.head.appendChild(gs)
-                  }
-                }
-              }
             }catch(e){}`,
           }}
         />

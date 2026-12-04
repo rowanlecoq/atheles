@@ -13,6 +13,9 @@ type SiteTheme = {
   logoDefault: string | null;
   logoHover: string | null;
   logoSmall: string | null;
+  lightAccent?: string;
+  lightBackground?: string;
+  lightText?: string;
 };
 
 const LIGHT_MODE_VARS: Record<string, string> = {
@@ -57,7 +60,17 @@ const THEME_TTL_MS = 5 * 60 * 1000; // 5 minutes
 function applyVars(root: HTMLElement, t: SiteTheme) {
   const isLight = root.getAttribute("data-color-mode") === "light";
   if (isLight) {
-    for (const [k, v] of Object.entries(LIGHT_MODE_VARS)) root.style.setProperty(k, v);
+    const accent = t.lightAccent || "#6e5214";
+    const bg = t.lightBackground || "#e8dfc9";
+    const text = t.lightText || "#4a4030";
+    root.style.setProperty("--color-brand-gold", accent);
+    root.style.setProperty("--color-brand-dark-gold", lighten(accent, 0.1));
+    root.style.setProperty("--color-brand-pale-gold", darken(accent, 0.1));
+    root.style.setProperty("--color-brand-light-gold", lighten(accent, 0.2));
+    root.style.setProperty("--color-brand-dark", bg);
+    root.style.setProperty("--color-brand-grey", text);
+    root.style.setProperty("--color-brand-medium-grey", lighten(text, 0.25));
+    root.style.setProperty("--color-brand-gold-wash", lighten(accent, 0.05));
     // Clear any heading gradient in light mode — solid dark gold is used instead
     const gs = document.getElementById("atheles-heading-gradient");
     if (gs) gs.textContent = "";
