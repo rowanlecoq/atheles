@@ -129,17 +129,17 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.60, 0.88, 0.58, 0.52,  68,  4,218, 0.14, 0.40],
   ]},
   sunset: { base: "#120010", radial: [
-    [0.50, 1.18, 1.12, 0.42, 252,138,  8, 0.19, 0.44],
-    [0.15, 0.08, 0.58, 0.54, 158, 38,242, 0.22, 0.44],
-    [0.85, 0.22, 0.68, 0.58, 252, 68,152, 0.22, 0.44],
-    [0.12, 0.50, 0.62, 0.58, 228, 28,128, 0.20, 0.42],
-    [0.85, 0.66, 0.58, 0.58, 252, 88,162, 0.19, 0.42],
-    [0.50, 0.50, 1.02, 0.30, 252,108, 12, 0.18, 0.40],
+    [0.50, 1.18, 1.12, 0.42, 252,138,  8, 0.18, 0.44],
+    [0.15, 0.08, 0.58, 0.54, 158, 38,242, 0.13, 0.42],
+    [0.85, 0.22, 0.68, 0.58, 252, 68,152, 0.13, 0.42],
+    [0.12, 0.50, 0.62, 0.58, 228, 28,128, 0.12, 0.40],
+    [0.85, 0.66, 0.58, 0.58, 252, 88,162, 0.11, 0.40],
+    [0.50, 0.50, 1.02, 0.30, 252,108, 12, 0.14, 0.40],
   ], linear: [
-    [148, 38,242, 0.14, 0.00],
-    [148, 38,242, 0.00, 0.28],
+    [148, 38,242, 0.08, 0.00],
+    [148, 38,242, 0.00, 0.22],
     [252,108, 12, 0.00, 0.65],
-    [252,138,  8, 0.12, 1.00],
+    [252,138,  8, 0.10, 1.00],
   ]},
   snow: { base: "#040c26", radial: [
     [0.50, 1.18, 1.10, 0.44,  28, 78,208, 0.17, 0.44],
@@ -234,17 +234,17 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.60, 0.86, 0.56, 0.52,  63,  9,208, 0.16, 0.40],
   ]},
   sunset: { base: "#1c0812", radial: [
-    [0.50, 1.18, 1.12, 0.42, 252,139, 16, 0.22, 0.44],
-    [0.15, 0.08, 0.58, 0.54, 152, 43,238, 0.26, 0.44],
-    [0.85, 0.22, 0.68, 0.58, 252, 73,152, 0.26, 0.44],
-    [0.12, 0.50, 0.62, 0.58, 226, 30,122, 0.23, 0.42],
-    [0.85, 0.66, 0.58, 0.58, 252, 95,162, 0.22, 0.42],
-    [0.50, 0.50, 1.02, 0.30, 252,112, 18, 0.20, 0.40],
+    [0.50, 1.18, 1.12, 0.42, 252,139, 16, 0.20, 0.44],
+    [0.15, 0.08, 0.58, 0.54, 152, 43,238, 0.14, 0.42],
+    [0.85, 0.22, 0.68, 0.58, 252, 73,152, 0.14, 0.42],
+    [0.12, 0.50, 0.62, 0.58, 226, 30,122, 0.13, 0.40],
+    [0.85, 0.66, 0.58, 0.58, 252, 95,162, 0.12, 0.40],
+    [0.50, 0.50, 1.02, 0.30, 252,112, 18, 0.16, 0.40],
   ], linear: [
-    [148, 40,238, 0.17, 0.00],
-    [148, 40,238, 0.00, 0.28],
+    [148, 40,238, 0.09, 0.00],
+    [148, 40,238, 0.00, 0.22],
     [252,112, 18, 0.00, 0.65],
-    [252,139, 16, 0.14, 1.00],
+    [252,139, 16, 0.12, 1.00],
   ]},
   snow: { base: "#0c1c36", radial: [
     [0.50, 1.18, 1.10, 0.44,  36, 86,205, 0.21, 0.44],
@@ -334,20 +334,36 @@ function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, the
 }
 
 function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const diag = Math.sqrt(w * w + h * h) * 0.75;
+  // Soft pulsing radial glimmers instead of stripe bands
+  const glimmers = [
+    [0.30, 0.38, 0.28], [0.68, 0.22, 0.22], [0.50, 0.65, 0.32],
+    [0.18, 0.72, 0.22], [0.82, 0.58, 0.26],
+  ];
+  for (let i = 0; i < glimmers.length; i++) {
+    const [gx, gy, gr] = glimmers[i]!;
+    const pulse = 1 + Math.sin(time * 1.1 + i * 1.5) * 0.15;
+    const radius = gr! * Math.min(w, h) * pulse;
+    const op = 0.040 + Math.sin(time * 0.90 + i * 0.8) * 0.018;
+    const rg = ctx.createRadialGradient(gx! * w, gy! * h, 0, gx! * w, gy! * h, radius);
+    rg.addColorStop(0,    `rgba(252,232,110,${(op * 2.2).toFixed(4)})`);
+    rg.addColorStop(0.35, `rgba(248,210,70,${op.toFixed(4)})`);
+    rg.addColorStop(1,    `rgba(220,172,30,0)`);
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+  }
+  // Subtle diagonal shimmer sweep — very low opacity
+  const diag = Math.sqrt(w * w + h * h) * 0.8;
   ctx.save();
   ctx.translate(w * 0.5, h * 0.5);
   ctx.rotate(-28 * Math.PI / 180);
-  for (let i = 0; i < 5; i++) {
-    const offset = ((time * 22 + i * diag * 0.28) % (diag * 1.6)) - diag * 0.4;
-    const bandH = 18 + i * 10;
-    const op = 0.055 + Math.sin(time * 1.4 + i * 1.4) * 0.022;
+  for (let i = 0; i < 3; i++) {
+    const offset = ((time * 18 + i * diag * 0.42) % (diag * 1.6)) - diag * 0.4;
+    const bandH = 14 + i * 8;
+    const op = 0.028 + Math.sin(time * 1.2 + i * 1.4) * 0.012;
     const g = ctx.createLinearGradient(0, offset - bandH, 0, offset + bandH);
-    g.addColorStop(0, `rgba(252,212,78,0)`);
-    g.addColorStop(0.35, `rgba(252,222,98,${op.toFixed(4)})`);
-    g.addColorStop(0.5, `rgba(252,242,138,${(op * 2.0).toFixed(4)})`);
-    g.addColorStop(0.65, `rgba(252,222,98,${op.toFixed(4)})`);
-    g.addColorStop(1, `rgba(252,212,78,0)`);
+    g.addColorStop(0, `rgba(252,228,100,0)`);
+    g.addColorStop(0.5, `rgba(252,238,120,${op.toFixed(4)})`);
+    g.addColorStop(1, `rgba(252,228,100,0)`);
     ctx.fillStyle = g;
     ctx.fillRect(-diag, offset - bandH, diag * 2, bandH * 2);
   }
@@ -416,33 +432,46 @@ function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number,
 }
 
 function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const gr = ctx.createRadialGradient(w * 0.65, h * 1.05, 0, w * 0.65, h * 1.05, h * 0.95);
-  gr.addColorStop(0, `rgba(252,128,18,0.22)`);
-  gr.addColorStop(0.3, `rgba(252,78,118,0.12)`);
-  gr.addColorStop(0.6, `rgba(178,38,218,0.06)`);
-  gr.addColorStop(1, `rgba(178,38,218,0)`);
-  ctx.fillStyle = gr;
+  // Sun sits just below the horizon, slightly right of center
+  const sunX = w * 0.62, sunY = h * 1.04;
+
+  // Large ambient sky glow
+  const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.05);
+  ambient.addColorStop(0,    `rgba(252,128,18,0.18)`);
+  ambient.addColorStop(0.28, `rgba(252,78,118,0.09)`);
+  ambient.addColorStop(0.58, `rgba(178,38,218,0.04)`);
+  ambient.addColorStop(1,    `rgba(178,38,218,0)`);
+  ctx.fillStyle = ambient;
   ctx.fillRect(0, 0, w, h);
-  const rays: [number, number, number, number][] = [
-    [0.72, 1.06, -38, 0.065],
-    [0.60, 1.06, -48, 0.055],
-    [0.84, 1.06, -28, 0.048],
-    [0.50, 1.06, -55, 0.042],
-  ];
-  for (let i = 0; i < rays.length; i++) {
-    const [rcx, rcy, angle, baseOp] = rays[i]!;
-    const op = baseOp + Math.sin(time * 1.0 + i) * 0.018;
+
+  // Crepuscular rays — wedge-shaped triangles radiating from the sun point
+  const numRays = 8;
+  const arcCenter = -Math.PI * 0.72;  // pointing mostly upward-left
+  const arcSpan   =  Math.PI * 0.72;
+  const halfWedge =  Math.PI / numRays * 0.52;
+
+  for (let i = 0; i < numRays; i++) {
+    const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
+    const wobble    = Math.sin(time * 0.90 + i * 1.3) * 0.028;
+    const angle     = baseAngle + wobble;
+    const rayLen    = h * (0.72 + (i % 3) * 0.09);
+    const op        = 0.022 + Math.sin(time * 0.75 + i * 0.9) * 0.009;
+
     ctx.save();
-    ctx.translate(rcx * w, rcy * h);
-    ctx.rotate(angle * Math.PI / 180);
-    const g = ctx.createLinearGradient(-w, 0, w, 0);
-    g.addColorStop(0, `rgba(252,108,28,0)`);
-    g.addColorStop(0.3, `rgba(252,108,28,${op.toFixed(4)})`);
-    g.addColorStop(0.5, `rgba(252,162,62,${(op * 1.6).toFixed(4)})`);
-    g.addColorStop(0.7, `rgba(252,108,28,${op.toFixed(4)})`);
-    g.addColorStop(1, `rgba(252,108,28,0)`);
+    ctx.translate(sunX, sunY);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle - halfWedge) * rayLen, Math.sin(angle - halfWedge) * rayLen);
+    ctx.lineTo(Math.cos(angle + halfWedge) * rayLen, Math.sin(angle + halfWedge) * rayLen);
+    ctx.closePath();
+
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rayLen);
+    g.addColorStop(0,    `rgba(252,162,50,${(op * 2.4).toFixed(4)})`);
+    g.addColorStop(0.3,  `rgba(252,108,28,${op.toFixed(4)})`);
+    g.addColorStop(0.65, `rgba(252,78,118,${(op * 0.5).toFixed(4)})`);
+    g.addColorStop(1,    `rgba(200,48,180,0)`);
     ctx.fillStyle = g;
-    ctx.fillRect(-w, -22, w * 2, 44);
+    ctx.fill();
     ctx.restore();
   }
 }
