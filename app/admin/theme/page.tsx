@@ -251,6 +251,24 @@ export default function AdminThemePage() {
             </div>
           </div>
 
+          {/* Light Mode Colors */}
+          <div className="mb-5 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+            <h2 className="mb-1 text-sm font-medium text-brand-pale-gold">light mode colors</h2>
+            <p className="mb-4 text-xs text-brand-grey">customize how the site looks in light mode (mobile only).</p>
+
+            <div className="mb-4 grid gap-3 sm:grid-cols-3">
+              <ColorField label="accent color" value={theme.lightAccent} onChange={(v) => setTheme((p) => ({ ...p, lightAccent: v }))} />
+              <ColorField label="background" value={theme.lightBackground} onChange={(v) => setTheme((p) => ({ ...p, lightBackground: v }))} />
+              <ColorField label="text color" value={theme.lightText} onChange={(v) => setTheme((p) => ({ ...p, lightText: v }))} />
+            </div>
+
+            <div className="rounded-lg p-4" style={{ background: theme.lightBackground }}>
+              <p className="text-xs" style={{ color: theme.lightText }}>preview text</p>
+              <p className="font-heading text-lg font-bold" style={{ color: theme.lightAccent }}>ATHELES</p>
+              <div className="mt-1 h-px w-16" style={{ background: theme.lightAccent }} />
+            </div>
+          </div>
+
           {/* Logos */}
           <div className="mb-5 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
             <h2 className="mb-1 text-sm font-medium text-brand-pale-gold">logo images</h2>
