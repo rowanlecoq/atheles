@@ -364,37 +364,32 @@ function drawSoftRay(
   ctx.restore();
 }
 
-function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Pulsing radial glimmers — visible gold pools of light
-  const glimmers = [
-    [0.30, 0.38, 0.30], [0.68, 0.22, 0.24], [0.50, 0.65, 0.34],
-    [0.18, 0.72, 0.26], [0.82, 0.58, 0.28],
-  ];
-  for (let i = 0; i < glimmers.length; i++) {
-    const [gx, gy, gr] = glimmers[i]!;
-    const pulse = 1 + Math.sin(time * 1.1 + i * 1.5) * 0.18;
-    const radius = gr! * Math.min(w, h) * pulse;
-    const op = 0.085 + Math.sin(time * 0.90 + i * 0.8) * 0.040;
-    const rg = ctx.createRadialGradient(gx! * w, gy! * h, 0, gx! * w, gy! * h, radius);
-    rg.addColorStop(0,    `rgba(222,198,138,${(op * 2.0).toFixed(4)})`);
-    rg.addColorStop(0.35, `rgba(204,177,115,${op.toFixed(4)})`);
-    rg.addColorStop(1,    `rgba(182,155, 88,0)`);
-    ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, w, h);
-  }
-  // Diagonal gold rays — rotated linear gradients, source above canvas, zero hard edges
-  const numGoldRays = 9;
-  const srcX = w * 0.75, srcY = -h * 0.04;
-  const goldDiag = Math.sqrt(w * w + h * h);
-  const goldCenter = -Math.PI * 0.88;
-  const goldSpan   =  Math.PI * 0.65;
-  for (let i = 0; i < numGoldRays; i++) {
-    const baseAngle = goldCenter + (i / (numGoldRays - 1)) * goldSpan;
-    const wobble    = Math.sin(time * 0.75 + i * 1.5) * 0.032;
+function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
+  // Source follows mouse X — rays swing as cursor moves
+  const srcX = w * (0.5 + (mx - 0.5) * 0.55);
+  const srcY = -h * 0.04;
+
+  // Single soft central glow (not blobs — one radial pool at the source)
+  const glowOp = 0.072 + Math.sin(time * 0.70) * 0.022;
+  const rg = ctx.createRadialGradient(srcX, srcY + h * 0.08, 0, srcX, srcY + h * 0.08, h * 0.55);
+  rg.addColorStop(0,    `rgba(222,198,138,${(glowOp * 1.6).toFixed(4)})`);
+  rg.addColorStop(0.38, `rgba(204,177,115,${glowOp.toFixed(4)})`);
+  rg.addColorStop(1,    `rgba(182,155, 88,0)`);
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Diagonal gold rays — fan from mouse-influenced source
+  const numRays = 12;
+  const diag = Math.sqrt(w * w + h * h);
+  const center = -Math.PI * 0.88;
+  const span   =  Math.PI * 0.72;
+  for (let i = 0; i < numRays; i++) {
+    const baseAngle = center + (i / (numRays - 1)) * span;
+    const wobble    = Math.sin(time * 0.75 + i * 1.5) * 0.028;
     const angle     = baseAngle + wobble;
-    const len       = goldDiag * 2.0;
-    const halfW     = len * (0.038 + (i % 3) * 0.011);
-    const op        = 0.030 + Math.sin(time * 0.65 + i * 1.0) * 0.012;
+    const len       = diag * 2.0;
+    const halfW     = len * (0.040 + (i % 3) * 0.013);
+    const op        = 0.058 + Math.sin(time * 0.65 + i * 1.0) * 0.018;
     drawSoftRay(ctx, srcX, srcY, angle, len, halfW, 204, 177, 115, op);
   }
 }
@@ -443,16 +438,18 @@ function drawBeam(
   }
 }
 
-function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
+function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
   const hasFilter = "filter" in ctx;
   if (hasFilter) ctx.filter = "blur(20px)";
   const eCol = "34,211,238";
   const mCol = "6,182,212";
+  // Mouse Y shifts all beams up/down slightly (like tilting the view angle)
+  const mouseShift = (my - 0.5) * h * 0.12;
   for (let i = 0; i < 8; i++) {
     const angle   = (-10 + i * 3) * (Math.PI / 180);
     const stripH  = 24 + (i % 4) * 8;
     const opacity = 0.060 + (i % 3) * 0.022;
-    const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.4 + i) * 20;
+    const cy = h * (0.05 + i * 0.12) + Math.sin(time * 0.4 + i) * 20 + mouseShift;
     drawBeam(ctx, w, 0.5, cy, angle, stripH, opacity,
       (o) => `rgba(${eCol},${o.toFixed(4)})`,
       (o) => `rgba(${mCol},${o.toFixed(4)})`,
@@ -464,7 +461,7 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
     [0.15, 0.96, 11, 14, 0.034],
   ] as const;
   for (const [cx, cyF, deg, sH, op] of blFill) {
-    const cy = h * cyF + Math.sin(time * 0.3 + cx * 10) * 8;
+    const cy = h * cyF + Math.sin(time * 0.3 + cx * 10) * 8 + mouseShift * 0.5;
     drawBeam(ctx, w, cx, cy, deg * (Math.PI / 180), sH, op,
       (o) => `rgba(${eCol},${o.toFixed(4)})`,
       (o) => `rgba(${mCol},${o.toFixed(4)})`,
@@ -518,8 +515,10 @@ function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number,
   }
 }
 
-function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const sunX = w * 0.60, sunY = h * 1.02;
+function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
+  // Sun drifts left/right with mouse — rays swing with it
+  const sunX = w * (0.5 + (mx - 0.5) * 0.6);
+  const sunY = h * 1.02;
 
   // Ambient sky glow from sun
   const ambient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, h * 1.0);
@@ -530,8 +529,8 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   ctx.fillStyle = ambient;
   ctx.fillRect(0, 0, w, h);
 
-  // Soft crepuscular rays — rotated linear gradients, source & tip off-canvas, zero hard edges
-  const numRays = 12;
+  // Crepuscular rays — more visible opacity
+  const numRays = 14;
   const sunDiag = Math.sqrt(w * w + h * h);
   const arcCenter = -Math.PI * 0.92;
   const arcSpan   =  Math.PI * 0.84;
@@ -540,8 +539,8 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
     const wobble    = Math.sin(time * 0.80 + i * 1.4) * 0.038;
     const angle     = baseAngle + wobble;
     const len       = sunDiag * 2.4;
-    const halfW     = len * (0.042 + (i % 3) * 0.014);
-    const op        = 0.030 + Math.sin(time * 0.65 + i * 1.1) * 0.013;
+    const halfW     = len * (0.044 + (i % 3) * 0.016);
+    const op        = 0.065 + Math.sin(time * 0.65 + i * 1.1) * 0.022;
     drawSoftRay(ctx, sunX, sunY, angle, len, halfW, 255, 190, 70, op);
   }
 }
@@ -693,13 +692,13 @@ function drawGoldVignette(ctx: CanvasRenderingContext2D, w: number, h: number, t
   ctx.fillRect(0, 0, w, h);
 }
 
-function drawThemeEffects(ctx: CanvasRenderingContext2D, w: number, h: number, theme: ThemeKey, time: number) {
+function drawThemeEffects(ctx: CanvasRenderingContext2D, w: number, h: number, theme: ThemeKey, time: number, mx = 0.5, my = 0.5) {
   switch (theme) {
-    case "gold":        drawGoldShimmer(ctx, w, h, time);    break;
-    case "water":       drawWaterCaustics(ctx, w, h, time);  break;
+    case "gold":        drawGoldShimmer(ctx, w, h, time, mx, my);    break;
+    case "water":       drawWaterCaustics(ctx, w, h, time, mx, my);  break;
     case "tropical":    drawTropicalDapples(ctx, w, h, time); break;
     case "midnight":    drawMidnightNebula(ctx, w, h, time); break;
-    case "sunset":      drawSunsetGlow(ctx, w, h, time);     break;
+    case "sunset":      drawSunsetGlow(ctx, w, h, time, mx, my);     break;
     case "hearts":      drawHeartGlow(ctx, w, h, time);      break;
     case "rainbow":     drawRainbowArcs(ctx, w, h, time);    break;
     case "halloween":   drawHalloweenMist(ctx, w, h, time);  break;
@@ -776,7 +775,9 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     animId: number;
     theme: string | null;
     time: number;
-  }>({ particles: [], animId: 0, theme: null, time: 0 });
+    mx: number; my: number;
+    targetMx: number; targetMy: number;
+  }>({ particles: [], animId: 0, theme: null, time: 0, mx: 0.5, my: 0.5, targetMx: 0.5, targetMy: 0.5 });
   const prefersReducedMotion = useReducedMotion();
 
   const buildParticles = useCallback((key: ThemeKey, w: number, h: number): Particle[] => {
@@ -872,7 +873,9 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       if (theme && theme in THEMES) {
         drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
         state.time += 0.018;
-        drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time);
+        state.mx += (state.targetMx - state.mx) * 0.04;
+        state.my += (state.targetMy - state.my) * 0.04;
+        drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time, state.mx, state.my);
       } else {
         ctx.clearRect(0, 0, w, h);
       }
@@ -991,12 +994,19 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     const onColorModeChange = () => { renderFrame(); };
     window.addEventListener("atheles-color-mode-change", onColorModeChange);
 
+    const onMouseMove = (e: MouseEvent) => {
+      state.targetMx = e.clientX / (canvas.width  || window.innerWidth);
+      state.targetMy = e.clientY / (canvas.height || window.innerHeight);
+    };
+    window.addEventListener("mousemove", onMouseMove);
+
     return () => {
       cancelAnimationFrame(state.animId);
       if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener("resize", resize);
       window.removeEventListener("atheles-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
+      window.removeEventListener("mousemove", onMouseMove);
       canvas.style.willChange = "auto";
     };
   }, [prefersReducedMotion, isTouch, buildParticles]);

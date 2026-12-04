@@ -620,7 +620,7 @@ body[data-bg="sunset"] {
 }
 /* Single cream background — matches the card/section colour everywhere */
 [data-color-mode="light"] body:not([data-bg]) {
-  background-color: #e8dfc9;
+  background-color: var(--color-brand-dark);
 }
 [data-color-mode="light"] [class*="text-white"] {
   color: #1a1612 !important;
@@ -645,12 +645,12 @@ body[data-bg="sunset"] {
    Warm beige palette keeps the premium gold feel without blinding whites.
    [class*="bg-brand-dark"] catches bg-brand-dark, bg-brand-dark/95, etc. */
 [data-color-mode="light"] [class*="bg-brand-dark"] {
-  background-color: #e8dfc9 !important;
+  background-color: var(--color-brand-dark) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 [data-color-mode="light"] body[class*="bg-brand-dark"]:not([data-bg]) {
-  background-color: #e8dfc9 !important;
+  background-color: var(--color-brand-dark) !important;
 }
 /* Border colours — slightly more visible on warm background */
 [data-color-mode="light"] [class*="border-brand-dark-gold"] {
@@ -676,17 +676,17 @@ body[data-bg="sunset"] {
 }
 /* Hero: warm cream overlay so dark-gold text stays readable — matches the rest of light mode */
 [data-color-mode="light"] .hero-gradient-overlay {
-  background: rgba(232, 223, 201, 0.65) !important;
+  background: color-mix(in srgb, var(--color-brand-dark) 65%, transparent) !important;
 }
 [data-color-mode="light"] .hero-bottom-fade {
   display: none;
 }
 [data-color-mode="light"] .hero-panel-fade {
-  background: linear-gradient(to top, rgba(232, 223, 201, 0.60), transparent, rgba(232, 223, 201, 0.30)) !important;
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-brand-dark) 60%, transparent), transparent, color-mix(in srgb, var(--color-brand-dark) 30%, transparent)) !important;
 }
 /* Search page header: flip dark gradient to warm cream so it blends with light mode */
 [data-color-mode="light"] .search-header-overlay {
-  background: linear-gradient(to bottom, rgba(232, 223, 201, 0.40), rgba(232, 223, 201, 0.65), rgba(232, 223, 201, 0.80)) !important;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-brand-dark) 40%, transparent), color-mix(in srgb, var(--color-brand-dark) 65%, transparent), color-mix(in srgb, var(--color-brand-dark) 80%, transparent)) !important;
 }
 /* Newsletter top-fade: dark gradient is redundant over the cream overlay — hide it */
 [data-color-mode="light"] .newsletter-top-fade {
@@ -694,7 +694,7 @@ body[data-bg="sunset"] {
 }
 /* Newsletter overlay: keep semi-transparent so the background image shows through */
 [data-color-mode="light"] .newsletter-overlay {
-  background-color: rgba(232, 223, 201, 0.55) !important;
+  background-color: color-mix(in srgb, var(--color-brand-dark) 55%, transparent) !important;
 }
 /* Reviews strip: full opacity in light mode for readability on cream background */
 [data-color-mode="light"] .reviews-strip {
@@ -797,10 +797,10 @@ body[data-bg="sunset"] {
   --color-brand-dark: #1a1614;
 }
 [data-color-mode="light"] .theme-section:not(.bg-brand-dark) .bg-brand-dark\/60 {
-  background-color: rgba(232, 223, 201, 0.62) !important;
+  background-color: color-mix(in srgb, var(--color-brand-dark) 62%, transparent) !important;
 }
 [data-color-mode="light"] .theme-section:not(.bg-brand-dark) .bg-brand-dark\/40 {
-  background-color: rgba(232, 223, 201, 0.40) !important;
+  background-color: color-mix(in srgb, var(--color-brand-dark) 40%, transparent) !important;
   backdrop-filter: unset !important;
   -webkit-backdrop-filter: unset !important;
 }
@@ -834,12 +834,11 @@ body[data-bg="sunset"] {
    When a background theme is selected (body[data-bg]), sections stay transparent so
    the canvas shows through, same as dark mode.                                        */
 [data-color-mode="light"] body:not([data-bg]) .content-surface {
-  background-color: #e8dfc9;
+  background-color: var(--color-brand-dark);
 }
-/* Search/store page: always cream in light mode so transparent children (titles,
-   filter labels) remain readable whether or not a canvas theme is globally active.  */
+/* Search/store page: always uses the light theme background colour */
 [data-color-mode="light"] .search-page-bg {
-  background-color: #e8dfc9;
+  background-color: var(--color-brand-dark);
 }
 /* Active segmented pill: bg-brand-gold + text-brand-dark on the SAME element.
    The descendant rule (.bg-brand-gold .text-brand-dark) doesn't match this case —
