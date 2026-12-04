@@ -37,8 +37,8 @@ export function FooterLogoBlock() {
       <Link className={`flex w-full items-center ${justifyClass}`} href="/">
         <LogoSquare size="sm" />
       </Link>
-      <p className={`text-xs tracking-[0.14em] text-brand-pale-gold sm:tracking-[0.2em] ${textAlign}`}>
-        authentic superiority.
+      <p className={`text-xs uppercase tracking-[0.14em] text-brand-pale-gold sm:tracking-[0.2em] ${textAlign}`}>
+        AUTHENTIC SUPERIORITY.
       </p>
     </div>
   );
