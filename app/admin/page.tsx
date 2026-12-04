@@ -7,6 +7,7 @@ import {
   MegaphoneIcon,
   PhotoIcon,
   PaintBrushIcon,
+  SparklesIcon,
   TrophyIcon,
   ChatBubbleBottomCenterTextIcon,
   ShoppingBagIcon,
@@ -47,6 +48,12 @@ const CARDS = [
     description: "customize brand colors, text gradients, and logos.",
     href: "/admin/theme",
     Icon: PaintBrushIcon,
+  },
+  {
+    title: "seasonal background",
+    description: "set a site-wide holiday animated background (snow, hearts, rain, etc.).",
+    href: "/admin/seasonal-bg",
+    Icon: SparklesIcon,
   },
   {
     title: "athlete profiles",
