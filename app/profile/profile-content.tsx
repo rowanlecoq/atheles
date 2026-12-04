@@ -1811,12 +1811,13 @@ export default function ProfileContent() {
               <button
                 type="button"
                 onClick={() => handleThemeChange(null, themeGlobal)}
-                className={`flex h-14 w-14 items-center justify-center rounded-full transition-all duration-200 ${
-                  !selectedTheme
-                    ? "shadow-[0_0_0_2px_#ccb173,0_0_0_4px_rgba(204,177,115,0.22)]"
-                    : "shadow-[0_0_0_1px_rgba(127,111,76,0.18)] hover:shadow-[0_0_0_1px_rgba(127,111,76,0.45)]"
-                }`}
-                style={{ background: "#1e1e1e" }}
+                className="flex h-14 w-14 items-center justify-center rounded-full transition-all duration-200"
+                style={{
+                  background: "var(--color-brand-dark)",
+                  boxShadow: !selectedTheme
+                    ? "0 0 0 2px var(--color-brand-gold), 0 0 0 4px color-mix(in srgb, var(--color-brand-gold) 22%, transparent)"
+                    : "0 0 0 1px rgba(127,111,76,0.18)",
+                }}
                 aria-label="No background"
               >
                 <svg viewBox="0 0 14 14" className="h-3.5 w-3.5" fill="none" stroke="rgba(160,140,100,0.70)" strokeWidth={1.5} strokeLinecap="round">
@@ -1824,7 +1825,7 @@ export default function ProfileContent() {
                   <line x1="11" y1="3" x2="3" y2="11" />
                 </svg>
               </button>
-              <span className={`text-[11px] tracking-wide ${!selectedTheme ? "text-brand-gold" : "text-brand-grey/40"}`}>none</span>
+              <span className={`text-[11px] tracking-wide transition-colors ${!selectedTheme ? "text-brand-gold" : "text-brand-grey/40"}`}>none</span>
             </div>
 
             {/* Theme swatches */}
@@ -1835,10 +1836,15 @@ export default function ProfileContent() {
                   onClick={() => handleThemeChange(bg.id, themeGlobal)}
                   className={`h-14 w-14 rounded-full transition-all duration-200 ${
                     selectedTheme === bg.id
-                      ? "scale-110 shadow-[0_0_0_2px_#ccb173,0_0_0_4px_rgba(204,177,115,0.22)]"
+                      ? "scale-110"
                       : "shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:scale-105 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.22)]"
                   }`}
-                  style={{ background: bg.swatch }}
+                  style={{
+                    background: bg.swatch,
+                    boxShadow: selectedTheme === bg.id
+                      ? "0 0 0 2px var(--color-brand-gold), 0 0 0 4px color-mix(in srgb, var(--color-brand-gold) 22%, transparent)"
+                      : undefined,
+                  }}
                   aria-label={`${bg.label} background`}
                 />
                 <span className={`text-[11px] tracking-wide ${selectedTheme === bg.id ? "text-brand-gold" : "text-brand-grey/40"}`}>{bg.label}</span>
