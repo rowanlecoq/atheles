@@ -468,10 +468,10 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   // Scatter beams at different horizontal positions
   const blFill = [
     [0.12, 0.72,  9, 18, 0.070],
+    [0.88, 0.72,  9, 18, 0.070],
     [0.05, 0.84, 11, 22, 0.078],
-    [0.18, 0.93, 10, 16, 0.062],
-    [0.88, 0.60,  8, 20, 0.055],
-    [0.92, 0.78, 12, 14, 0.065],
+    [0.95, 0.84, 11, 22, 0.078],
+    [0.50, 0.93, 10, 16, 0.062],
   ] as const;
   for (const [cx, cyF, deg, sH, op] of blFill) {
     const cy = h * cyF + Math.sin(time * 0.28 + cx * 11) * 14;
@@ -501,68 +501,50 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
 }
 
 function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // 6 large dreamy background light pools — warm green-gold wash
-  const pools: [number, number, number][] = [
-    [0.15, 0.20, 0.38], [0.70, 0.12, 0.32], [0.42, 0.55, 0.42],
-    [0.85, 0.65, 0.28], [0.28, 0.80, 0.34], [0.60, 0.38, 0.30],
-  ];
-  for (let i = 0; i < pools.length; i++) {
-    const [px, py, pr] = pools[i]!;
-    const pulse = 1 + Math.sin(time * 0.40 + i * 1.1) * 0.12;
-    const r = Math.min(w, h) * pr * pulse;
-    const op = 0.045 + Math.sin(time * 0.35 + i * 0.8) * 0.018;
-    const pg = ctx.createRadialGradient(px * w, py * h, 0, px * w, py * h, r);
-    pg.addColorStop(0,   `rgba(120,255,160,${(op * 2.0).toFixed(4)})`);
-    pg.addColorStop(0.5, `rgba(60,210,100,${op.toFixed(4)})`);
-    pg.addColorStop(1,   `rgba(20,170,65,0)`);
-    ctx.fillStyle = pg;
-    ctx.fillRect(0, 0, w, h);
+  const srcX = w * 0.38;
+  const srcY = -h * 0.22;
+  const diag = Math.sqrt(w * w + h * h);
+
+  // 20 narrow light shafts — sun filtering through leaf canopy
+  const numRays = 20;
+  const center  = -Math.PI * 0.60;
+  const span    =  Math.PI * 0.22;
+  for (let i = 0; i < numRays; i++) {
+    const baseAngle = center + (i / (numRays - 1)) * span;
+    const wobble    = Math.sin(time * 0.28 + i * 1.5) * 0.018;
+    const angle     = baseAngle + wobble;
+    const isShaft   = i % 3 !== 1;
+    const halfW     = diag * (isShaft ? 0.006 + (i % 4) * 0.003 : 0.016 + (i % 3) * 0.008);
+    const op        = isShaft
+      ? 0.058 + Math.sin(time * 0.45 + i * 1.2) * 0.022
+      : 0.028 + Math.sin(time * 0.35 + i * 0.9) * 0.012;
+    const isWarm    = i % 4 < 2;
+    const rC        = isWarm ? 210 : 160;
+    const gC        = isWarm ? 228 : 242;
+    const bC        = isWarm ? 100 : 118;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.0, halfW, rC, gC, bC, op);
   }
 
-  // 22 sharp dapple spots — brighter, more variation
-  for (let i = 0; i < 22; i++) {
-    const baseX = ((i % 6) + 0.5) * (w / 6) + (Math.floor(i / 6) % 2) * w * 0.08;
-    const baseY = (Math.floor(i / 6) + 0.5) * (h / 4);
-    const orbitR = w * 0.025 + (i % 3) * w * 0.013;
-    const speed  = 0.26 + (i % 5) * 0.06;
-    const phase  = i * 0.52;
-    const x = baseX + Math.cos(time * speed + phase) * orbitR;
-    const y = baseY + Math.sin(time * speed + phase) * orbitR * 0.50;
-    const rx = 18 + (i % 4) * 14;
-    const ry = rx * (1.8 + Math.sin(time * 0.5 + i) * 0.4);
-    const angle = Math.cos(time * speed + phase) * 0.16;
-    const op = 0.062 + Math.sin(time * 0.75 + i * 0.65) * 0.028;
-    const r1 = i % 4 === 0 ? 160 : 88;
-    const g1 = i % 4 === 0 ? 255 : 252;
-    const b1 = i % 4 === 0 ? 80  : 160;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.scale(1, ry / rx);
-    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-    gr.addColorStop(0,   `rgba(${r1},${g1},${b1},${(op * 2.8).toFixed(4)})`);
-    gr.addColorStop(0.5, `rgba(45,220,110,${op.toFixed(4)})`);
-    gr.addColorStop(1,   `rgba(10,185,75,0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
-    ctx.restore();
+  // 30 caustic leaf-dapple spots — bright, gently swaying specks
+  for (let i = 0; i < 30; i++) {
+    const sx = w * (((i * 0.618) % 1.0) * 0.86 + 0.07);
+    const baseY = h * (((i * 0.382) % 1.0) * 0.88 + 0.06);
+    const sy = baseY + Math.sin(time * (0.25 + (i % 5) * 0.10) + i * 1.6) * h * 0.014;
+    const flicker = Math.sin(time * (0.65 + (i % 7) * 0.16) + i * 2.3) * 0.5 + 0.5;
+    if (flicker < 0.18) continue;
+    const sOp = (flicker - 0.18) / 0.82 * 0.48;
+    const sr = 2.0 + (i % 5) * 1.5;
+    const isWarm = i % 3 === 0;
+    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 2.8);
+    sg.addColorStop(0,   `rgba(${isWarm ? 240 : 190},${isWarm ? 238 : 255},${isWarm ? 128 : 152},${sOp.toFixed(4)})`);
+    sg.addColorStop(0.5, `rgba(80,210,110,${(sOp * 0.28).toFixed(4)})`);
+    sg.addColorStop(1,   `rgba(40,170,70,0)`);
+    ctx.fillStyle = sg;
+    ctx.fillRect(sx - sr * 2.8, sy - sr * 2.8, sr * 5.6, sr * 5.6);
   }
 }
 
 function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Static star field — 95 tiny stars, each twinkling at its own rate
-  for (let i = 0; i < 95; i++) {
-    const sx = w * ((i * 0.6180) % 1.0);
-    const sy = h * ((i * 0.3819) % 1.0);
-    const twinkle = Math.sin(time * (0.4 + (i % 7) * 0.14) + i * 1.9) * 0.5 + 0.5;
-    const op = 0.08 + twinkle * 0.58;
-    const r  = 0.6 + (i % 3) * 0.55;
-    ctx.beginPath();
-    ctx.arc(sx, sy, r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${215 + (i * 17) % 35},${195 + (i * 13) % 50},255,${op.toFixed(4)})`;
-    ctx.fill();
-  }
-
   // Breathing central glow — slow deep pulse
   const breathe = (Math.sin(time * 0.32) + 1) / 2;
   const breatheR = Math.min(w, h) * (0.55 + breathe * 0.26);
@@ -574,7 +556,7 @@ function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // 4 accent nebulae — more vivid colours
+  // 4 accent nebulae — vivid colours
   const nebulae: [number,number,number,number,number,number,number,number][] = [
     [0.20, 0.25, 0.34, 190, 8, 255, 90, 8],
     [0.78, 0.52, 0.38, 100, 20, 255, 48, 0],
@@ -594,20 +576,71 @@ function drawMidnightNebula(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.fillRect(0, 0, w, h);
   }
 
-  // 9 shooting star slots — faster, brighter, longer tails
+  // Constellation lines — faint connecting lines drawn beneath the stars
+  // Star positions follow golden ratio: sx = w*((i*0.618)%1), sy = h*((i*0.3819)%1)
+  // Pairs selected for geometric proximity (~0.08–0.13 of canvas apart)
+  const constellEdges: [number,number][] = [
+    // Upper-right cluster (Lyra-like triangle)
+    [3, 11], [11, 8], [8, 3],
+    // Central arc (Orion-belt-like)
+    [9, 1], [1, 6], [6, 11],
+    // Lower-left reach (Scorpius-tail-like chain)
+    [2, 10], [10, 7], [7, 12], [12, 4],
+    // Extra link connecting clusters
+    [1, 4],
+  ];
+  ctx.save();
+  ctx.lineWidth = 0.8;
+  ctx.lineCap = "round";
+  for (const [a, b] of constellEdges) {
+    const ax = w * ((a * 0.6180) % 1.0);
+    const ay = h * ((a * 0.3819) % 1.0);
+    const bx = w * ((b * 0.6180) % 1.0);
+    const by = h * ((b * 0.3819) % 1.0);
+    const shimmer = 0.10 + Math.sin(time * 0.55 + a * 0.9 + b * 0.7) * 0.06;
+    ctx.strokeStyle = `rgba(200,180,255,${shimmer.toFixed(4)})`;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 95 stars twinkling — drawn on top of constellation lines
+  for (let i = 0; i < 95; i++) {
+    const sx = w * ((i * 0.6180) % 1.0);
+    const sy = h * ((i * 0.3819) % 1.0);
+    const twinkle = Math.sin(time * (0.4 + (i % 7) * 0.14) + i * 1.9) * 0.5 + 0.5;
+    const op = 0.08 + twinkle * 0.58;
+    const r  = 0.6 + (i % 3) * 0.55;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${215 + (i * 17) % 35},${195 + (i * 13) % 50},255,${op.toFixed(4)})`;
+    ctx.fill();
+  }
+
+  // 9 shooting star slots — spawn from edges, travel to lower-left
   const NUM_STARS = 9;
-  const PERIOD    = 4.2;
-  const LIFESPAN  = PERIOD * 0.20;
+  const PERIOD    = 5.0;
+  const LIFESPAN  = PERIOD * 0.18;
   for (let s = 0; s < NUM_STARS; s++) {
     const slotTime = (time + s * (PERIOD / NUM_STARS)) % PERIOD;
     if (slotTime > LIFESPAN) continue;
     const prog = slotTime / LIFESPAN;
-    const fade = prog < 0.14 ? prog / 0.14 : 1 - (prog - 0.14) / 0.86;
-    const startX = w * (0.06 + (s * 0.145) % 0.88);
-    const startY = h * (0.03 + (s * 0.11) % 0.44);
-    const angle  = 0.18 + (s * 0.095) % 0.34;
-    const x      = startX + Math.cos(angle) * w * 0.30 * prog;
-    const y      = startY + Math.sin(angle) * w * 0.30 * prog;
+    const fade = prog < 0.12 ? prog / 0.12 : 1 - (prog - 0.12) / 0.88;
+    // Even slots: spawn from top edge. Odd: spawn from right edge.
+    let startX: number, startY: number;
+    if (s % 2 === 0) {
+      startX = w * (0.12 + (s * 0.19) % 0.76);
+      startY = -28;
+    } else {
+      startX = w + 28;
+      startY = h * (0.03 + (s * 0.13) % 0.42);
+    }
+    // Angle: traveling down-left (≈ 2.1 – 2.6 rad = 120°–149° from +x axis)
+    const angle  = 2.12 + (s * 0.072) % 0.42;
+    const x      = startX + Math.cos(angle) * w * 0.32 * prog;
+    const y      = startY + Math.sin(angle) * w * 0.32 * prog;
     const tail   = w * 0.18;
     const op     = fade * 0.92;
     ctx.save();
@@ -873,15 +906,25 @@ function drawSnowflake(ctx: CanvasRenderingContext2D, cx: number, cy: number, r:
     ctx.moveTo(0, 0);
     ctx.lineTo(cos * r, sin * r);
     ctx.stroke();
-    const b1x = cos * r * 0.5, b1y = sin * r * 0.5;
-    const ba = angle + Math.PI / 3;
+    const ba   = angle + Math.PI / 3;
+    const baMinus = angle - Math.PI / 3;
+    const b1x = cos * r * 0.50, b1y = sin * r * 0.50;
     ctx.beginPath();
     ctx.moveTo(b1x, b1y);
-    ctx.lineTo(b1x + Math.cos(ba) * r * 0.3, b1y + Math.sin(ba) * r * 0.3);
+    ctx.lineTo(b1x + Math.cos(ba) * r * 0.30, b1y + Math.sin(ba) * r * 0.30);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(b1x, b1y);
-    ctx.lineTo(b1x + Math.cos(angle - Math.PI / 3) * r * 0.3, b1y + Math.sin(angle - Math.PI / 3) * r * 0.3);
+    ctx.lineTo(b1x + Math.cos(baMinus) * r * 0.30, b1y + Math.sin(baMinus) * r * 0.30);
+    ctx.stroke();
+    const b2x = cos * r * 0.72, b2y = sin * r * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(b2x, b2y);
+    ctx.lineTo(b2x + Math.cos(ba) * r * 0.18, b2y + Math.sin(ba) * r * 0.18);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(b2x, b2y);
+    ctx.lineTo(b2x + Math.cos(baMinus) * r * 0.18, b2y + Math.sin(baMinus) * r * 0.18);
     ctx.stroke();
   }
   ctx.restore();
