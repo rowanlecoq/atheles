@@ -35,6 +35,18 @@ const DEFAULT_THEME: SiteTheme = {
   lightText: "#4a4030",
 };
 
+const BG_OPTIONS = [
+  { id: null,          label: "none",          swatch: null },
+  { id: "snow",        label: "snow",          swatch: "linear-gradient(135deg,#d8eeff 0%,#78b8f0 35%,#2858c8 65%,#060d1a 100%)" },
+  { id: "hearts",      label: "hearts",        swatch: "linear-gradient(135deg,#ff8098 0%,#f02060 35%,#980040 65%,#100008 100%)" },
+  { id: "rain",        label: "rain",          swatch: "linear-gradient(135deg,#8098c8 0%,#3060a8 38%,#102060 68%,#050810 100%)" },
+  { id: "rainbow",     label: "rainbow",       swatch: "linear-gradient(135deg,#ff5050 0%,#ffd020 20%,#30e050 40%,#20c0ff 60%,#c050ff 80%,#ff50a0 100%)" },
+  { id: "halloween",   label: "halloween",     swatch: "linear-gradient(135deg,#ff8000 0%,#9000e0 45%,#500078 70%,#0a0210 100%)" },
+  { id: "summer",      label: "summer",        swatch: "linear-gradient(135deg,#ffe040 0%,#ffaa00 35%,#e05000 65%,#1a0800 100%)" },
+  { id: "stpatricks",  label: "st. patrick's", swatch: "linear-gradient(135deg,#60e050 0%,#20a030 35%,#005018 65%,#010a02 100%)" },
+  { id: "blackfriday", label: "black friday",  swatch: "linear-gradient(135deg,#ffe060 0%,#c8a020 35%,#604800 65%,#050300 100%)" },
+] as const;
+
 const SEASONAL_PRESETS = [
   { name: "default",    gold: "#ccb173", darkGold: "#7f6f4c", dark: "#1a1a1a", from: "#ccb173", to: "#e5c685", style: "gradient" as const, lightAccent: "#6e5214", lightBg: "#e8dfc9", lightText: "#4a4030" },
   { name: "winter",     gold: "#a8d8ea", darkGold: "#4a8aaa", dark: "#0d1821", from: "#a8d8ea", to: "#c8e8ff", style: "gradient" as const, lightAccent: "#1a6b8a", lightBg: "#e4f2f8", lightText: "#152535" },
@@ -67,6 +79,9 @@ export default function AdminThemePage() {
   const [saveError, setSaveError] = useState("");
   const [uploadingLogo, setUploadingLogo] = useState<string | null>(null);
   const [logoError, setLogoError] = useState("");
+  const [defaultBg, setDefaultBg] = useState<string | null>(null);
+  const [bgSaving, setBgSaving] = useState(false);
+  const [bgSaved, setBgSaved] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/theme")
@@ -74,7 +89,27 @@ export default function AdminThemePage() {
       .then((d) => { if (d?.theme) setTheme({ ...DEFAULT_THEME, ...d.theme }); })
       .catch(() => {})
       .finally(() => setLoading(false));
+    fetch("/api/admin/default-bg")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d !== null) setDefaultBg(d.bg ?? null); })
+      .catch(() => {});
   }, []);
+
+  const saveBg = async (id: string | null) => {
+    setDefaultBg(id);
+    setBgSaving(true);
+    setBgSaved(false);
+    try {
+      await fetch("/api/admin/default-bg", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bg: id }),
+      });
+      setBgSaved(true);
+      setTimeout(() => setBgSaved(false), 2000);
+    } catch {}
+    setBgSaving(false);
+  };
 
   const save = async () => {
     setSaving(true);
@@ -314,6 +349,34 @@ export default function AdminThemePage() {
                       {current && <button type="button" onClick={() => removeLogo(logo.type)} className="text-xs text-brand-grey hover:text-red-400">remove</button>}
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Seasonal background */}
+          <div className="mb-5 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="text-sm font-medium text-brand-pale-gold">seasonal background</h2>
+              {bgSaving && <span className="text-[10px] text-brand-grey">saving...</span>}
+              {bgSaved && <span className="text-[10px] text-green-400">saved!</span>}
+            </div>
+            <p className="mb-4 text-xs text-brand-grey">animated background shown site-wide for everyone. only visible on desktop.</p>
+            <div className="flex flex-wrap gap-2">
+              {BG_OPTIONS.map((opt) => {
+                const active = defaultBg === opt.id;
+                return (
+                  <button
+                    key={String(opt.id)}
+                    type="button"
+                    onClick={() => saveBg(opt.id)}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors ${active ? "bg-white/10 text-white" : "border border-brand-dark-gold/20 text-brand-grey hover:text-white"}`}
+                  >
+                    {opt.swatch
+                      ? <span className="inline-block h-2.5 w-5 rounded-full" style={{ background: opt.swatch }} />
+                      : <span className="inline-block h-2.5 w-5 rounded-full bg-white/10" />}
+                    {opt.label}
+                  </button>
                 );
               })}
             </div>
