@@ -47,9 +47,9 @@ const THEMES = {
     minR: 0.9, maxR: 4.5, minAlpha: 0.06, maxAlpha: 0.58, speed: 0.25, gravY: 0,
   },
   snow: {
-    count: 110, shape: "snow" as ParticleShape,
+    count: 72, shape: "snow" as ParticleShape,
     colors: [[255,255,255],[222,238,255],[195,218,255],[238,250,255]] as [number,number,number][],
-    minR: 1.0, maxR: 5.0, minAlpha: 0.28, maxAlpha: 0.92, speed: 0.10, gravY: 0.60,
+    minR: 1.2, maxR: 5.5, minAlpha: 0.22, maxAlpha: 0.75, speed: 0.10, gravY: 0.60,
   },
   hearts: {
     count: 48, shape: "heart" as ParticleShape,
@@ -397,9 +397,9 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
     const sOp = ((twinkle - 0.14) / 0.86) * 0.60;
     const sr  = 1.2 + (i % 4) * 0.65;
     const sg  = ctx.createRadialGradient(motX, motY, 0, motX, motY, sr * 3.2);
-    sg.addColorStop(0,   `rgba(255,238,172,${sOp.toFixed(4)})`);
-    sg.addColorStop(0.4, `rgba(222,190,120,${(sOp * 0.4).toFixed(4)})`);
-    sg.addColorStop(1,   `rgba(200,165,90,0)`);
+    sg.addColorStop(0,   `rgba(222,200,148,${sOp.toFixed(4)})`);
+    sg.addColorStop(0.4, `rgba(204,177,115,${(sOp * 0.4).toFixed(4)})`);
+    sg.addColorStop(1,   `rgba(165,140,78,0)`);
     ctx.fillStyle = sg;
     ctx.fillRect(motX - sr * 3.2, motY - sr * 3.2, sr * 6.4, sr * 6.4);
   }
@@ -1066,7 +1066,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
           ctx.stroke();
         } else if (p.shape === "snow") {
           ctx.strokeStyle = `rgba(${r},${g},${b},${alphaStr})`;
-          ctx.lineWidth = Math.max(0.5, p.r * 0.25);
+          ctx.lineWidth = Math.max(0.6, p.r * 0.30);
           if (p.r < 2) {
             ctx.fillStyle = `rgba(${r},${g},${b},${alphaStr})`;
             ctx.beginPath();
