@@ -52,15 +52,21 @@ const BG_OPTIONS = [
 ] as const;
 
 const SEASONAL_PRESETS = [
-  { name: "default",    gold: "#ccb173", darkGold: "#7f6f4c", dark: "#1a1a1a", from: "#ccb173", to: "#e5c685", style: "gradient" as const, lightAccent: "#6e5214", lightBg: "#e8dfc9", lightText: "#4a4030" },
-  { name: "winter",     gold: "#a8d8ea", darkGold: "#4a8aaa", dark: "#0d1821", from: "#a8d8ea", to: "#c8e8ff", style: "gradient" as const, lightAccent: "#1a6b8a", lightBg: "#e4f2f8", lightText: "#152535" },
-  { name: "christmas",  gold: "#e03040", darkGold: "#2e8b40", dark: "#140808", from: "#e03040", to: "#30a050", style: "gradient" as const, lightAccent: "#9b1020", lightBg: "#faeae8", lightText: "#2d1414" },
-  { name: "halloween",  gold: "#ff7a00", darkGold: "#7a20b0", dark: "#130a0a", from: "#ff7a00", to: "#b030d0", style: "gradient" as const, lightAccent: "#b84800", lightBg: "#f5ead8", lightText: "#2a1408" },
-  { name: "autumn",     gold: "#e07828", darkGold: "#a04020", dark: "#181008", from: "#e07828", to: "#c83020", style: "gradient" as const, lightAccent: "#8b3a10", lightBg: "#f5e4cc", lightText: "#3a1a08" },
-  { name: "valentines", gold: "#f03070", darkGold: "#a01050", dark: "#180a10", from: "#f03070", to: "#f890b8", style: "gradient" as const, lightAccent: "#a0003a", lightBg: "#fde8f0", lightText: "#380a1a" },
-  { name: "spring",     gold: "#58c060", darkGold: "#4a9030", dark: "#081408", from: "#58c060", to: "#d8e830", style: "gradient" as const, lightAccent: "#287030", lightBg: "#e4f5e4", lightText: "#142814" },
-  { name: "summer",     gold: "#ffb020", darkGold: "#e05800", dark: "#181008", from: "#ffb020", to: "#ff5820", style: "gradient" as const, lightAccent: "#b85800", lightBg: "#fff3d8", lightText: "#382008" },
-  { name: "beach",      gold: "#18c8e0", darkGold: "#0098a8", dark: "#081618", from: "#18c8e0", to: "#ffc820", style: "gradient" as const, lightAccent: "#007888", lightBg: "#daf5f8", lightText: "#082830" },
+  { name: "default",    bgId: null as string | null | undefined,  gold: "#ccb173", darkGold: "#7f6f4c", dark: "#1a1a1a", from: "#ccb173", to: "#e5c685", style: "gradient" as const, lightAccent: "#6e5214", lightBg: "#e8dfc9", lightText: "#4a4030" },
+  // matches snow canvas: base #040c26, royal-blue glows
+  { name: "winter",     bgId: "snow",         gold: "#5ab0f8", darkGold: "#1e5898", dark: "#040c26", from: "#5ab0f8", to: "#a0d4ff", style: "gradient" as const, lightAccent: "#1a5898", lightBg: "#deeaf8", lightText: "#0a2040" },
+  // christmas uses snow bg with red/green accent
+  { name: "christmas",  bgId: "snow",         gold: "#e03040", darkGold: "#2e8b40", dark: "#0a0414", from: "#e03040", to: "#30a050", style: "gradient" as const, lightAccent: "#9b1020", lightBg: "#faeae8", lightText: "#2d1414" },
+  // matches halloween canvas: base #0a0210, orange+purple glows
+  { name: "halloween",  bgId: "halloween",    gold: "#ff7a00", darkGold: "#7a20b0", dark: "#0a0210", from: "#ff7a00", to: "#b030d0", style: "gradient" as const, lightAccent: "#b84800", lightBg: "#f5ead8", lightText: "#2a1408" },
+  { name: "autumn",     bgId: undefined,      gold: "#e07828", darkGold: "#a04020", dark: "#181008", from: "#e07828", to: "#c83020", style: "gradient" as const, lightAccent: "#8b3a10", lightBg: "#f5e4cc", lightText: "#3a1a08" },
+  // matches hearts canvas: base #100008, deep pink glows
+  { name: "valentines", bgId: "hearts",       gold: "#f03070", darkGold: "#a01050", dark: "#100008", from: "#f03070", to: "#f890b8", style: "gradient" as const, lightAccent: "#a0003a", lightBg: "#fde8f0", lightText: "#380a1a" },
+  // matches stpatricks canvas: green glows
+  { name: "spring",     bgId: "stpatricks",   gold: "#58c060", darkGold: "#4a9030", dark: "#010a02", from: "#58c060", to: "#d8e830", style: "gradient" as const, lightAccent: "#287030", lightBg: "#e4f5e4", lightText: "#142814" },
+  // matches summer canvas: amber/orange
+  { name: "summer",     bgId: "summer",       gold: "#ffb020", darkGold: "#e05800", dark: "#1a0800", from: "#ffb020", to: "#ff5820", style: "gradient" as const, lightAccent: "#b85800", lightBg: "#fff3d8", lightText: "#382008" },
+  { name: "beach",      bgId: undefined,      gold: "#18c8e0", darkGold: "#0098a8", dark: "#081618", from: "#18c8e0", to: "#ffc820", style: "gradient" as const, lightAccent: "#007888", lightBg: "#daf5f8", lightText: "#082830" },
 ];
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -225,22 +231,25 @@ export default function AdminThemePage() {
                   <button
                     key={p.name}
                     type="button"
-                    onClick={() => setTheme((prev) => ({
-                      ...prev,
-                      brandGold: p.gold,
-                      brandDarkGold: p.darkGold,
-                      brandDark: p.dark,
-                      headingStyle: p.style,
-                      headingColor: p.gold,
-                      headingGradientFrom: p.from,
-                      headingGradientTo: p.to,
-                      lightAccent: p.lightAccent,
-                      lightBackground: p.lightBg,
-                      lightText: p.lightText,
-                    }))}
+                    onClick={() => {
+                      setTheme((prev) => ({
+                        ...prev,
+                        brandGold: p.gold,
+                        brandDarkGold: p.darkGold,
+                        brandDark: p.dark,
+                        headingStyle: p.style,
+                        headingColor: p.gold,
+                        headingGradientFrom: p.from,
+                        headingGradientTo: p.to,
+                        lightAccent: p.lightAccent,
+                        lightBackground: p.lightBg,
+                        lightText: p.lightText,
+                      }));
+                      if (p.bgId !== undefined) saveBg(p.bgId);
+                    }}
                     className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors ${active ? "bg-white/10 text-white" : "border border-brand-dark-gold/20 text-brand-grey hover:text-white"}`}
                   >
-                    <span className="inline-block h-2.5 w-5 rounded-full" style={{ background: `linear-gradient(90deg, ${p.from}, ${p.to})` }} />
+                    <span className="inline-block h-2.5 w-5 rounded-full" style={{ background: `linear-gradient(90deg, ${p.from} 0%, ${p.to} 60%, ${p.dark} 100%)` }} />
                     {p.name}
                   </button>
                 );
