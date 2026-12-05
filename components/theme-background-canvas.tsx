@@ -516,26 +516,25 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 24 sun shafts — centred straight down, wide symmetric fan left+right
-  const numRays = 24;
-  const center  = Math.PI * 0.50; // 90° — straight down
-  const span    = Math.PI * 0.72; // ±65° either side — covers full canvas width
-  for (let i = 0; i < numRays; i++) {
-    // Leaf-sway: slow primary + faster flutter (wind in the trees)
-    const sway      = Math.sin(time * 0.28 + i * 0.8) * 0.040
-                    + Math.sin(time * 0.72 + i * 1.6) * 0.014;
-    const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span + sway;
-    const isShaft   = i % 3 !== 2;
-    const halfW     = diag * (isShaft ? 0.022 + (i % 4) * 0.007 : 0.005 + (i % 3) * 0.003);
-    const op        = isShaft
-      ? 0.090 + Math.sin(time * 0.38 + i * 1.0) * 0.035
-      : 0.055 + Math.sin(time * 0.55 + i * 1.5) * 0.022;
-    // Cycle: coral → turquoise → gold — tropical beach palette
-    const tone = i % 3;
-    const rC = tone === 0 ? 255 : tone === 1 ?   0 : 255;
-    const gC = tone === 0 ? 112 : tone === 1 ? 215 : 195;
-    const bC = tone === 0 ?  72 : tone === 1 ? 190 :  52;
-    drawSoftRay(ctx, srcX, srcY, baseAngle, diag * 2.3, halfW, rC, gC, bC, op);
+  // 9 large drifting bokeh pools — no rays, like light through leaves/water
+  for (let i = 0; i < 9; i++) {
+    const baseX  = w * (Math.abs(Math.sin(i * 157.3)) * 0.78 + 0.11);
+    const baseY  = h * (Math.abs(Math.sin(i * 419.7 + 1.8)) * 0.76 + 0.10);
+    const driftX = Math.sin(time * 0.14 + i * 1.3) * w * 0.07;
+    const driftY = Math.sin(time * 0.11 + i * 0.9) * h * 0.05;
+    const cx     = baseX + driftX;
+    const cy     = baseY + driftY;
+    const pulse  = Math.sin(time * 0.22 + i * 2.1) * 0.5 + 0.5;
+    const r      = w * (0.14 + (i % 3) * 0.09 + pulse * 0.04);
+    const op     = 0.07 + pulse * 0.05;
+    const tone   = i % 3;
+    const [cr, cg, cb] = tone === 0 ? [255,112,72] : tone === 1 ? [0,215,190] : [255,195,52];
+    const pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    pool.addColorStop(0,   `rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
+    pool.addColorStop(0.5, `rgba(${cr},${cg},${cb},${(op * 0.35).toFixed(4)})`);
+    pool.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
+    ctx.fillStyle = pool;
+    ctx.fillRect(0, 0, w, h);
   }
 
   // 42 swaying dapple spots — varied sizes, clearly swaying in a tropical breeze
