@@ -358,12 +358,12 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 20 regal rays — wide diffuse + thin bright accent pairs, slow noble shimmer
+  // 20 regal rays pointing DOWN — wide diffuse + thin bright accent pairs, slow noble shimmer
   const numRays = 20;
-  const center  = -Math.PI * 0.70;
-  const span    =  Math.PI * 0.40;
+  const center  = Math.PI * 0.50; // straight down
+  const span    = Math.PI * 0.40; // PI*0.30 to PI*0.70
   for (let i = 0; i < numRays; i++) {
-    const baseAngle = center + (i / (numRays - 1)) * span;
+    const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span;
     const wobble    = Math.sin(time * 0.38 + i * 1.4) * 0.016;
     const angle     = baseAngle + wobble;
     const isAccent  = i % 3 === 1;
@@ -452,12 +452,12 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 26 caustic rays — fast ripple wobble, wide spread, mixed narrow/broad
+  // 26 caustic rays pointing DOWN into the canvas — fast ripple wobble, wide spread
   const numRays   = 26;
-  const arcCenter = -Math.PI * 0.76;
-  const arcSpan   =  Math.PI * 0.52;
+  const arcCenter = Math.PI * 0.50; // straight down
+  const arcSpan   = Math.PI * 0.52; // wide fan: PI*0.24 to PI*0.76
   for (let i = 0; i < numRays; i++) {
-    const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
+    const baseAngle = arcCenter - arcSpan * 0.5 + (i / (numRays - 1)) * arcSpan;
     // Fast caustic ripple: two overlapping wobble frequencies
     const wobble = Math.sin(time * 0.68 + i * 1.4) * 0.028
                  + Math.sin(time * 1.10 + i * 2.3) * 0.012;
@@ -514,15 +514,15 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 24 sun shafts through leaf canopy — vivid green-gold, strong visible sway
+  // 24 sun shafts pointing DOWN — sun from upper-right, rays fan down-left across canvas
   const numRays = 24;
-  const center  = -Math.PI * 0.62;
-  const span    =  Math.PI * 0.28;
+  const center  = Math.PI * 0.72; // 130° — down-left from upper-right source
+  const span    = Math.PI * 0.28; // PI*0.58 to PI*0.86
   for (let i = 0; i < numRays; i++) {
     // Leaf-sway: slow primary + faster flutter (wind in the trees)
     const sway      = Math.sin(time * 0.28 + i * 0.8) * 0.040
                     + Math.sin(time * 0.72 + i * 1.6) * 0.014;
-    const baseAngle = center + (i / (numRays - 1)) * span + sway;
+    const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span + sway;
     const isShaft   = i % 3 !== 2;
     const halfW     = diag * (isShaft ? 0.090 + (i % 4) * 0.022 : 0.012 + (i % 3) * 0.006);
     const op        = isShaft
