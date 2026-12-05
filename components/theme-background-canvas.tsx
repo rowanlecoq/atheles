@@ -32,9 +32,9 @@ const THEMES = {
     minR: 0.8, maxR: 4.0, minAlpha: 0.08, maxAlpha: 0.52, speed: 0.38, gravY: -0.08,
   },
   tropical: {
-    count: 85, shape: "circle" as ParticleShape,
+    count: 65, shape: "circle" as ParticleShape,
     colors: [[20,190,175],[28,210,195],[212,168,12],[18,165,155],[198,145,18],[245,130,40]] as [number,number,number][],
-    minR: 1.0, maxR: 4.2, minAlpha: 0.07, maxAlpha: 0.55, speed: 0.45, gravY: 0,
+    minR: 0.6, maxR: 2.2, minAlpha: 0.06, maxAlpha: 0.35, speed: 0.45, gravY: 0,
   },
   midnight: {
     count: 110, shape: "star" as ParticleShape,
@@ -526,10 +526,10 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
                     + Math.sin(time * 0.72 + i * 1.6) * 0.014;
     const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span + sway;
     const isShaft   = i % 3 !== 2;
-    const halfW     = diag * (isShaft ? 0.090 + (i % 4) * 0.022 : 0.012 + (i % 3) * 0.006);
+    const halfW     = diag * (isShaft ? 0.022 + (i % 4) * 0.007 : 0.005 + (i % 3) * 0.003);
     const op        = isShaft
-      ? 0.155 + Math.sin(time * 0.38 + i * 1.0) * 0.060
-      : 0.090 + Math.sin(time * 0.55 + i * 1.5) * 0.038;
+      ? 0.090 + Math.sin(time * 0.38 + i * 1.0) * 0.035
+      : 0.055 + Math.sin(time * 0.55 + i * 1.5) * 0.022;
     // Cycle: orange → teal → gold for a vivid tropical mix
     const tone = i % 3;
     const rC = tone === 0 ? 255 : tone === 1 ? 32  : 220;
@@ -546,8 +546,8 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
     const sy = baseY + Math.sin(time * (0.22 + (i % 5) * 0.09) + i * 1.6) * h * 0.016;
     const flicker = Math.sin(time * (0.60 + (i % 7) * 0.15) + i * 2.2) * 0.5 + 0.5;
     if (flicker < 0.15) continue;
-    const sOp = (flicker - 0.15) / 0.85 * 0.68;
-    const sr = 3.5 + (i % 5) * 2.5;
+    const sOp = (flicker - 0.15) / 0.85 * 0.42;
+    const sr = 1.8 + (i % 5) * 0.9;
     const isGold = i % 3 === 0;
     const isTeal = i % 3 === 1;
     const sg = ctx.createRadialGradient(sx + sway, sy, 0, sx + sway, sy, sr * 3.2);
