@@ -518,8 +518,8 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
 
   // 24 sun shafts pointing DOWN — sun from upper-right, rays fan down-left across canvas
   const numRays = 24;
-  const center  = Math.PI * 0.72; // 130° — down-left from upper-right source
-  const span    = Math.PI * 0.28; // PI*0.58 to PI*0.86
+  const center  = Math.PI * 0.68; // ~122° — down-left from upper-right source
+  const span    = Math.PI * 0.55; // PI*0.405 to PI*0.955 — wide fan across canvas
   for (let i = 0; i < numRays; i++) {
     // Leaf-sway: slow primary + faster flutter (wind in the trees)
     const sway      = Math.sin(time * 0.28 + i * 0.8) * 0.040
