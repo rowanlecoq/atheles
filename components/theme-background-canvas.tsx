@@ -358,20 +358,23 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 20 regal rays pointing DOWN — wide diffuse + thin bright accent pairs, slow noble shimmer
+  // 20 regal rays — 3 gold tones, all wide+blurred, slow noble shimmer
   const numRays = 20;
-  const center  = Math.PI * 0.50; // straight down
-  const span    = Math.PI * 0.40; // PI*0.30 to PI*0.70
+  const center  = Math.PI * 0.50;
+  const span    = Math.PI * 0.40;
   for (let i = 0; i < numRays; i++) {
     const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span;
     const wobble    = Math.sin(time * 0.38 + i * 1.4) * 0.016;
     const angle     = baseAngle + wobble;
     const isAccent  = i % 3 === 1;
-    const halfW     = diag * (isAccent ? 0.008 + (i % 2) * 0.005 : 0.058 + (i % 4) * 0.018);
+    // 3 tones: mid-gold, pale gold, deep amber
+    const tone = i % 3;
+    const [rC, gC, bC] = tone === 0 ? [204,177,115] : tone === 1 ? [248,228,168] : [185,138,58];
+    const halfW     = diag * (isAccent ? 0.030 + (i % 2) * 0.014 : 0.100 + (i % 4) * 0.026);
     const op        = isAccent
-      ? 0.130 + Math.sin(time * 0.70 + i * 1.8) * 0.045
-      : 0.055 + Math.sin(time * 0.42 + i * 0.8) * 0.020;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.6, halfW, 204, 177, 115, op);
+      ? 0.095 + Math.sin(time * 0.70 + i * 1.8) * 0.035
+      : 0.038 + Math.sin(time * 0.42 + i * 0.8) * 0.015;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.6, halfW, rC, gC, bC, op);
   }
 
   // 60 gold motes — pseudo-random scatter, gentle vertical drift
@@ -465,11 +468,14 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
                  + Math.sin(time * 1.05 + i * 2.1) * 0.010;
     const angle  = tilt + wobble; // near 0 = nearly horizontal
     const isNarrow = slot % 3 === 1;
-    const halfW  = w * (isNarrow ? 0.018 + (slot % 2) * 0.010 : 0.055 + (slot % 3) * 0.018);
+    const halfW  = w * (isNarrow ? 0.055 + (slot % 2) * 0.022 : 0.100 + (slot % 3) * 0.028);
     const op     = isNarrow
-      ? 0.160 + Math.sin(time * 0.85 + i * 2.0) * 0.060
-      : 0.058 + Math.sin(time * 0.52 + i * 0.9) * 0.022;
-    drawSoftRay(ctx, srcX, srcY, angle, w * 1.18, halfW, 34, 205, 238, op);
+      ? 0.110 + Math.sin(time * 0.85 + i * 2.0) * 0.040
+      : 0.040 + Math.sin(time * 0.52 + i * 0.9) * 0.015;
+    // 4 water colors: cyan, deep blue, aqua, teal
+    const tone = i % 4;
+    const [rC, gC, bC] = tone === 0 ? [34,205,238] : tone === 1 ? [20,100,220] : tone === 2 ? [120,240,255] : [0,165,210];
+    drawSoftRay(ctx, srcX, srcY, angle, w * 1.18, halfW, rC, gC, bC, op);
   }
 
   // Caustic sparkles — pseudo-random, fast dancing
@@ -535,6 +541,20 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
     pool.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
     ctx.fillStyle = pool;
     ctx.fillRect(0, 0, w, h);
+  }
+
+  // 16 soft blurred rays — very wide halfW = diffuse glow, 4 tropical colors
+  const numRays = 16;
+  const rCenter = Math.PI * 0.50;
+  const rSpan   = Math.PI * 0.72;
+  for (let i = 0; i < numRays; i++) {
+    const baseAngle = rCenter - rSpan * 0.5 + (i / (numRays - 1)) * rSpan;
+    const sway      = Math.sin(time * 0.22 + i * 0.9) * 0.028;
+    const tone      = i % 4;
+    const [rC, gC, bC] = tone === 0 ? [255,112,72] : tone === 1 ? [0,215,190] : tone === 2 ? [255,195,52] : [255,160,42];
+    const halfW     = diag * (0.08 + (i % 3) * 0.04);
+    const op        = 0.038 + Math.sin(time * 0.32 + i * 1.2) * 0.016;
+    drawSoftRay(ctx, srcX, srcY, baseAngle + sway, diag * 2.3, halfW, rC, gC, bC, op);
   }
 
   // 42 swaying dapple spots — varied sizes, clearly swaying in a tropical breeze
