@@ -31,7 +31,7 @@ const THEMES = {
     colors: [[38,138,210],[58,162,228],[28,118,192],[78,182,238],[48,152,218],[35,128,200]] as [number,number,number][],
     minR: 0.8, maxR: 4.0, minAlpha: 0.08, maxAlpha: 0.52, speed: 0.38, gravY: -0.08,
   },
-  tropical: {
+  coral: {
     count: 65, shape: "circle" as ParticleShape,
     colors: [[0,205,185],[255,110,75],[215,172,18],[0,185,170],[240,118,62],[255,195,55]] as [number,number,number][],
     minR: 0.6, maxR: 2.2, minAlpha: 0.06, maxAlpha: 0.35, speed: 0.45, gravY: 0,
@@ -104,7 +104,7 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.26, 0.60],
     [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.30, 0.60],
   ]},
-  tropical: { base: "#01101a", radial: [
+  coral: { base: "#01101a", radial: [
     [0.50, 0.92, 1.22, 0.54, 252,185, 45, 0.19, 0.44],
     [0.82, 0.70, 0.74, 0.56,   0,210,190, 0.18, 0.42],
     [0.50, 0.44, 0.70, 0.70, 255,110, 65, 0.16, 0.42],
@@ -202,7 +202,7 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.42, 0.60],
     [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.48, 0.60],
   ]},
-  tropical: { base: "#021420", radial: [
+  coral: { base: "#021420", radial: [
     [0.50, 0.90, 1.20, 0.54, 252,190, 50, 0.22, 0.44],
     [0.80, 0.68, 0.74, 0.56,   0,215,195, 0.22, 0.42],
     [0.50, 0.44, 0.70, 0.70, 255,115, 70, 0.19, 0.42],
@@ -905,7 +905,7 @@ function drawThemeEffects(ctx: CanvasRenderingContext2D, w: number, h: number, t
   switch (theme) {
     case "gold":        drawGoldShimmer(ctx, w, h, time, mx, my);    break;
     case "water":       drawWaterCaustics(ctx, w, h, time, mx, my);  break;
-    case "tropical":    drawTropicalDapples(ctx, w, h, time); break;
+    case "coral":       drawTropicalDapples(ctx, w, h, time); break;
     case "midnight":    drawMidnightNebula(ctx, w, h, time); break;
     case "sunset":      drawSunsetGlow(ctx, w, h, time, mx, my);     break;
     case "hearts":      drawHeartGlow(ctx, w, h, time);        break;
