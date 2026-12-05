@@ -126,6 +126,16 @@ export default function AdminThemePage() {
     setBgSaving(false);
   };
 
+  const saveLogoLayout = async (updated: SiteTheme) => {
+    try {
+      await fetch("/api/admin/theme", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: updated }),
+      });
+    } catch {}
+  };
+
   const save = async () => {
     setSaving(true);
     setSaved(false);
@@ -436,6 +446,10 @@ export default function AdminThemePage() {
                       window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
                     } catch {}
                   }}
+                  onMouseUp={(e) => {
+                    const updated = { ...theme, logoSmallWidth: Number((e.target as HTMLInputElement).value) };
+                    saveLogoLayout(updated);
+                  }}
                   className="w-full accent-brand-gold"
                 />
               </div>
@@ -454,6 +468,7 @@ export default function AdminThemePage() {
                           localStorage.setItem("atheles-site-theme-ts", String(Date.now()));
                           window.dispatchEvent(new CustomEvent("atheles-theme-updated"));
                         } catch {}
+                        saveLogoLayout(updated);
                       }}
                       className={`flex-1 rounded border py-1.5 text-xs transition-colors ${theme.logoSmallAlign === a ? "border-brand-gold bg-brand-gold/10 text-brand-gold" : "border-brand-dark-gold/20 text-brand-grey hover:border-brand-gold/40"}`}
                     >
