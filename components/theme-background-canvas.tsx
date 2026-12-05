@@ -452,22 +452,23 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 26 caustic rays pointing DOWN into the canvas — fast ripple wobble, wide spread
-  const numRays   = 26;
-  const arcCenter = Math.PI * 0.50; // straight down
-  const arcSpan   = Math.PI * 0.52; // wide fan: PI*0.24 to PI*0.76
+  // 28 caustic rays — source at top-centre, wide symmetric fan nearly horizontal
+  // Rays spread from PI*0.10 (nearly right) to PI*0.90 (nearly left)
+  const numRays   = 28;
+  const arcSpan   = Math.PI * 0.80;
+  const arcStart  = Math.PI * 0.50 - arcSpan * 0.5; // PI*0.10
   for (let i = 0; i < numRays; i++) {
-    const baseAngle = arcCenter - arcSpan * 0.5 + (i / (numRays - 1)) * arcSpan;
-    // Fast caustic ripple: two overlapping wobble frequencies
+    const baseAngle = arcStart + (i / (numRays - 1)) * arcSpan;
+    // Fast caustic ripple wobble
     const wobble = Math.sin(time * 0.68 + i * 1.4) * 0.028
                  + Math.sin(time * 1.10 + i * 2.3) * 0.012;
     const angle  = baseAngle + wobble;
     const isNarrow = i % 4 === 2;
-    const halfW    = diag * (isNarrow ? 0.007 + (i % 3) * 0.004 : 0.065 + (i % 5) * 0.015);
+    const halfW    = diag * (isNarrow ? 0.006 + (i % 3) * 0.004 : 0.055 + (i % 5) * 0.012);
     const op       = isNarrow
-      ? 0.145 + Math.sin(time * 0.90 + i * 1.9) * 0.055
+      ? 0.150 + Math.sin(time * 0.90 + i * 1.9) * 0.055
       : 0.055 + Math.sin(time * 0.58 + i * 0.8) * 0.022;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.6, halfW, 34, 205, 238, op);
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.8, halfW, 34, 205, 238, op);
   }
 
   // Caustic sparkles — pseudo-random, fast dancing
@@ -528,10 +529,11 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
     const op        = isShaft
       ? 0.155 + Math.sin(time * 0.38 + i * 1.0) * 0.060
       : 0.090 + Math.sin(time * 0.55 + i * 1.5) * 0.038;
-    const isGold = i % 3 === 0;
-    const rC = isGold ? 228 : 80;
-    const gC = isGold ? 240 : 235;
-    const bC = isGold ? 72  : 85;
+    // Cycle: orange → teal → green for a vivid tropical mix
+    const tone = i % 3;
+    const rC = tone === 0 ? 255 : tone === 1 ? 32  : 72;
+    const gC = tone === 0 ? 168 : tone === 1 ? 215 : 230;
+    const bC = tone === 0 ? 48  : tone === 1 ? 188 : 85;
     drawSoftRay(ctx, srcX, srcY, baseAngle, diag * 2.3, halfW, rC, gC, bC, op);
   }
 
