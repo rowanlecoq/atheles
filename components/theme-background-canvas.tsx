@@ -532,8 +532,8 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
 
   // 42 swaying dapple spots — varied sizes, clearly swaying in a tropical breeze
   for (let i = 0; i < 42; i++) {
-    const sx = w * (((i * 0.618) % 1.0) * 0.86 + 0.07);
-    const baseY = h * (((i * 0.382) % 1.0) * 0.88 + 0.05);
+    const sx = w * (Math.abs(Math.sin(i * 157.3)) * 0.86 + 0.07);
+    const baseY = h * (Math.abs(Math.sin(i * 419.7 + 1.8)) * 0.88 + 0.05);
     const sway = Math.sin(time * (0.28 + (i % 4) * 0.08) + i * 0.9) * w * 0.018;
     const sy = baseY + Math.sin(time * (0.22 + (i % 5) * 0.09) + i * 1.6) * h * 0.016;
     const flicker = Math.sin(time * (0.60 + (i % 7) * 0.15) + i * 2.2) * 0.5 + 0.5;
