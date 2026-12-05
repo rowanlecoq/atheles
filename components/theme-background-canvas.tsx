@@ -521,29 +521,25 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 26 organic light patches — drift + pulse like light through leaves/water
-  // No rays: scattered blobs of coral, turquoise, gold, amber
-  for (let i = 0; i < 26; i++) {
-    const bx = w * Math.abs(Math.sin(i * 157.3 + 0.5));
-    const by = h * Math.abs(Math.sin(i * 419.7 + 1.8));
-    const cx = bx + Math.sin(time * (0.08 + (i % 5) * 0.014) + i * 0.7) * w * 0.07
-                  + Math.cos(time * (0.11 + (i % 7) * 0.012) + i * 1.4) * w * 0.04;
-    const cy = by + Math.sin(time * (0.10 + (i % 6) * 0.013) + i * 1.1) * h * 0.06
-                  + Math.cos(time * (0.08 + (i % 5) * 0.010) + i * 0.5) * h * 0.03;
-    const pulse = Math.sin(time * (0.18 + (i % 6) * 0.04) + i * 2.1) * 0.5 + 0.5;
-    const isLarge = i < 10;
-    const r  = isLarge ? w * (0.17 + (i % 3) * 0.07 + pulse * 0.05)
-                       : w * (0.045 + (i % 4) * 0.022 + pulse * 0.018);
-    const op = isLarge ? 0.060 + pulse * 0.048
-                       : 0.095 + pulse * 0.075;
-    const tone = i % 4;
-    const [cr, cg, cb] = tone === 0 ? [255,95,60] : tone === 1 ? [0,220,195] : tone === 2 ? [255,205,55] : [255,148,30];
-    const patch = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    patch.addColorStop(0,   `rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
-    patch.addColorStop(0.45,`rgba(${cr},${cg},${cb},${(op * 0.35).toFixed(4)})`);
-    patch.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
-    ctx.fillStyle = patch;
-    ctx.fillRect(0, 0, w, h);
+  // 20 diagonal parallel shafts — source points spread along the top,
+  // all aimed at the same angle (tropical afternoon sun through canopy).
+  // Same structure as ocean's horizontal bands, just rotated to diagonal.
+  const numShafts = 20;
+  const shaftAngle = Math.PI * 0.62; // ~112° — mostly down, leans slightly left
+  for (let i = 0; i < numShafts; i++) {
+    const sx = w * (i / (numShafts - 1)); // spread evenly along top edge
+    const sy = -h * 0.04;
+    const wobble = Math.sin(time * 0.38 + i * 1.5) * 0.022
+                 + Math.sin(time * 0.72 + i * 2.3) * 0.009;
+    const angle  = shaftAngle + wobble;
+    const isAccent = i % 4 === 1;
+    const tone = i % 3;
+    const [rC, gC, bC] = tone === 0 ? [255,95,60] : tone === 1 ? [0,220,195] : [255,205,55];
+    const halfW = diag * (isAccent ? 0.014 + (i % 2) * 0.008 : 0.052 + (i % 4) * 0.016);
+    const op    = isAccent
+      ? 0.115 + Math.sin(time * 0.65 + i * 1.8) * 0.045
+      : 0.048 + Math.sin(time * 0.42 + i * 0.9) * 0.020;
+    drawSoftRay(ctx, sx, sy, angle, diag * 2.1, halfW, rC, gC, bC, op);
   }
 
   // 42 swaying dapple spots — 3 vivid colors, flickering
