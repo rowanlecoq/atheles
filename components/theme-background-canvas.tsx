@@ -491,8 +491,8 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
 }
 
 function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Sun high to the right — tropical afternoon
-  const srcX = w * 0.78;
+  // Sun overhead-centre — midday tropical, rays fan across full canvas
+  const srcX = w * 0.50;
   const srcY = -h * 0.18;
   const diag = Math.sqrt(w * w + h * h);
 
@@ -516,10 +516,10 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 24 sun shafts pointing DOWN — sun from upper-right, rays fan down-left across canvas
+  // 24 sun shafts — centred straight down, wide symmetric fan left+right
   const numRays = 24;
-  const center  = Math.PI * 0.68; // ~122° — down-left from upper-right source
-  const span    = Math.PI * 0.55; // PI*0.405 to PI*0.955 — wide fan across canvas
+  const center  = Math.PI * 0.50; // 90° — straight down
+  const span    = Math.PI * 0.72; // ±65° either side — covers full canvas width
   for (let i = 0; i < numRays; i++) {
     // Leaf-sway: slow primary + faster flutter (wind in the trees)
     const sway      = Math.sin(time * 0.28 + i * 0.8) * 0.040
