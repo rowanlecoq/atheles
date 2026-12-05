@@ -344,9 +344,6 @@ function drawSoftRay(
 }
 
 function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
-  // Source overhead-centre — majestic temple light
-  const srcX = w * 0.5;
-  const srcY = -h * 0.50;
   const diag = Math.sqrt(w * w + h * h);
 
   // Warm golden ambient
@@ -358,23 +355,22 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 20 regal rays — 3 gold tones, all wide+blurred, slow noble shimmer
+  // 20 parallel gold shafts — spread across top edge, all pointing straight down.
+  // Like ocean's horizontal bands: parallel not fanning, feels physically natural.
   const numRays = 20;
-  const center  = Math.PI * 0.50;
-  const span    = Math.PI * 0.40;
   for (let i = 0; i < numRays; i++) {
-    const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span;
-    const wobble    = Math.sin(time * 0.38 + i * 1.4) * 0.016;
-    const angle     = baseAngle + wobble;
-    const isAccent  = i % 3 === 1;
-    // 3 tones: mid-gold, pale gold, deep amber
-    const tone = i % 3;
+    const sx       = w * (i / (numRays - 1));
+    const sy       = -h * 0.04;
+    const wobble   = Math.sin(time * 0.38 + i * 1.4) * 0.016;
+    const angle    = Math.PI * 0.50 + wobble;
+    const isAccent = i % 3 === 1;
+    const tone     = i % 3;
     const [rC, gC, bC] = tone === 0 ? [204,177,115] : tone === 1 ? [248,228,168] : [185,138,58];
-    const halfW     = diag * (isAccent ? 0.030 + (i % 2) * 0.014 : 0.100 + (i % 4) * 0.026);
-    const op        = isAccent
+    const halfW    = diag * (isAccent ? 0.030 + (i % 2) * 0.014 : 0.100 + (i % 4) * 0.026);
+    const op       = isAccent
       ? 0.095 + Math.sin(time * 0.70 + i * 1.8) * 0.035
       : 0.038 + Math.sin(time * 0.42 + i * 0.8) * 0.015;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.6, halfW, rC, gC, bC, op);
+    drawSoftRay(ctx, sx, sy, angle, diag * 2.6, halfW, rC, gC, bC, op);
   }
 
   // 60 gold motes — pseudo-random scatter, gentle vertical drift
@@ -499,7 +495,6 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
 function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
   const srcX = w * 0.50;
   const srcY = -h * 0.18;
-  const diag = Math.sqrt(w * w + h * h);
 
   // Vivid multi-color ambient: coral sun → turquoise lower half
   const ambOp = 0.22 + Math.sin(time * 0.20) * 0.06;
@@ -521,25 +516,26 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 20 diagonal parallel shafts — source points spread along the top,
-  // all aimed at the same angle (tropical afternoon sun through canopy).
-  // Same structure as ocean's horizontal bands, just rotated to diagonal.
-  const numShafts = 20;
-  const shaftAngle = Math.PI * 0.62; // ~112° — mostly down, leans slightly left
-  for (let i = 0; i < numShafts; i++) {
-    const sx = w * (i / (numShafts - 1)); // spread evenly along top edge
-    const sy = -h * 0.04;
-    const wobble = Math.sin(time * 0.38 + i * 1.5) * 0.022
-                 + Math.sin(time * 0.72 + i * 2.3) * 0.009;
-    const angle  = shaftAngle + wobble;
-    const isAccent = i % 4 === 1;
-    const tone = i % 3;
-    const [rC, gC, bC] = tone === 0 ? [255,95,60] : tone === 1 ? [0,220,195] : [255,205,55];
-    const halfW = diag * (isAccent ? 0.014 + (i % 2) * 0.008 : 0.052 + (i % 4) * 0.016);
-    const op    = isAccent
-      ? 0.115 + Math.sin(time * 0.65 + i * 1.8) * 0.045
-      : 0.048 + Math.sin(time * 0.42 + i * 0.9) * 0.020;
-    drawSoftRay(ctx, sx, sy, angle, diag * 2.1, halfW, rC, gC, bC, op);
+  // 26 organic light patches — drift + pulse like light through leaves/water
+  for (let i = 0; i < 26; i++) {
+    const bx = w * Math.abs(Math.sin(i * 157.3 + 0.5));
+    const by = h * Math.abs(Math.sin(i * 419.7 + 1.8));
+    const cx = bx + Math.sin(time*(0.08+(i%5)*0.014)+i*0.7)*w*0.07
+                  + Math.cos(time*(0.11+(i%7)*0.012)+i*1.4)*w*0.04;
+    const cy = by + Math.sin(time*(0.10+(i%6)*0.013)+i*1.1)*h*0.06
+                  + Math.cos(time*(0.08+(i%5)*0.010)+i*0.5)*h*0.03;
+    const pulse = Math.sin(time*(0.18+(i%6)*0.04)+i*2.1)*0.5+0.5;
+    const isLarge = i < 10;
+    const r = isLarge ? w*(0.17+(i%3)*0.07+pulse*0.05) : w*(0.045+(i%4)*0.022+pulse*0.018);
+    const op = isLarge ? 0.060+pulse*0.048 : 0.095+pulse*0.075;
+    const tone = i % 4;
+    const [cr,cg,cb] = tone===0?[255,95,60]:tone===1?[0,220,195]:tone===2?[255,205,55]:[255,148,30];
+    const patch = ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    patch.addColorStop(0,   `rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
+    patch.addColorStop(0.45,`rgba(${cr},${cg},${cb},${(op*0.35).toFixed(4)})`);
+    patch.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
+    ctx.fillStyle = patch;
+    ctx.fillRect(0, 0, w, h);
   }
 
   // 42 swaying dapple spots — 3 vivid colors, flickering
@@ -695,23 +691,22 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   ctx.fillStyle = hz;
   ctx.fillRect(0, h * 0.52, w, h * 0.48);
 
-  // 20 crepuscular rays — wide spread, alternating bright/subtle
+  // 20 parallel sunset shafts — spread across bottom edge, all pointing straight up.
+  // Like ocean's horizontal bands: parallel not fanning, feels physically natural.
   const numRays = 20;
-  const arcCenter = -Math.PI * 0.95;
-  const arcSpan   =  Math.PI * 0.90;
   for (let i = 0; i < numRays; i++) {
-    const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
-    const wobble    = Math.sin(time * 0.68 + i * 1.3) * 0.034;
-    const angle     = baseAngle + wobble;
-    const isBright  = i % 3 !== 2;
-    const halfW     = diag * (isBright ? 0.022 + (i % 4) * 0.010 : 0.055 + (i % 3) * 0.020);
-    const op        = isBright
+    const sx       = w * (i / (numRays - 1));
+    const sy       = h * 1.04;
+    const wobble   = Math.sin(time * 0.68 + i * 1.3) * 0.034;
+    const angle    = -Math.PI * 0.50 + wobble; // straight up
+    const isBright = i % 3 !== 2;
+    const halfW    = diag * (isBright ? 0.022 + (i % 4) * 0.010 : 0.055 + (i % 3) * 0.020);
+    const op       = isBright
       ? 0.095 + Math.sin(time * 0.62 + i * 1.2) * 0.032
       : 0.045 + Math.sin(time * 0.52 + i * 0.9) * 0.018;
-    const rC = isBright ? 255 : 255;
-    const gC = isBright ? 185 : 145;
-    const bC = isBright ? 55  : 90;
-    drawSoftRay(ctx, sunX, sunY, angle, diag * 2.6, halfW, rC, gC, bC, op);
+    const tone = i % 4;
+    const [rC, gC, bC] = tone === 0 ? [255,185,55] : tone === 1 ? [255,145,90] : tone === 2 ? [255,210,80] : [255,100,40];
+    drawSoftRay(ctx, sx, sy, angle, diag * 2.6, halfW, rC, gC, bC, op);
   }
 }
 
