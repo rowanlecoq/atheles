@@ -475,8 +475,8 @@ body[data-bg="water"] {
   background-attachment: fixed;
 }
 
-/* Coral — coral upper-left, amber upper-right, turquoise lower */
-body[data-bg="coral"] {
+/* Tropical — coral upper-left, amber upper-right, turquoise lower */
+body[data-bg="tropical"] {
   --theme-gradient:
     radial-gradient(ellipse 140% 120% at 20% 55%,  rgba(255, 110,  65, 0.28) 0%, transparent 60%),
     radial-gradient(ellipse 120% 140% at 75% 30%,  rgba(252, 185,  45, 0.24) 0%, transparent 60%),
