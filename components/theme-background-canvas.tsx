@@ -33,7 +33,7 @@ const THEMES = {
   },
   tropical: {
     count: 85, shape: "circle" as ParticleShape,
-    colors: [[22,158,98],[32,198,138],[212,168,12],[18,138,82],[198,158,18],[26,182,118]] as [number,number,number][],
+    colors: [[20,190,175],[28,210,195],[212,168,12],[18,165,155],[198,145,18],[245,130,40]] as [number,number,number][],
     minR: 1.0, maxR: 4.2, minAlpha: 0.07, maxAlpha: 0.55, speed: 0.45, gravY: 0,
   },
   midnight: {
@@ -104,13 +104,13 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.26, 0.60],
     [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.30, 0.60],
   ]},
-  tropical: { base: "#021408", radial: [
-    [0.50, 0.92, 1.22, 0.54,   0,158, 68, 0.19, 0.44],
-    [0.82, 0.70, 0.74, 0.56, 252,192, 18, 0.18, 0.42],
-    [0.50, 0.44, 0.70, 0.70,   0,178, 98, 0.18, 0.42],
+  tropical: { base: "#010c14", radial: [
+    [0.50, 0.92, 1.22, 0.54, 252,172, 46, 0.19, 0.44],
+    [0.82, 0.70, 0.74, 0.56,  18,195,180, 0.18, 0.42],
+    [0.50, 0.44, 0.70, 0.70, 252,138, 32, 0.18, 0.42],
     [0.44, 0.17, 0.70, 0.74, 252,172,  4, 0.17, 0.42],
-    [0.17, 0.62, 0.84, 0.70,   0,152, 78, 0.20, 0.42],
-    [0.76, 0.86, 0.66, 0.54, 252,168,  6, 0.16, 0.40],
+    [0.17, 0.62, 0.84, 0.70,  12,185,170, 0.20, 0.42],
+    [0.76, 0.86, 0.66, 0.54, 252,148, 24, 0.16, 0.40],
   ]},
   midnight: { base: "#060218", radial: [
     [0.12, 0.10, 0.65, 0.58,  78,  8,228, 0.19, 0.44],
@@ -202,13 +202,13 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.42, 0.60],
     [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.48, 0.60],
   ]},
-  tropical: { base: "#081e0a", radial: [
-    [0.50, 0.90, 1.20, 0.54,   4,142, 70, 0.22, 0.44],
-    [0.80, 0.68, 0.74, 0.56, 252,188, 46, 0.22, 0.42],
-    [0.50, 0.44, 0.70, 0.70,   8,159,102, 0.21, 0.42],
+  tropical: { base: "#061418", radial: [
+    [0.50, 0.90, 1.20, 0.54, 252,180, 50, 0.22, 0.44],
+    [0.80, 0.68, 0.74, 0.56,  22,200,185, 0.22, 0.42],
+    [0.50, 0.44, 0.70, 0.70, 252,145, 38, 0.21, 0.42],
     [0.44, 0.17, 0.70, 0.74, 252,169,  7, 0.22, 0.42],
-    [0.17, 0.60, 0.84, 0.70,   6,145, 78, 0.24, 0.42],
-    [0.74, 0.84, 0.66, 0.54, 252,162, 14, 0.19, 0.40],
+    [0.17, 0.60, 0.84, 0.70,  16,188,175, 0.24, 0.42],
+    [0.74, 0.84, 0.66, 0.54, 252,148, 20, 0.19, 0.40],
   ]},
   midnight: { base: "#0e0828", radial: [
     [0.12, 0.10, 0.63, 0.56,  68, 14,212, 0.22, 0.44],
@@ -496,23 +496,23 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   const srcY = -h * 0.18;
   const diag = Math.sqrt(w * w + h * h);
 
-  // Lush green overhead canopy glow
+  // Warm golden-teal ambient — tropical sun through jungle
   const ambOp = 0.18 + Math.sin(time * 0.20) * 0.05;
   const amb = ctx.createRadialGradient(srcX, srcY, 0, w * 0.5, h * 0.4, h * 1.3);
-  amb.addColorStop(0,   `rgba(60,220,80,${(ambOp * 1.6).toFixed(4)})`);
-  amb.addColorStop(0.3, `rgba(30,180,55,${ambOp.toFixed(4)})`);
-  amb.addColorStop(0.65,`rgba(10,140,40,${(ambOp * 0.4).toFixed(4)})`);
-  amb.addColorStop(1,   `rgba(0,100,20,0)`);
+  amb.addColorStop(0,   `rgba(255,210,80,${(ambOp * 1.3).toFixed(4)})`);
+  amb.addColorStop(0.3, `rgba(252,145,35,${ambOp.toFixed(4)})`);
+  amb.addColorStop(0.65,`rgba(20,180,165,${(ambOp * 0.4).toFixed(4)})`);
+  amb.addColorStop(1,   `rgba(10,130,120,0)`);
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // Bright solar disc halo — tropical high sun
+  // Bright solar disc halo — tropical high sun, warm orange-gold
   const haloOp = 0.16 + Math.sin(time * 0.35) * 0.04;
   const halo = ctx.createRadialGradient(srcX, srcY, 0, srcX, srcY, h * 0.55);
-  halo.addColorStop(0,   `rgba(255,255,180,${(haloOp * 2.0).toFixed(4)})`);
-  halo.addColorStop(0.2, `rgba(255,240,100,${haloOp.toFixed(4)})`);
-  halo.addColorStop(0.6, `rgba(180,230,80,${(haloOp * 0.4).toFixed(4)})`);
-  halo.addColorStop(1,   `rgba(80,180,40,0)`);
+  halo.addColorStop(0,   `rgba(255,255,210,${(haloOp * 2.0).toFixed(4)})`);
+  halo.addColorStop(0.2, `rgba(255,210,80,${haloOp.toFixed(4)})`);
+  halo.addColorStop(0.6, `rgba(255,150,30,${(haloOp * 0.3).toFixed(4)})`);
+  halo.addColorStop(1,   `rgba(200,100,0,0)`);
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
@@ -530,11 +530,11 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
     const op        = isShaft
       ? 0.155 + Math.sin(time * 0.38 + i * 1.0) * 0.060
       : 0.090 + Math.sin(time * 0.55 + i * 1.5) * 0.038;
-    // Cycle: orange → teal → green for a vivid tropical mix
+    // Cycle: orange → teal → gold for a vivid tropical mix
     const tone = i % 3;
-    const rC = tone === 0 ? 255 : tone === 1 ? 32  : 72;
-    const gC = tone === 0 ? 168 : tone === 1 ? 215 : 230;
-    const bC = tone === 0 ? 48  : tone === 1 ? 188 : 85;
+    const rC = tone === 0 ? 255 : tone === 1 ? 32  : 220;
+    const gC = tone === 0 ? 168 : tone === 1 ? 215 : 195;
+    const bC = tone === 0 ? 48  : tone === 1 ? 188 : 55;
     drawSoftRay(ctx, srcX, srcY, baseAngle, diag * 2.3, halfW, rC, gC, bC, op);
   }
 
@@ -549,10 +549,21 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
     const sOp = (flicker - 0.15) / 0.85 * 0.68;
     const sr = 3.5 + (i % 5) * 2.5;
     const isGold = i % 3 === 0;
+    const isTeal = i % 3 === 1;
     const sg = ctx.createRadialGradient(sx + sway, sy, 0, sx + sway, sy, sr * 3.2);
-    sg.addColorStop(0,   `rgba(${isGold ? 255 : 155},${isGold ? 252 : 255},${isGold ? 100 : 110},${sOp.toFixed(4)})`);
-    sg.addColorStop(0.4, `rgba(60,230,100,${(sOp * 0.38).toFixed(4)})`);
-    sg.addColorStop(1,   `rgba(20,170,55,0)`);
+    if (isGold) {
+      sg.addColorStop(0,   `rgba(255,230,80,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(255,195,40,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(200,140,0,0)`);
+    } else if (isTeal) {
+      sg.addColorStop(0,   `rgba(20,240,220,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(10,185,170,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(0,130,120,0)`);
+    } else {
+      sg.addColorStop(0,   `rgba(255,160,50,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(240,120,20,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(180,70,0,0)`);
+    }
     ctx.fillStyle = sg;
     ctx.fillRect(sx + sway - sr * 3.2, sy - sr * 3.2, sr * 6.4, sr * 6.4);
   }
