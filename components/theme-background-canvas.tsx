@@ -68,7 +68,7 @@ const THEMES = {
   },
   halloween: {
     count: 70, shape: "circle" as ParticleShape,
-    colors: [[160,30,240],[110,0,190],[185,60,255],[80,0,155],[140,20,220],[200,100,255]] as [number,number,number][],
+    colors: [[160,30,240],[110,0,190],[185,60,255],[255,120,0],[220,80,10],[255,165,30]] as [number,number,number][],
     minR: 2.0, maxR: 10.0, minAlpha: 0.02, maxAlpha: 0.18, speed: 0.06, gravY: -0.12,
   },
   stpatricks: {
@@ -713,41 +713,67 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 }
 
 function drawHeartGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const glows: [number, number, number][] = [
-    [0.25, 0.35, 0.44],
-    [0.72, 0.55, 0.38],
-    [0.48, 0.74, 0.42],
-    [0.80, 0.25, 0.30],
+  // Warm rose atmosphere rising from below
+  const atmOp = 0.16 + Math.sin(time * 0.28) * 0.05;
+  const atm = ctx.createRadialGradient(w * 0.5, h * 0.9, 0, w * 0.5, h * 0.42, h * 1.0);
+  atm.addColorStop(0,   `rgba(252,80,140,${(atmOp * 1.6).toFixed(4)})`);
+  atm.addColorStop(0.4, `rgba(218,52,108,${atmOp.toFixed(4)})`);
+  atm.addColorStop(1,   `rgba(158,20,78,0)`);
+  ctx.fillStyle = atm;
+  ctx.fillRect(0, 0, w, h);
+
+  // 8 romantic bokeh glows — 2 tones
+  const glows: [number, number, number, number][] = [
+    [0.22, 0.30, 0.38, 0], [0.78, 0.45, 0.32, 1],
+    [0.50, 0.65, 0.40, 0], [0.85, 0.20, 0.26, 1],
+    [0.12, 0.72, 0.30, 0], [0.65, 0.18, 0.28, 1],
+    [0.38, 0.88, 0.22, 0], [0.60, 0.50, 0.24, 1],
   ];
   for (let i = 0; i < glows.length; i++) {
-    const [gx, gy, gr] = glows[i]!;
-    const pulse = 1 + Math.sin(time * 1.1 + i * 1.4) * 0.12;
+    const [gx, gy, gr, tone] = glows[i]!;
+    const pulse = 1 + Math.sin(time * 0.90 + i * 1.4) * 0.14;
     const radius = gr * Math.min(w, h) * pulse;
-    const op = 0.12 + Math.sin(time * 0.90 + i * 1.0) * 0.040;
+    const op = 0.10 + Math.sin(time * 0.75 + i * 1.0) * 0.038;
     const gradR = ctx.createRadialGradient(gx * w, gy * h, 0, gx * w, gy * h, radius);
-    gradR.addColorStop(0, `rgba(252,78,138,${(op * 1.8).toFixed(4)})`);
-    gradR.addColorStop(0.4, `rgba(218,28,98,${op.toFixed(4)})`);
-    gradR.addColorStop(1, `rgba(178,0,78,0)`);
+    if (tone === 0) {
+      gradR.addColorStop(0,   `rgba(252,78,138,${(op * 2.0).toFixed(4)})`);
+      gradR.addColorStop(0.4, `rgba(218,38,108,${op.toFixed(4)})`);
+      gradR.addColorStop(1,   `rgba(178,0,78,0)`);
+    } else {
+      gradR.addColorStop(0,   `rgba(255,140,185,${(op * 1.8).toFixed(4)})`);
+      gradR.addColorStop(0.4, `rgba(242,98,152,${op.toFixed(4)})`);
+      gradR.addColorStop(1,   `rgba(198,52,118,0)`);
+    }
     ctx.fillStyle = gradR;
     ctx.fillRect(0, 0, w, h);
   }
 }
 
 function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const arcColors: [number,number,number][] = [
+  const arcColors: [number, number, number][] = [
     [218,58,58],[218,142,18],[208,208,0],[38,182,58],[18,138,208],[128,58,208],[212,58,172]
   ];
   const baseY = h * 1.1;
   const baseX = w * 0.5;
-  ctx.lineWidth = 14;
-  for (let arc = 0; arc < 2; arc++) {
-    const startR = h * (0.60 + arc * 0.22);
-    const opacity = 0.065 - arc * 0.016;
-    const drift = Math.sin(time * 0.60 + arc) * w * 0.045;
+
+  // Warm glow at arc horizon
+  const originOp = 0.10 + Math.sin(time * 0.45) * 0.030;
+  const origin = ctx.createRadialGradient(baseX, baseY, 0, baseX, h * 0.60, h * 0.68);
+  origin.addColorStop(0,   `rgba(255,230,180,${(originOp * 1.5).toFixed(4)})`);
+  origin.addColorStop(0.4, `rgba(220,180,120,${originOp.toFixed(4)})`);
+  origin.addColorStop(1,   `rgba(180,120,60,0)`);
+  ctx.fillStyle = origin;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let arc = 0; arc < 3; arc++) {
+    const startR  = h * (0.52 + arc * 0.20);
+    const opacity = 0.130 - arc * 0.030;
+    const drift   = Math.sin(time * 0.60 + arc) * w * 0.045;
+    ctx.lineWidth = 18 - arc * 3;
     for (let ci = 0; ci < arcColors.length; ci++) {
-      const r = startR + ci * 17;
+      const r = startR + ci * 18;
       const [cr, cg, cb] = arcColors[ci]!;
-      const op = opacity + Math.sin(time * 0.80 + ci * 0.5) * 0.012;
+      const op = Math.max(0, opacity + Math.sin(time * 0.80 + ci * 0.5 + arc * 0.3) * 0.020);
       ctx.beginPath();
       ctx.arc(baseX + drift, baseY, r, Math.PI * 1.08, Math.PI * 1.92, false);
       ctx.strokeStyle = `rgba(${cr},${cg},${cb},${op.toFixed(4)})`;
@@ -757,6 +783,21 @@ function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
+  // Orange pumpkin glow — jack-o-lantern warmth
+  const pumpkinGlows: [number, number, number][] = [[0.22, 0.78, 0.22], [0.72, 0.82, 0.18], [0.50, 0.92, 0.26]];
+  for (let i = 0; i < pumpkinGlows.length; i++) {
+    const [px, py, pr] = pumpkinGlows[i]!;
+    const pulse = 1 + Math.sin(time * 1.1 + i * 1.6) * 0.14;
+    const r = Math.min(w, h) * pr * pulse;
+    const op = 0.18 + Math.sin(time * 0.78 + i * 1.3) * 0.06;
+    const gr = ctx.createRadialGradient(px * w, py * h, 0, px * w, py * h, r);
+    gr.addColorStop(0,   `rgba(255,140,0,${(op * 1.6).toFixed(4)})`);
+    gr.addColorStop(0.4, `rgba(220,80,0,${op.toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(140,30,0,0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, w, h);
+  }
+
   // Deep purple ambient from below
   const ambOp = 0.18 + Math.sin(time * 0.30) * 0.05;
   const amb = ctx.createRadialGradient(w * 0.5, h * 0.70, 0, w * 0.5, h * 0.70, h * 1.05);
@@ -845,43 +886,72 @@ function drawSunRays(ctx: CanvasRenderingContext2D, w: number, h: number, time: 
 }
 
 function drawCloverGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const corners: [number,number][] = [[0.08,0.10],[0.92,0.10],[0.08,0.90],[0.92,0.90],[0.50,0.50]];
+  // Rich emerald atmosphere
+  const atmOp = 0.16 + Math.sin(time * 0.28) * 0.05;
+  const atm = ctx.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, h * 0.9);
+  atm.addColorStop(0,   `rgba(0,208,68,${(atmOp * 1.4).toFixed(4)})`);
+  atm.addColorStop(0.5, `rgba(0,165,45,${atmOp.toFixed(4)})`);
+  atm.addColorStop(1,   `rgba(0,100,20,0)`);
+  ctx.fillStyle = atm;
+  ctx.fillRect(0, 0, w, h);
+
+  const corners: [number, number, number][] = [
+    [0.08, 0.10, 0.42], [0.92, 0.10, 0.42],
+    [0.08, 0.90, 0.42], [0.92, 0.90, 0.42], [0.50, 0.50, 0.30],
+  ];
   for (let i = 0; i < corners.length; i++) {
-    const [cx, cy] = corners[i]!;
-    const pulse = 1 + Math.sin(time * 0.80 + i * 0.9) * 0.10;
-    const r = Math.min(w, h) * (i === 4 ? 0.28 : 0.42) * pulse;
-    const op = 0.12 + Math.sin(time * 0.70 + i * 1.1) * 0.040;
+    const [cx, cy, cr] = corners[i]!;
+    const pulse = 1 + Math.sin(time * 0.80 + i * 0.9) * 0.12;
+    const r = Math.min(w, h) * cr * pulse;
+    const op = 0.14 + Math.sin(time * 0.70 + i * 1.1) * 0.048;
     const gr = ctx.createRadialGradient(cx * w, cy * h, 0, cx * w, cy * h, r);
-    gr.addColorStop(0, `rgba(0,208,68,${(op * 1.6).toFixed(4)})`);
-    gr.addColorStop(0.4, `rgba(0,178,48,${op.toFixed(4)})`);
-    gr.addColorStop(1, `rgba(0,158,38,0)`);
+    gr.addColorStop(0,   `rgba(0,228,78,${(op * 1.8).toFixed(4)})`);
+    gr.addColorStop(0.4, `rgba(0,195,55,${op.toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(0,145,30,0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, w, h);
   }
-  const goldOp = 0.09 + Math.sin(time * 1.0) * 0.030;
-  const goldGr = ctx.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, Math.min(w, h) * 0.28);
-  goldGr.addColorStop(0, `rgba(198,178,0,${(goldOp * 1.6).toFixed(4)})`);
-  goldGr.addColorStop(0.5, `rgba(168,148,0,${goldOp.toFixed(4)})`);
-  goldGr.addColorStop(1, `rgba(138,118,0,0)`);
+
+  // Gold pot-of-gold glow at bottom
+  const goldOp = 0.16 + Math.sin(time * 1.0) * 0.055;
+  const goldGr = ctx.createRadialGradient(w * 0.5, h * 0.90, 0, w * 0.5, h * 0.78, Math.min(w, h) * 0.34);
+  goldGr.addColorStop(0,   `rgba(255,210,0,${(goldOp * 2.0).toFixed(4)})`);
+  goldGr.addColorStop(0.4, `rgba(205,165,0,${goldOp.toFixed(4)})`);
+  goldGr.addColorStop(1,   `rgba(145,105,0,0)`);
   ctx.fillStyle = goldGr;
   ctx.fillRect(0, 0, w, h);
 }
 
 function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const pulse = 1 + Math.sin(time * 0.40) * 0.05;
-  const r = Math.min(w, h) * 0.58 * pulse;
-  const gr = ctx.createRadialGradient(w * 0.5, h * 0.44, 0, w * 0.5, h * 0.44, r);
-  gr.addColorStop(0,   `rgba(90,95,105,0.07)`);
-  gr.addColorStop(0.5, `rgba(55,58,65,0.04)`);
-  gr.addColorStop(1,   `rgba(20,22,25,0)`);
-  ctx.fillStyle = gr;
+  // Dramatic spotlight from above — cold silver beam
+  const spotOp = 0.20 + Math.sin(time * 0.35) * 0.07;
+  const spot = ctx.createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.42, h * 0.80);
+  spot.addColorStop(0,    `rgba(215,220,228,${(spotOp * 1.4).toFixed(4)})`);
+  spot.addColorStop(0.3,  `rgba(160,165,175,${spotOp.toFixed(4)})`);
+  spot.addColorStop(0.65, `rgba(80,85,95,${(spotOp * 0.28).toFixed(4)})`);
+  spot.addColorStop(1,    `rgba(10,10,15,0)`);
+  ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
-  const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
-  vig.addColorStop(0,   `rgba(0,0,0,0)`);
-  vig.addColorStop(0.6, `rgba(0,0,0,0.10)`);
-  vig.addColorStop(1,   `rgba(0,0,0,0.48)`);
+
+  // Deep vignette — darkness closes in from edges
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+  vig.addColorStop(0,    `rgba(0,0,0,0)`);
+  vig.addColorStop(0.52, `rgba(0,0,0,0.20)`);
+  vig.addColorStop(1,    `rgba(0,0,0,0.70)`);
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
+
+  // 3 silver shimmer bands — horizontal sweeping light
+  for (let i = 0; i < 3; i++) {
+    const bandY = h * (0.26 + i * 0.24) + Math.sin(time * 0.22 + i * 1.4) * h * 0.04;
+    const bandOp = 0.07 + Math.sin(time * 0.55 + i * 1.1) * 0.030;
+    const band = ctx.createLinearGradient(0, bandY - h * 0.06, 0, bandY + h * 0.06);
+    band.addColorStop(0,   `rgba(200,210,220,0)`);
+    band.addColorStop(0.5, `rgba(200,210,220,${bandOp.toFixed(4)})`);
+    band.addColorStop(1,   `rgba(200,210,220,0)`);
+    ctx.fillStyle = band;
+    ctx.fillRect(0, bandY - h * 0.06, w, h * 0.12);
+  }
 }
 
 function drawGoldVignette(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
@@ -1089,7 +1159,16 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       const w = canvas.width, h = canvas.height;
 
       if (theme && theme in THEMES) {
-        drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
+        const hasMedia = (() => {
+          try {
+            const raw = localStorage.getItem("atheles-bg-media");
+            if (!raw) return false;
+            const { url } = JSON.parse(raw) as { url?: string };
+            return !!(url && url.trim());
+          } catch { return false; }
+        })();
+        if (!hasMedia) drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
+        else ctx.clearRect(0, 0, w, h);
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
         state.my += (state.targetMy - state.my) * 0.04;

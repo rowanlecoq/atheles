@@ -13,6 +13,7 @@ import { PageTransition } from "components/page-transition";
 import { ColorModeApplier } from "components/color-mode-applier";
 import { headers } from "next/headers";
 import { ProfileBackgroundApplier } from "components/profile-background-applier";
+import { MediaBackground } from "components/media-background";
 import { ScrollProgress } from "components/scroll-progress";
 import { SelfLinkScroll } from "components/self-link-scroll";
 import { SiteImagesProvider } from "components/site-images-context";
@@ -142,6 +143,7 @@ export default async function RootLayout({
             <ColorModeApplier />
             <ProfileBackgroundApplier />
             <ThemeBackgroundCanvas defaultBg={defaultBg ?? undefined} />
+            <MediaBackground />
             <KonamiLightning />
             <div id="thunder-shake-root">
               {!isComingSoon && <AnnouncementBar initialAnnouncements={announcementsData?.announcements} rotationInterval={announcementsData?.rotationInterval} />}
