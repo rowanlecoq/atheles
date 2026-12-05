@@ -106,10 +106,10 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
   ]},
   tropical: { base: "#010c14", radial: [
     [0.50, 0.92, 1.22, 0.54, 252,172, 46, 0.19, 0.44],
-    [0.82, 0.70, 0.74, 0.56,  18,195,180, 0.18, 0.42],
+    [0.82, 0.70, 0.74, 0.56,   0,180,230, 0.18, 0.42],
     [0.50, 0.44, 0.70, 0.70, 252,138, 32, 0.18, 0.42],
     [0.44, 0.17, 0.70, 0.74, 252,172,  4, 0.17, 0.42],
-    [0.17, 0.62, 0.84, 0.70,  12,185,170, 0.20, 0.42],
+    [0.17, 0.62, 0.84, 0.70,   0,165,220, 0.18, 0.42],
     [0.76, 0.86, 0.66, 0.54, 252,148, 24, 0.16, 0.40],
   ]},
   midnight: { base: "#060218", radial: [
@@ -204,10 +204,10 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
   ]},
   tropical: { base: "#061418", radial: [
     [0.50, 0.90, 1.20, 0.54, 252,180, 50, 0.22, 0.44],
-    [0.80, 0.68, 0.74, 0.56,  22,200,185, 0.22, 0.42],
+    [0.80, 0.68, 0.74, 0.56,   0,185,235, 0.20, 0.42],
     [0.50, 0.44, 0.70, 0.70, 252,145, 38, 0.21, 0.42],
     [0.44, 0.17, 0.70, 0.74, 252,169,  7, 0.22, 0.42],
-    [0.17, 0.60, 0.84, 0.70,  16,188,175, 0.24, 0.42],
+    [0.17, 0.60, 0.84, 0.70,   0,170,225, 0.22, 0.42],
     [0.74, 0.84, 0.66, 0.54, 252,148, 20, 0.19, 0.40],
   ]},
   midnight: { base: "#0e0828", radial: [
@@ -496,23 +496,23 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   const srcY = -h * 0.18;
   const diag = Math.sqrt(w * w + h * h);
 
-  // Warm golden-teal ambient — tropical sun through jungle
-  const ambOp = 0.18 + Math.sin(time * 0.20) * 0.05;
+  // Warm golden-orange ambient — tropical afternoon sun, no green
+  const ambOp = 0.13 + Math.sin(time * 0.20) * 0.03;
   const amb = ctx.createRadialGradient(srcX, srcY, 0, w * 0.5, h * 0.4, h * 1.3);
-  amb.addColorStop(0,   `rgba(255,210,80,${(ambOp * 1.3).toFixed(4)})`);
-  amb.addColorStop(0.3, `rgba(252,145,35,${ambOp.toFixed(4)})`);
-  amb.addColorStop(0.65,`rgba(20,180,165,${(ambOp * 0.4).toFixed(4)})`);
-  amb.addColorStop(1,   `rgba(10,130,120,0)`);
+  amb.addColorStop(0,   `rgba(255,215,90,${(ambOp * 1.1).toFixed(4)})`);
+  amb.addColorStop(0.4, `rgba(252,145,35,${(ambOp * 0.7).toFixed(4)})`);
+  amb.addColorStop(0.75,`rgba(200,80,10,${(ambOp * 0.2).toFixed(4)})`);
+  amb.addColorStop(1,   `rgba(140,50,0,0)`);
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
   // Bright solar disc halo — tropical high sun, warm orange-gold
-  const haloOp = 0.16 + Math.sin(time * 0.35) * 0.04;
+  const haloOp = 0.13 + Math.sin(time * 0.35) * 0.03;
   const halo = ctx.createRadialGradient(srcX, srcY, 0, srcX, srcY, h * 0.55);
-  halo.addColorStop(0,   `rgba(255,255,210,${(haloOp * 2.0).toFixed(4)})`);
+  halo.addColorStop(0,   `rgba(255,255,210,${(haloOp * 1.8).toFixed(4)})`);
   halo.addColorStop(0.2, `rgba(255,210,80,${haloOp.toFixed(4)})`);
-  halo.addColorStop(0.6, `rgba(255,150,30,${(haloOp * 0.3).toFixed(4)})`);
-  halo.addColorStop(1,   `rgba(200,100,0,0)`);
+  halo.addColorStop(0.6, `rgba(255,140,20,${(haloOp * 0.25).toFixed(4)})`);
+  halo.addColorStop(1,   `rgba(180,80,0,0)`);
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
@@ -556,9 +556,9 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
       sg.addColorStop(0.4, `rgba(255,195,40,${(sOp * 0.38).toFixed(4)})`);
       sg.addColorStop(1,   `rgba(200,140,0,0)`);
     } else if (isTeal) {
-      sg.addColorStop(0,   `rgba(20,240,220,${sOp.toFixed(4)})`);
-      sg.addColorStop(0.4, `rgba(10,185,170,${(sOp * 0.38).toFixed(4)})`);
-      sg.addColorStop(1,   `rgba(0,130,120,0)`);
+      sg.addColorStop(0,   `rgba(0,210,255,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(0,165,230,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(0,100,180,0)`);
     } else {
       sg.addColorStop(0,   `rgba(255,160,50,${sOp.toFixed(4)})`);
       sg.addColorStop(0.4, `rgba(240,120,20,${(sOp * 0.38).toFixed(4)})`);
