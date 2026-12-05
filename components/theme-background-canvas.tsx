@@ -497,91 +497,73 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
 }
 
 function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Sun overhead-centre — midday tropical, rays fan across full canvas
   const srcX = w * 0.50;
   const srcY = -h * 0.18;
   const diag = Math.sqrt(w * w + h * h);
 
-  // Warm golden-orange ambient — tropical afternoon sun, no green
-  const ambOp = 0.13 + Math.sin(time * 0.20) * 0.03;
-  const amb = ctx.createRadialGradient(srcX, srcY, 0, w * 0.5, h * 0.4, h * 1.3);
-  amb.addColorStop(0,   `rgba(255,215,90,${(ambOp * 1.1).toFixed(4)})`);
-  amb.addColorStop(0.4, `rgba(252,145,35,${(ambOp * 0.7).toFixed(4)})`);
-  amb.addColorStop(0.75,`rgba(200,80,10,${(ambOp * 0.2).toFixed(4)})`);
-  amb.addColorStop(1,   `rgba(140,50,0,0)`);
+  // Vivid multi-color ambient: coral sun → turquoise lower half
+  const ambOp = 0.22 + Math.sin(time * 0.20) * 0.06;
+  const amb = ctx.createRadialGradient(srcX, srcY, 0, w * 0.5, h * 0.55, h * 1.35);
+  amb.addColorStop(0,   `rgba(255,215,85,${(ambOp * 1.6).toFixed(4)})`);
+  amb.addColorStop(0.28,`rgba(255,100,60,${ambOp.toFixed(4)})`);
+  amb.addColorStop(0.58,`rgba(0,205,185,${(ambOp * 0.55).toFixed(4)})`);
+  amb.addColorStop(1,   `rgba(0,100,140,0)`);
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // Bright solar disc halo — tropical high sun, warm orange-gold
-  const haloOp = 0.13 + Math.sin(time * 0.35) * 0.03;
-  const halo = ctx.createRadialGradient(srcX, srcY, 0, srcX, srcY, h * 0.55);
-  halo.addColorStop(0,   `rgba(255,255,210,${(haloOp * 1.8).toFixed(4)})`);
-  halo.addColorStop(0.2, `rgba(255,210,80,${haloOp.toFixed(4)})`);
-  halo.addColorStop(0.6, `rgba(255,140,20,${(haloOp * 0.25).toFixed(4)})`);
-  halo.addColorStop(1,   `rgba(180,80,0,0)`);
+  // Bright tropical sun halo
+  const haloOp = 0.22 + Math.sin(time * 0.35) * 0.05;
+  const halo = ctx.createRadialGradient(srcX, srcY, 0, srcX, srcY, h * 0.52);
+  halo.addColorStop(0,   `rgba(255,255,210,${(haloOp * 2.0).toFixed(4)})`);
+  halo.addColorStop(0.2, `rgba(255,215,80,${haloOp.toFixed(4)})`);
+  halo.addColorStop(0.55,`rgba(255,110,30,${(haloOp * 0.35).toFixed(4)})`);
+  halo.addColorStop(1,   `rgba(200,60,0,0)`);
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 9 large drifting bokeh pools — no rays, like light through leaves/water
-  for (let i = 0; i < 9; i++) {
-    const baseX  = w * (Math.abs(Math.sin(i * 157.3)) * 0.78 + 0.11);
-    const baseY  = h * (Math.abs(Math.sin(i * 419.7 + 1.8)) * 0.76 + 0.10);
-    const driftX = Math.sin(time * 0.14 + i * 1.3) * w * 0.07;
-    const driftY = Math.sin(time * 0.11 + i * 0.9) * h * 0.05;
-    const cx     = baseX + driftX;
-    const cy     = baseY + driftY;
-    const pulse  = Math.sin(time * 0.22 + i * 2.1) * 0.5 + 0.5;
-    const r      = w * (0.14 + (i % 3) * 0.09 + pulse * 0.04);
-    const op     = 0.07 + pulse * 0.05;
-    const tone   = i % 3;
-    const [cr, cg, cb] = tone === 0 ? [255,112,72] : tone === 1 ? [0,215,190] : [255,195,52];
-    const pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    pool.addColorStop(0,   `rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
-    pool.addColorStop(0.5, `rgba(${cr},${cg},${cb},${(op * 0.35).toFixed(4)})`);
-    pool.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
-    ctx.fillStyle = pool;
-    ctx.fillRect(0, 0, w, h);
-  }
-
-  // 16 soft blurred rays — very wide halfW = diffuse glow, 4 tropical colors
-  const numRays = 16;
-  const rCenter = Math.PI * 0.50;
-  const rSpan   = Math.PI * 0.72;
+  // 20 rays — same structure as gold, 4 vivid tropical colors
+  const numRays = 20;
+  const center  = Math.PI * 0.50;
+  const span    = Math.PI * 0.60;
   for (let i = 0; i < numRays; i++) {
-    const baseAngle = rCenter - rSpan * 0.5 + (i / (numRays - 1)) * rSpan;
-    const sway      = Math.sin(time * 0.22 + i * 0.9) * 0.028;
+    const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span;
+    const wobble    = Math.sin(time * 0.32 + i * 1.4) * 0.022
+                    + Math.sin(time * 0.68 + i * 1.9) * 0.010;
+    const angle     = baseAngle + wobble;
+    const isAccent  = i % 3 === 1;
     const tone      = i % 4;
-    const [rC, gC, bC] = tone === 0 ? [255,112,72] : tone === 1 ? [0,215,190] : tone === 2 ? [255,195,52] : [255,160,42];
-    const halfW     = diag * (0.08 + (i % 3) * 0.04);
-    const op        = 0.038 + Math.sin(time * 0.32 + i * 1.2) * 0.016;
-    drawSoftRay(ctx, srcX, srcY, baseAngle + sway, diag * 2.3, halfW, rC, gC, bC, op);
+    const [rC, gC, bC] = tone === 0 ? [255,95,60] : tone === 1 ? [0,220,195] : tone === 2 ? [255,205,55] : [255,148,30];
+    const halfW     = diag * (isAccent ? 0.030 + (i % 2) * 0.014 : 0.100 + (i % 4) * 0.026);
+    const op        = isAccent
+      ? 0.110 + Math.sin(time * 0.65 + i * 1.8) * 0.045
+      : 0.048 + Math.sin(time * 0.40 + i * 0.9) * 0.020;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.3, halfW, rC, gC, bC, op);
   }
 
-  // 42 swaying dapple spots — varied sizes, clearly swaying in a tropical breeze
+  // 42 swaying dapple spots — 3 vivid colors, flickering
   for (let i = 0; i < 42; i++) {
-    const sx = w * (Math.abs(Math.sin(i * 157.3)) * 0.86 + 0.07);
+    const sx    = w * (Math.abs(Math.sin(i * 157.3)) * 0.86 + 0.07);
     const baseY = h * (Math.abs(Math.sin(i * 419.7 + 1.8)) * 0.88 + 0.05);
-    const sway = Math.sin(time * (0.28 + (i % 4) * 0.08) + i * 0.9) * w * 0.018;
-    const sy = baseY + Math.sin(time * (0.22 + (i % 5) * 0.09) + i * 1.6) * h * 0.016;
+    const sway  = Math.sin(time * (0.28 + (i % 4) * 0.08) + i * 0.9) * w * 0.018;
+    const sy    = baseY + Math.sin(time * (0.22 + (i % 5) * 0.09) + i * 1.6) * h * 0.016;
     const flicker = Math.sin(time * (0.60 + (i % 7) * 0.15) + i * 2.2) * 0.5 + 0.5;
     if (flicker < 0.15) continue;
-    const sOp = (flicker - 0.15) / 0.85 * 0.42;
-    const sr = 1.8 + (i % 5) * 0.9;
-    const isGold = i % 3 === 0;
-    const isTeal = i % 3 === 1;
-    const sg = ctx.createRadialGradient(sx + sway, sy, 0, sx + sway, sy, sr * 3.2);
-    if (isGold) {
-      sg.addColorStop(0,   `rgba(255,210,70,${sOp.toFixed(4)})`);
-      sg.addColorStop(0.4, `rgba(255,180,30,${(sOp * 0.38).toFixed(4)})`);
+    const sOp = (flicker - 0.15) / 0.85 * 0.60;
+    const sr  = 1.8 + (i % 5) * 0.9;
+    const tone = i % 3;
+    const sg  = ctx.createRadialGradient(sx + sway, sy, 0, sx + sway, sy, sr * 3.2);
+    if (tone === 0) {
+      sg.addColorStop(0,   `rgba(255,215,70,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(255,185,30,${(sOp * 0.38).toFixed(4)})`);
       sg.addColorStop(1,   `rgba(200,120,0,0)`);
-    } else if (isTeal) {
-      sg.addColorStop(0,   `rgba(0,220,200,${sOp.toFixed(4)})`);
-      sg.addColorStop(0.4, `rgba(0,180,165,${(sOp * 0.38).toFixed(4)})`);
+    } else if (tone === 1) {
+      sg.addColorStop(0,   `rgba(0,228,205,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(0,185,170,${(sOp * 0.38).toFixed(4)})`);
       sg.addColorStop(1,   `rgba(0,120,110,0)`);
     } else {
-      sg.addColorStop(0,   `rgba(255,115,78,${sOp.toFixed(4)})`);
-      sg.addColorStop(0.4, `rgba(240,85,50,${(sOp * 0.38).toFixed(4)})`);
-      sg.addColorStop(1,   `rgba(180,40,10,0)`);
+      sg.addColorStop(0,   `rgba(255,105,65,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(240,80,45,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(180,35,10,0)`);
     }
     ctx.fillStyle = sg;
     ctx.fillRect(sx + sway - sr * 3.2, sy - sr * 3.2, sr * 6.4, sr * 6.4);
