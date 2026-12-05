@@ -355,22 +355,24 @@ function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 20 parallel gold shafts — spread across top edge, all pointing straight down.
-  // Like ocean's horizontal bands: parallel not fanning, feels physically natural.
+  // 20 gold rays fanning downward from above — wide+soft like ocean caustics
+  const srcX = w * 0.5;
+  const srcY = -h * 0.50;
   const numRays = 20;
+  const arcCenter = Math.PI * 0.50;
+  const arcSpan   = Math.PI * 0.40;
   for (let i = 0; i < numRays; i++) {
-    const sx       = w * (i / (numRays - 1));
-    const sy       = -h * 0.04;
-    const wobble   = Math.sin(time * 0.38 + i * 1.4) * 0.016;
-    const angle    = Math.PI * 0.50 + wobble;
-    const isAccent = i % 3 === 1;
-    const tone     = i % 3;
+    const baseAngle = arcCenter - arcSpan * 0.5 + (i / (numRays - 1)) * arcSpan;
+    const wobble    = Math.sin(time * 0.38 + i * 1.4) * 0.016;
+    const angle     = baseAngle + wobble;
+    const isAccent  = i % 3 === 1;
+    const tone      = i % 3;
     const [rC, gC, bC] = tone === 0 ? [204,177,115] : tone === 1 ? [248,228,168] : [185,138,58];
-    const halfW    = diag * (isAccent ? 0.030 + (i % 2) * 0.014 : 0.100 + (i % 4) * 0.026);
-    const op       = isAccent
+    const halfW     = w * (isAccent ? 0.065 + (i % 2) * 0.025 : 0.110 + (i % 4) * 0.030);
+    const op        = isAccent
       ? 0.095 + Math.sin(time * 0.70 + i * 1.8) * 0.035
       : 0.038 + Math.sin(time * 0.42 + i * 0.8) * 0.015;
-    drawSoftRay(ctx, sx, sy, angle, diag * 2.6, halfW, rC, gC, bC, op);
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.6, halfW, rC, gC, bC, op);
   }
 
   // 60 gold motes — pseudo-random scatter, gentle vertical drift
@@ -691,22 +693,22 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   ctx.fillStyle = hz;
   ctx.fillRect(0, h * 0.52, w, h * 0.48);
 
-  // 20 parallel sunset shafts — spread across bottom edge, all pointing straight up.
-  // Like ocean's horizontal bands: parallel not fanning, feels physically natural.
+  // 20 sunset rays fanning upward from below — wide+soft like ocean caustics, 4 warm tones
   const numRays = 20;
+  const arcCenter = -Math.PI * 0.95;
+  const arcSpan   =  Math.PI * 0.90;
   for (let i = 0; i < numRays; i++) {
-    const sx       = w * (i / (numRays - 1));
-    const sy       = h * 1.04;
-    const wobble   = Math.sin(time * 0.68 + i * 1.3) * 0.034;
-    const angle    = -Math.PI * 0.50 + wobble; // straight up
-    const isBright = i % 3 !== 2;
-    const halfW    = diag * (isBright ? 0.022 + (i % 4) * 0.010 : 0.055 + (i % 3) * 0.020);
-    const op       = isBright
+    const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
+    const wobble    = Math.sin(time * 0.68 + i * 1.3) * 0.034;
+    const angle     = baseAngle + wobble;
+    const isBright  = i % 3 !== 2;
+    const halfW     = w * (isBright ? 0.065 + (i % 4) * 0.025 : 0.100 + (i % 3) * 0.030);
+    const op        = isBright
       ? 0.095 + Math.sin(time * 0.62 + i * 1.2) * 0.032
       : 0.045 + Math.sin(time * 0.52 + i * 0.9) * 0.018;
     const tone = i % 4;
     const [rC, gC, bC] = tone === 0 ? [255,185,55] : tone === 1 ? [255,145,90] : tone === 2 ? [255,210,80] : [255,100,40];
-    drawSoftRay(ctx, sx, sy, angle, diag * 2.6, halfW, rC, gC, bC, op);
+    drawSoftRay(ctx, sunX, sunY, angle, diag * 2.6, halfW, rC, gC, bC, op);
   }
 }
 
