@@ -344,48 +344,48 @@ function drawSoftRay(
 }
 
 function drawGoldShimmer(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
-  // Source fixed far above — no mouse, rays stream naturally
+  // Source overhead-centre — majestic temple light
   const srcX = w * 0.5;
-  const srcY = -h * 0.80;
+  const srcY = -h * 0.50;
   const diag = Math.sqrt(w * w + h * h);
 
-  // Warm golden ambient — lifts the whole scene above "brown"
-  const ambOp = 0.11 + Math.sin(time * 0.22) * 0.04;
-  const amb = ctx.createRadialGradient(w * 0.5, h * 0.40, 0, w * 0.5, h * 0.40, h * 0.92);
-  amb.addColorStop(0,   `rgba(230,205,138,${(ambOp * 1.8).toFixed(4)})`);
-  amb.addColorStop(0.4, `rgba(210,182,112,${ambOp.toFixed(4)})`);
+  // Warm golden ambient
+  const ambOp = 0.13 + Math.sin(time * 0.22) * 0.04;
+  const amb = ctx.createRadialGradient(w * 0.5, h * 0.38, 0, w * 0.5, h * 0.38, h * 1.0);
+  amb.addColorStop(0,   `rgba(240,215,148,${(ambOp * 2.0).toFixed(4)})`);
+  amb.addColorStop(0.4, `rgba(218,188,118,${ambOp.toFixed(4)})`);
   amb.addColorStop(1,   `rgba(175,145,70,0)`);
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 24 rays: alternating thin+bright and wide+dim for depth
-  const numRays = 24;
-  const center = -Math.PI * 0.72;
-  const span   =  Math.PI * 0.44;
+  // 20 regal rays — wide diffuse + thin bright accent pairs, slow noble shimmer
+  const numRays = 20;
+  const center  = -Math.PI * 0.70;
+  const span    =  Math.PI * 0.40;
   for (let i = 0; i < numRays; i++) {
     const baseAngle = center + (i / (numRays - 1)) * span;
-    const wobble    = Math.sin(time * 0.55 + i * 1.3) * 0.022;
+    const wobble    = Math.sin(time * 0.38 + i * 1.4) * 0.016;
     const angle     = baseAngle + wobble;
-    const isThin    = i % 3 === 1;
-    const halfW     = diag * (isThin ? 0.010 + (i % 2) * 0.006 : 0.048 + (i % 4) * 0.016);
-    const op        = isThin
-      ? 0.100 + Math.sin(time * 0.80 + i * 1.6) * 0.038
-      : 0.042 + Math.sin(time * 0.52 + i * 0.9) * 0.016;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.4, halfW, 204, 177, 115, op);
+    const isAccent  = i % 3 === 1;
+    const halfW     = diag * (isAccent ? 0.008 + (i % 2) * 0.005 : 0.058 + (i % 4) * 0.018);
+    const op        = isAccent
+      ? 0.130 + Math.sin(time * 0.70 + i * 1.8) * 0.045
+      : 0.055 + Math.sin(time * 0.42 + i * 0.8) * 0.020;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.6, halfW, 204, 177, 115, op);
   }
 
-  // 65 gold motes — fixed positions, gentle vertical oscillation only (no drift)
-  for (let i = 0; i < 65; i++) {
-    const motX    = w * (((i * 0.6180) % 1.0) * 0.88 + 0.06);
-    const baseY   = h * (((i * 0.3819) % 1.0) * 0.88 + 0.06);
-    const motY    = baseY + Math.sin(time * 0.35 + i * 1.7) * h * 0.018;
-    const twinkle = Math.sin(time * (0.9 + (i % 6) * 0.22) + i * 2.4) * 0.5 + 0.5;
+  // 60 gold motes — pseudo-random scatter, gentle vertical drift
+  for (let i = 0; i < 60; i++) {
+    const motX    = w * (Math.abs(Math.sin(i * 191.3)) * 0.88 + 0.06);
+    const baseY   = h * (Math.abs(Math.sin(i * 373.1 + 2.5)) * 0.88 + 0.06);
+    const motY    = baseY + Math.sin(time * 0.32 + i * 1.7) * h * 0.018;
+    const twinkle = Math.sin(time * (0.85 + (i % 6) * 0.20) + i * 2.4) * 0.5 + 0.5;
     if (twinkle < 0.14) continue;
-    const sOp = ((twinkle - 0.14) / 0.86) * 0.60;
+    const sOp = ((twinkle - 0.14) / 0.86) * 0.65;
     const sr  = 1.2 + (i % 4) * 0.65;
     const sg  = ctx.createRadialGradient(motX, motY, 0, motX, motY, sr * 3.2);
-    sg.addColorStop(0,   `rgba(240,218,160,${sOp.toFixed(4)})`);
-    sg.addColorStop(0.4, `rgba(215,188,128,${(sOp * 0.42).toFixed(4)})`);
+    sg.addColorStop(0,   `rgba(248,225,165,${sOp.toFixed(4)})`);
+    sg.addColorStop(0.4, `rgba(222,195,132,${(sOp * 0.42).toFixed(4)})`);
     sg.addColorStop(1,   `rgba(185,155,82,0)`);
     ctx.fillStyle = sg;
     ctx.fillRect(motX - sr * 3.2, motY - sr * 3.2, sr * 6.4, sr * 6.4);
@@ -437,50 +437,54 @@ function drawBeam(
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
+  // Source close overhead — sun directly above a pool/ocean, strong caustic effect
   const srcX = w * 0.5;
-  const srcY = -h * 0.30;
+  const srcY = -h * 0.15;
   const diag = Math.sqrt(w * w + h * h);
 
-  // Blue-cyan ambient wash from the light source
-  const ambOp = 0.14 + Math.sin(time * 0.26) * 0.04;
-  const amb = ctx.createRadialGradient(srcX, srcY, 0, srcX, h * 0.5, h * 1.25);
-  amb.addColorStop(0,   `rgba(0,175,230,${(ambOp * 1.5).toFixed(4)})`);
-  amb.addColorStop(0.4, `rgba(0,130,200,${ambOp.toFixed(4)})`);
-  amb.addColorStop(1,   `rgba(0,80,160,0)`);
+  // Deep blue-cyan underwater ambient
+  const ambOp = 0.16 + Math.sin(time * 0.26) * 0.04;
+  const amb = ctx.createRadialGradient(srcX, srcY, 0, srcX, h * 0.55, h * 1.30);
+  amb.addColorStop(0,   `rgba(0,195,245,${(ambOp * 1.6).toFixed(4)})`);
+  amb.addColorStop(0.35,`rgba(0,145,215,${ambOp.toFixed(4)})`);
+  amb.addColorStop(0.7, `rgba(0,90,170,${(ambOp * 0.5).toFixed(4)})`);
+  amb.addColorStop(1,   `rgba(0,55,130,0)`);
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 20 caustic rays from above — wide arc covers full canvas evenly
-  const numRays = 20;
-  const arcCenter = -Math.PI * 0.74;
-  const arcSpan   =  Math.PI * 0.48;
+  // 26 caustic rays — fast ripple wobble, wide spread, mixed narrow/broad
+  const numRays   = 26;
+  const arcCenter = -Math.PI * 0.76;
+  const arcSpan   =  Math.PI * 0.52;
   for (let i = 0; i < numRays; i++) {
     const baseAngle = arcCenter + (i / (numRays - 1)) * arcSpan;
-    const wobble    = Math.sin(time * 0.44 + i * 1.3) * 0.030;
-    const angle     = baseAngle + wobble;
-    const isBright  = i % 3 === 0;
-    const halfW     = diag * (isBright ? 0.058 + (i % 4) * 0.016 : 0.012 + (i % 5) * 0.008);
-    const op        = isBright
-      ? 0.100 + Math.sin(time * 0.52 + i * 0.9) * 0.038
-      : 0.044 + Math.sin(time * 0.40 + i * 1.5) * 0.016;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.4, halfW, 34, 200, 230, op);
+    // Fast caustic ripple: two overlapping wobble frequencies
+    const wobble = Math.sin(time * 0.68 + i * 1.4) * 0.028
+                 + Math.sin(time * 1.10 + i * 2.3) * 0.012;
+    const angle  = baseAngle + wobble;
+    const isNarrow = i % 4 === 2;
+    const halfW    = diag * (isNarrow ? 0.007 + (i % 3) * 0.004 : 0.065 + (i % 5) * 0.015);
+    const op       = isNarrow
+      ? 0.145 + Math.sin(time * 0.90 + i * 1.9) * 0.055
+      : 0.055 + Math.sin(time * 0.58 + i * 0.8) * 0.022;
+    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.6, halfW, 34, 205, 238, op);
   }
 
-  // Caustic sparkles — bright dancing points where light focuses
-  for (let i = 0; i < 38; i++) {
-    const sx = w * (((i * 0.618) % 1.0) * 0.90 + 0.05);
-    const baseY = h * (((i * 0.382) % 1.0) * 0.85 + 0.08);
-    const sy = baseY + Math.sin(time * (0.6 + (i % 5) * 0.18) + i * 1.7) * h * 0.022;
-    const flicker = Math.sin(time * (1.4 + (i % 7) * 0.25) + i * 2.1) * 0.5 + 0.5;
-    if (flicker < 0.22) continue;
-    const sOp = (flicker - 0.22) / 0.78 * 0.72;
-    const sr  = 1.0 + (i % 3) * 0.8;
-    const sg  = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3);
-    sg.addColorStop(0,   `rgba(180,245,255,${sOp.toFixed(4)})`);
-    sg.addColorStop(0.4, `rgba(100,220,240,${(sOp * 0.4).toFixed(4)})`);
-    sg.addColorStop(1,   `rgba(50,180,210,0)`);
+  // Caustic sparkles — pseudo-random, fast dancing
+  for (let i = 0; i < 44; i++) {
+    const sx    = w * (Math.abs(Math.sin(i * 163.7)) * 0.90 + 0.05);
+    const baseY = h * (Math.abs(Math.sin(i * 457.3 + 1.3)) * 0.85 + 0.08);
+    const sy    = baseY + Math.sin(time * (0.75 + (i % 5) * 0.20) + i * 1.7) * h * 0.024;
+    const flicker = Math.sin(time * (1.6 + (i % 7) * 0.28) + i * 2.1) * 0.5 + 0.5;
+    if (flicker < 0.20) continue;
+    const sOp = (flicker - 0.20) / 0.80 * 0.80;
+    const sr  = 0.9 + (i % 4) * 0.7;
+    const sg  = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3.2);
+    sg.addColorStop(0,   `rgba(195,252,255,${sOp.toFixed(4)})`);
+    sg.addColorStop(0.35,`rgba(80,228,250,${(sOp * 0.45).toFixed(4)})`);
+    sg.addColorStop(1,   `rgba(30,170,215,0)`);
     ctx.fillStyle = sg;
-    ctx.fillRect(sx - sr * 3, sy - sr * 3, sr * 6, sr * 6);
+    ctx.fillRect(sx - sr * 3.2, sy - sr * 3.2, sr * 6.4, sr * 6.4);
   }
 }
 
@@ -510,24 +514,25 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 22 sun shafts through leaf canopy — saturated green-gold, strongly swaying
-  const numRays = 22;
-  const center  = -Math.PI * 0.65;
-  const span    =  Math.PI * 0.30;
+  // 24 sun shafts through leaf canopy — vivid green-gold, strong visible sway
+  const numRays = 24;
+  const center  = -Math.PI * 0.62;
+  const span    =  Math.PI * 0.28;
   for (let i = 0; i < numRays; i++) {
-    const sway      = Math.sin(time * 0.32 + i * 0.7) * 0.028;
+    // Leaf-sway: slow primary + faster flutter (wind in the trees)
+    const sway      = Math.sin(time * 0.28 + i * 0.8) * 0.040
+                    + Math.sin(time * 0.72 + i * 1.6) * 0.014;
     const baseAngle = center + (i / (numRays - 1)) * span + sway;
-    const angle     = baseAngle;
-    const isBright  = i % 3 === 1;
-    const halfW     = diag * (isBright ? 0.080 + (i % 3) * 0.028 : 0.025 + (i % 5) * 0.012);
-    const op        = isBright
-      ? 0.140 + Math.sin(time * 0.42 + i * 1.1) * 0.055
-      : 0.065 + Math.sin(time * 0.32 + i * 0.9) * 0.028;
-    const isGold = i % 4 < 2;
-    const rC = isGold ? 220 : 100;
-    const gC = isGold ? 238 : 255;
-    const bC = isGold ? 80  : 90;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.2, halfW, rC, gC, bC, op);
+    const isShaft   = i % 3 !== 2;
+    const halfW     = diag * (isShaft ? 0.090 + (i % 4) * 0.022 : 0.012 + (i % 3) * 0.006);
+    const op        = isShaft
+      ? 0.155 + Math.sin(time * 0.38 + i * 1.0) * 0.060
+      : 0.090 + Math.sin(time * 0.55 + i * 1.5) * 0.038;
+    const isGold = i % 3 === 0;
+    const rC = isGold ? 228 : 80;
+    const gC = isGold ? 240 : 235;
+    const bC = isGold ? 72  : 85;
+    drawSoftRay(ctx, srcX, srcY, baseAngle, diag * 2.3, halfW, rC, gC, bC, op);
   }
 
   // 42 swaying dapple spots — varied sizes, clearly swaying in a tropical breeze
