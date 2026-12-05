@@ -33,7 +33,7 @@ const THEMES = {
   },
   tropical: {
     count: 65, shape: "circle" as ParticleShape,
-    colors: [[20,190,175],[28,210,195],[212,168,12],[18,165,155],[198,145,18],[245,130,40]] as [number,number,number][],
+    colors: [[0,205,185],[255,110,75],[215,172,18],[0,185,170],[240,118,62],[255,195,55]] as [number,number,number][],
     minR: 0.6, maxR: 2.2, minAlpha: 0.06, maxAlpha: 0.35, speed: 0.45, gravY: 0,
   },
   midnight: {
@@ -104,13 +104,13 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.26, 0.60],
     [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.30, 0.60],
   ]},
-  tropical: { base: "#010c14", radial: [
-    [0.50, 0.92, 1.22, 0.54, 252,172, 46, 0.19, 0.44],
-    [0.82, 0.70, 0.74, 0.56,   0,180,230, 0.18, 0.42],
-    [0.50, 0.44, 0.70, 0.70, 252,138, 32, 0.18, 0.42],
-    [0.44, 0.17, 0.70, 0.74, 252,172,  4, 0.17, 0.42],
-    [0.17, 0.62, 0.84, 0.70,   0,165,220, 0.18, 0.42],
-    [0.76, 0.86, 0.66, 0.54, 252,148, 24, 0.16, 0.40],
+  tropical: { base: "#01101a", radial: [
+    [0.50, 0.92, 1.22, 0.54, 252,185, 45, 0.19, 0.44],
+    [0.82, 0.70, 0.74, 0.56,   0,210,190, 0.18, 0.42],
+    [0.50, 0.44, 0.70, 0.70, 255,110, 65, 0.16, 0.42],
+    [0.44, 0.17, 0.70, 0.74, 252,185, 40, 0.17, 0.42],
+    [0.17, 0.62, 0.84, 0.70,   0,195,178, 0.18, 0.42],
+    [0.76, 0.86, 0.66, 0.54, 255,130, 50, 0.15, 0.40],
   ]},
   midnight: { base: "#060218", radial: [
     [0.12, 0.10, 0.65, 0.58,  78,  8,228, 0.19, 0.44],
@@ -202,13 +202,13 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.70, 0.65, 0.60, 0.70,  20,100,200, 0.42, 0.60],
     [0.50, 0.35, 0.70, 0.60,  30,180,220, 0.48, 0.60],
   ]},
-  tropical: { base: "#061418", radial: [
-    [0.50, 0.90, 1.20, 0.54, 252,180, 50, 0.22, 0.44],
-    [0.80, 0.68, 0.74, 0.56,   0,185,235, 0.20, 0.42],
-    [0.50, 0.44, 0.70, 0.70, 252,145, 38, 0.21, 0.42],
-    [0.44, 0.17, 0.70, 0.74, 252,169,  7, 0.22, 0.42],
-    [0.17, 0.60, 0.84, 0.70,   0,170,225, 0.22, 0.42],
-    [0.74, 0.84, 0.66, 0.54, 252,148, 20, 0.19, 0.40],
+  tropical: { base: "#021420", radial: [
+    [0.50, 0.90, 1.20, 0.54, 252,190, 50, 0.22, 0.44],
+    [0.80, 0.68, 0.74, 0.56,   0,215,195, 0.22, 0.42],
+    [0.50, 0.44, 0.70, 0.70, 255,115, 70, 0.19, 0.42],
+    [0.44, 0.17, 0.70, 0.74, 252,190, 42, 0.22, 0.42],
+    [0.17, 0.60, 0.84, 0.70,   0,200,182, 0.24, 0.42],
+    [0.74, 0.84, 0.66, 0.54, 255,135, 55, 0.18, 0.40],
   ]},
   midnight: { base: "#0e0828", radial: [
     [0.12, 0.10, 0.63, 0.56,  68, 14,212, 0.22, 0.44],
@@ -530,11 +530,11 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
     const op        = isShaft
       ? 0.090 + Math.sin(time * 0.38 + i * 1.0) * 0.035
       : 0.055 + Math.sin(time * 0.55 + i * 1.5) * 0.022;
-    // Cycle: orange → teal → gold for a vivid tropical mix
+    // Cycle: coral → turquoise → gold — tropical beach palette
     const tone = i % 3;
-    const rC = tone === 0 ? 255 : tone === 1 ? 32  : 220;
-    const gC = tone === 0 ? 168 : tone === 1 ? 215 : 195;
-    const bC = tone === 0 ? 48  : tone === 1 ? 188 : 55;
+    const rC = tone === 0 ? 255 : tone === 1 ?   0 : 255;
+    const gC = tone === 0 ? 112 : tone === 1 ? 215 : 195;
+    const bC = tone === 0 ?  72 : tone === 1 ? 190 :  52;
     drawSoftRay(ctx, srcX, srcY, baseAngle, diag * 2.3, halfW, rC, gC, bC, op);
   }
 
@@ -552,17 +552,17 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
     const isTeal = i % 3 === 1;
     const sg = ctx.createRadialGradient(sx + sway, sy, 0, sx + sway, sy, sr * 3.2);
     if (isGold) {
-      sg.addColorStop(0,   `rgba(255,230,80,${sOp.toFixed(4)})`);
-      sg.addColorStop(0.4, `rgba(255,195,40,${(sOp * 0.38).toFixed(4)})`);
-      sg.addColorStop(1,   `rgba(200,140,0,0)`);
+      sg.addColorStop(0,   `rgba(255,210,70,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(255,180,30,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(200,120,0,0)`);
     } else if (isTeal) {
-      sg.addColorStop(0,   `rgba(0,210,255,${sOp.toFixed(4)})`);
-      sg.addColorStop(0.4, `rgba(0,165,230,${(sOp * 0.38).toFixed(4)})`);
-      sg.addColorStop(1,   `rgba(0,100,180,0)`);
+      sg.addColorStop(0,   `rgba(0,220,200,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(0,180,165,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(0,120,110,0)`);
     } else {
-      sg.addColorStop(0,   `rgba(255,160,50,${sOp.toFixed(4)})`);
-      sg.addColorStop(0.4, `rgba(240,120,20,${(sOp * 0.38).toFixed(4)})`);
-      sg.addColorStop(1,   `rgba(180,70,0,0)`);
+      sg.addColorStop(0,   `rgba(255,115,78,${sOp.toFixed(4)})`);
+      sg.addColorStop(0.4, `rgba(240,85,50,${(sOp * 0.38).toFixed(4)})`);
+      sg.addColorStop(1,   `rgba(180,40,10,0)`);
     }
     ctx.fillStyle = sg;
     ctx.fillRect(sx + sway - sr * 3.2, sy - sr * 3.2, sr * 6.4, sr * 6.4);
