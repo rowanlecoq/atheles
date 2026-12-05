@@ -437,14 +437,11 @@ function drawBeam(
 }
 
 function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, time: number, mx = 0.5, my = 0.5) {
-  // Source close overhead — sun directly above a pool/ocean, strong caustic effect
-  const srcX = w * 0.5;
-  const srcY = -h * 0.15;
   const diag = Math.sqrt(w * w + h * h);
 
   // Deep blue-cyan underwater ambient
   const ambOp = 0.16 + Math.sin(time * 0.26) * 0.04;
-  const amb = ctx.createRadialGradient(srcX, srcY, 0, srcX, h * 0.55, h * 1.30);
+  const amb = ctx.createRadialGradient(w * 0.5, h * 0.4, 0, w * 0.5, h * 0.6, h * 1.20);
   amb.addColorStop(0,   `rgba(0,195,245,${(ambOp * 1.6).toFixed(4)})`);
   amb.addColorStop(0.35,`rgba(0,145,215,${ambOp.toFixed(4)})`);
   amb.addColorStop(0.7, `rgba(0,90,170,${(ambOp * 0.5).toFixed(4)})`);
@@ -452,23 +449,27 @@ function drawWaterCaustics(ctx: CanvasRenderingContext2D, w: number, h: number, 
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
 
-  // 28 caustic rays — source at top-centre, wide symmetric fan nearly horizontal
-  // Rays spread from PI*0.10 (nearly right) to PI*0.90 (nearly left)
-  const numRays   = 28;
-  const arcSpan   = Math.PI * 0.80;
-  const arcStart  = Math.PI * 0.50 - arcSpan * 0.5; // PI*0.10
-  for (let i = 0; i < numRays; i++) {
-    const baseAngle = arcStart + (i / (numRays - 1)) * arcSpan;
-    // Fast caustic ripple wobble
-    const wobble = Math.sin(time * 0.68 + i * 1.4) * 0.028
-                 + Math.sin(time * 1.10 + i * 2.3) * 0.012;
-    const angle  = baseAngle + wobble;
-    const isNarrow = i % 4 === 2;
-    const halfW    = diag * (isNarrow ? 0.006 + (i % 3) * 0.004 : 0.055 + (i % 5) * 0.012);
-    const op       = isNarrow
-      ? 0.150 + Math.sin(time * 0.90 + i * 1.9) * 0.055
-      : 0.055 + Math.sin(time * 0.58 + i * 0.8) * 0.022;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.8, halfW, 34, 205, 238, op);
+  // 20 horizontal caustic bands — source off left edge, rays shoot right across canvas.
+  // Arranged symmetrically: 10 above centre, 10 below centre (mirrored).
+  const halfCount = 10;
+  const srcX = -w * 0.06; // just off left edge
+  for (let i = 0; i < halfCount * 2; i++) {
+    const slot   = i < halfCount ? i : (i - halfCount); // 0..9 for both halves
+    const above  = i < halfCount;
+    // Vertical position: symmetric around h*0.5, spaced evenly
+    const spread = (slot / (halfCount - 1)) * h * 0.46; // 0 to 46% from centre
+    const srcY   = h * 0.5 + (above ? -spread : spread);
+    // Rays nearly horizontal; outer bands tilt very slightly toward centre
+    const tilt   = (slot / (halfCount - 1)) * (above ? 0.10 : -0.10);
+    const wobble = Math.sin(time * 0.60 + i * 1.3) * 0.022
+                 + Math.sin(time * 1.05 + i * 2.1) * 0.010;
+    const angle  = tilt + wobble; // near 0 = nearly horizontal
+    const isNarrow = slot % 3 === 1;
+    const halfW  = w * (isNarrow ? 0.018 + (slot % 2) * 0.010 : 0.055 + (slot % 3) * 0.018);
+    const op     = isNarrow
+      ? 0.160 + Math.sin(time * 0.85 + i * 2.0) * 0.060
+      : 0.058 + Math.sin(time * 0.52 + i * 0.9) * 0.022;
+    drawSoftRay(ctx, srcX, srcY, angle, w * 1.18, halfW, 34, 205, 238, op);
   }
 
   // Caustic sparkles — pseudo-random, fast dancing
