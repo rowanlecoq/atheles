@@ -521,23 +521,29 @@ function drawTropicalDapples(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // 20 rays — same structure as gold, 4 vivid tropical colors
-  const numRays = 20;
-  const center  = Math.PI * 0.50;
-  const span    = Math.PI * 0.60;
-  for (let i = 0; i < numRays; i++) {
-    const baseAngle = center - span * 0.5 + (i / (numRays - 1)) * span;
-    const wobble    = Math.sin(time * 0.32 + i * 1.4) * 0.022
-                    + Math.sin(time * 0.68 + i * 1.9) * 0.010;
-    const angle     = baseAngle + wobble;
-    const isAccent  = i % 3 === 1;
-    const tone      = i % 4;
-    const [rC, gC, bC] = tone === 0 ? [255,95,60] : tone === 1 ? [0,220,195] : tone === 2 ? [255,205,55] : [255,148,30];
-    const halfW     = diag * (isAccent ? 0.030 + (i % 2) * 0.014 : 0.100 + (i % 4) * 0.026);
-    const op        = isAccent
-      ? 0.110 + Math.sin(time * 0.65 + i * 1.8) * 0.045
-      : 0.048 + Math.sin(time * 0.40 + i * 0.9) * 0.020;
-    drawSoftRay(ctx, srcX, srcY, angle, diag * 2.3, halfW, rC, gC, bC, op);
+  // 26 organic light patches — drift + pulse like light through leaves/water
+  // No rays: scattered blobs of coral, turquoise, gold, amber
+  for (let i = 0; i < 26; i++) {
+    const bx = w * Math.abs(Math.sin(i * 157.3 + 0.5));
+    const by = h * Math.abs(Math.sin(i * 419.7 + 1.8));
+    const cx = bx + Math.sin(time * (0.08 + (i % 5) * 0.014) + i * 0.7) * w * 0.07
+                  + Math.cos(time * (0.11 + (i % 7) * 0.012) + i * 1.4) * w * 0.04;
+    const cy = by + Math.sin(time * (0.10 + (i % 6) * 0.013) + i * 1.1) * h * 0.06
+                  + Math.cos(time * (0.08 + (i % 5) * 0.010) + i * 0.5) * h * 0.03;
+    const pulse = Math.sin(time * (0.18 + (i % 6) * 0.04) + i * 2.1) * 0.5 + 0.5;
+    const isLarge = i < 10;
+    const r  = isLarge ? w * (0.17 + (i % 3) * 0.07 + pulse * 0.05)
+                       : w * (0.045 + (i % 4) * 0.022 + pulse * 0.018);
+    const op = isLarge ? 0.060 + pulse * 0.048
+                       : 0.095 + pulse * 0.075;
+    const tone = i % 4;
+    const [cr, cg, cb] = tone === 0 ? [255,95,60] : tone === 1 ? [0,220,195] : tone === 2 ? [255,205,55] : [255,148,30];
+    const patch = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    patch.addColorStop(0,   `rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
+    patch.addColorStop(0.45,`rgba(${cr},${cg},${cb},${(op * 0.35).toFixed(4)})`);
+    patch.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
+    ctx.fillStyle = patch;
+    ctx.fillRect(0, 0, w, h);
   }
 
   // 42 swaying dapple spots — 3 vivid colors, flickering
