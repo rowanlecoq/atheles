@@ -95,6 +95,11 @@ export default function AdminThemePage() {
   const [defaultBg, setDefaultBg] = useState<string | null>(null);
   const [bgSaving, setBgSaving] = useState(false);
   const [bgSaved, setBgSaved] = useState(false);
+  const [mediaInput, setMediaInput] = useState("");
+  const [mediaEditing, setMediaEditing] = useState(false);
+
+  const isMedia = typeof defaultBg === "string" && defaultBg.startsWith("media:");
+  const currentMediaUrl = isMedia ? defaultBg.slice(6) : "";
 
   useEffect(() => {
     fetch("/api/admin/theme")
@@ -124,6 +129,14 @@ export default function AdminThemePage() {
       setTimeout(() => setBgSaved(false), 2000);
     } catch {}
     setBgSaving(false);
+  };
+
+  const saveMedia = async (url: string) => {
+    const trimmed = url.trim();
+    if (!trimmed) return;
+    await saveBg(`media:${trimmed}`);
+    setMediaEditing(false);
+    setMediaInput("");
   };
 
   const saveLogoLayout = async (updated: SiteTheme) => {
@@ -518,7 +531,7 @@ export default function AdminThemePage() {
             <p className="mb-4 text-xs text-brand-grey">animated background shown site-wide for everyone. only visible on desktop.</p>
             <div className="flex flex-wrap gap-2">
               {BG_OPTIONS.map((opt) => {
-                const active = defaultBg === opt.id;
+                const active = !isMedia && defaultBg === opt.id;
                 return (
                   <button
                     key={String(opt.id)}
@@ -533,6 +546,72 @@ export default function AdminThemePage() {
                   </button>
                 );
               })}
+            </div>
+
+            {/* Photo / video background */}
+            <div className="mt-4 border-t border-brand-dark-gold/10 pt-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs text-brand-grey">photo / video — paste a direct URL to override all animated themes</span>
+                {isMedia && !mediaEditing && (
+                  <button
+                    type="button"
+                    onClick={() => { setMediaInput(currentMediaUrl); setMediaEditing(true); }}
+                    className="text-xs text-brand-gold hover:text-brand-light-gold transition-colors"
+                  >
+                    change
+                  </button>
+                )}
+              </div>
+              {mediaEditing ? (
+                <div className="space-y-2">
+                  <input
+                    type="url"
+                    value={mediaInput}
+                    onChange={(e) => setMediaInput(e.target.value)}
+                    placeholder="https://example.com/background.mp4"
+                    className="w-full rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors"
+                    onKeyDown={(e) => { if (e.key === "Enter") saveMedia(mediaInput); }}
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => saveMedia(mediaInput)}
+                      disabled={bgSaving || !mediaInput.trim()}
+                      className="rounded-lg bg-brand-gold px-4 py-1.5 text-xs uppercase tracking-wider text-brand-dark transition-opacity hover:opacity-90 disabled:opacity-40"
+                    >
+                      apply
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setMediaEditing(false); setMediaInput(""); }}
+                      className="text-xs text-brand-grey hover:text-white transition-colors"
+                    >
+                      cancel
+                    </button>
+                    {isMedia && (
+                      <button
+                        type="button"
+                        onClick={() => { saveBg(null); setMediaEditing(false); setMediaInput(""); }}
+                        className="ml-auto text-xs text-red-400/70 hover:text-red-400 transition-colors"
+                      >
+                        remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : isMedia ? (
+                <p className="truncate rounded-lg border border-brand-dark-gold/10 bg-brand-dark-gold/5 px-3 py-2 text-xs text-brand-grey/60">
+                  {currentMediaUrl}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setMediaEditing(true)}
+                  className="rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2 text-xs text-brand-grey/50 hover:text-brand-grey transition-colors"
+                >
+                  + add photo or video URL
+                </button>
+              )}
             </div>
           </div>
 
