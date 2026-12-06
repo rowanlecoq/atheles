@@ -787,102 +787,103 @@ function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Divine purple emanation from Olympus above — fills the sky
-  const divOp = 0.20 + Math.sin(time * 0.20) * 0.06;
-  const div = ctx.createRadialGradient(w * 0.50, -h * 0.08, 0, w * 0.50, h * 0.52, h * 0.82);
-  div.addColorStop(0,   `rgba(118,38,210,${(divOp * 1.5).toFixed(4)})`);
-  div.addColorStop(0.4, `rgba(72,18,155,${divOp.toFixed(4)})`);
-  div.addColorStop(1,   `rgba(18,0,52,0)`);
-  ctx.fillStyle = div;
+  // Deep purple sky — subtle, not dominant
+  const skyOp = 0.14 + Math.sin(time * 0.18) * 0.04;
+  const sky = ctx.createRadialGradient(w * 0.5, 0, 0, w * 0.5, h * 0.5, h * 0.9);
+  sky.addColorStop(0,   `rgba(90,20,165,${(skyOp * 1.4).toFixed(4)})`);
+  sky.addColorStop(0.5, `rgba(55,10,110,${skyOp.toFixed(4)})`);
+  sky.addColorStop(1,   `rgba(10,0,30,0)`);
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
-  // Orange torch fires — inset from edges so they don't hug the border
-  const torches: [number, number, number][] = [[0.14, 0.46, 0.18], [0.86, 0.46, 0.18]];
-  for (let i = 0; i < torches.length; i++) {
-    const [tx, ty, tr] = torches[i]!;
-    const pulse = 1 + Math.sin(time * 1.6 + i * 2.1) * 0.14;
-    const r = Math.min(w, h) * tr * pulse;
-    const op = 0.30 + Math.sin(time * 1.2 + i * 1.4) * 0.08;
-    const gr = ctx.createRadialGradient(tx * w, ty * h, 0, tx * w, ty * h, r);
-    gr.addColorStop(0,   `rgba(255,160,28,${(op * 2.2).toFixed(4)})`);
-    gr.addColorStop(0.35,`rgba(235,92,8,${op.toFixed(4)})`);
-    gr.addColorStop(0.7, `rgba(185,45,0,${(op * 0.22).toFixed(4)})`);
-    gr.addColorStop(1,   `rgba(120,18,0,0)`);
+  // Neon green cauldron glow — bottom center, pulsing hard
+  const cauldPulse = 1 + Math.sin(time * 0.9) * 0.22;
+  const cauldOp = 0.38 + Math.sin(time * 1.1) * 0.12;
+  const cauld = ctx.createRadialGradient(w * 0.5, h * 1.05, 0, w * 0.5, h * 0.72, h * 0.55 * cauldPulse);
+  cauld.addColorStop(0,   `rgba(0,255,80,${(cauldOp * 1.6).toFixed(4)})`);
+  cauld.addColorStop(0.25,`rgba(0,210,55,${cauldOp.toFixed(4)})`);
+  cauld.addColorStop(0.55,`rgba(0,140,30,${(cauldOp * 0.35).toFixed(4)})`);
+  cauld.addColorStop(1,   `rgba(0,60,10,0)`);
+  ctx.fillStyle = cauld;
+  ctx.fillRect(0, 0, w, h);
+
+  // Green witchy wisps rising from cauldron — 12 tendrils
+  const wispXs = [0.30, 0.40, 0.50, 0.60, 0.70, 0.36, 0.44, 0.56, 0.64, 0.46, 0.54, 0.50];
+  for (let s = 0; s < 12; s++) {
+    const cycLen = 5.5 + s * 0.55;
+    const phase = (time / cycLen + s * 0.28) % 1.0;
+    const cloudY = h * (1.0 - phase * 1.15);
+    if (cloudY < -h * 0.15) continue;
+    const drift = Math.sin(time * 0.14 + s * 1.7 + phase * Math.PI * 2) * w * 0.055;
+    const sx = w * wispXs[s]! + drift;
+    const r = Math.min(w, h) * (0.055 + (s % 4) * 0.028) * (0.3 + phase * 1.1);
+    const op = 0.32 * (1 - phase * 0.88);
+    if (op < 0.005) continue;
+    const gr = ctx.createRadialGradient(sx, cloudY, 0, sx, cloudY, r);
+    const neonG = s % 3 === 0 ? [0, 255, 90] : s % 3 === 1 ? [30, 220, 60] : [80, 255, 120];
+    gr.addColorStop(0,   `rgba(${neonG[0]},${neonG[1]},${neonG[2]},${(op * 2.0).toFixed(4)})`);
+    gr.addColorStop(0.4, `rgba(${neonG[0]},${neonG[1]},${neonG[2]},${op.toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(0,80,20,0)`);
     ctx.fillStyle = gr;
-    ctx.fillRect(tx * w - r, ty * h - r, r * 2, r * 2);
+    ctx.fillRect(sx - r, cloudY - r, r * 2, r * 2);
   }
 
-  // Green serpent/poison mist — rises from lower-mid and corner areas
-  const greenSrcs: [number, number][] = [[0.12, 0.72], [0.50, 0.80], [0.88, 0.70]];
-  for (let g = 0; g < greenSrcs.length; g++) {
-    const [gx, gy] = greenSrcs[g]!;
-    const cycLen = 9 + g * 1.2;
-    const phase = (time / cycLen + g * 0.4) % 1.0;
-    const cloudY = gy * h - phase * h * 0.65;
-    const r2 = Math.min(w, h) * (0.14 + (g % 2) * 0.06) * (0.5 + phase * 0.7);
-    const gop = 0.14 * (1 - phase * 0.80);
-    if (gop < 0.005) continue;
-    const gr2 = ctx.createRadialGradient(gx * w, cloudY, 0, gx * w, cloudY, r2);
-    gr2.addColorStop(0,   `rgba(32,185,72,${(gop * 1.8).toFixed(4)})`);
-    gr2.addColorStop(0.4, `rgba(18,145,50,${gop.toFixed(4)})`);
-    gr2.addColorStop(1,   `rgba(0,80,20,0)`);
-    ctx.fillStyle = gr2;
-    ctx.fillRect(gx * w - r2, cloudY - r2, r2 * 2, r2 * 2);
-  }
-
-  // Warm orange altar fire from base — center bottom
-  const altOp = 0.17 + Math.sin(time * 0.65) * 0.06;
-  const alt = ctx.createRadialGradient(w * 0.5, h * 1.08, 0, w * 0.5, h * 0.72, h * 0.52);
-  alt.addColorStop(0,   `rgba(255,130,15,${(altOp * 1.8).toFixed(4)})`);
-  alt.addColorStop(0.4, `rgba(205,70,5,${altOp.toFixed(4)})`);
-  alt.addColorStop(1,   `rgba(130,22,0,0)`);
-  ctx.fillStyle = alt;
-  ctx.fillRect(0, 0, w, h);
-
-  // Purple incense rising — evenly spread across full width
-  const vapColors: [number, number, number][] = [
-    [148, 55, 228], [115, 35, 192], [168, 82, 248], [95, 20, 168], [135, 48, 212], [178, 92, 255],
+  // Purple spell orbs floating — 5 drifting spheres across screen
+  const spellOrbs: [number, number, number, number][] = [
+    [0.15, 0.35, 0.095, 0.0], [0.82, 0.28, 0.080, 1.8],
+    [0.25, 0.65, 0.070, 3.4], [0.75, 0.60, 0.085, 5.1], [0.50, 0.22, 0.065, 2.7],
   ];
-  const sourceXs = [0.08, 0.20, 0.32, 0.44, 0.56, 0.68, 0.80, 0.92, 0.26, 0.62];
-  for (let s = 0; s < 10; s++) {
-    const sx = w * sourceXs[s]!;
-    const cycLen = 7.5 + s * 0.60;
-    const phase = (time / cycLen + s * 0.35) % 1.0;
-    const cloudY = h * (0.95 - phase * 1.05);
-    if (cloudY < -h * 0.12) continue;
-    const r = Math.min(w, h) * (0.075 + (s % 3) * 0.042) * (0.4 + phase * 0.9);
-    const op = 0.18 * (1 - phase * 0.85);
-    if (op < 0.004) continue;
-    const driftX = Math.sin(time * 0.11 + s * 1.3 + phase * Math.PI) * w * 0.038;
-    const [cr, cg, cb] = vapColors[s % vapColors.length]!;
-    const gr = ctx.createRadialGradient(sx + driftX, cloudY, 0, sx + driftX, cloudY, r);
-    gr.addColorStop(0,   `rgba(${cr},${cg},${cb},${(op * 1.6).toFixed(4)})`);
-    gr.addColorStop(0.4, `rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
-    gr.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
+  for (let i = 0; i < spellOrbs.length; i++) {
+    const [ox, oy, or_, off] = spellOrbs[i]!;
+    const driftX = Math.sin(time * 0.22 + off) * w * 0.030;
+    const driftY = Math.cos(time * 0.17 + off) * h * 0.025;
+    const pulse = 1 + Math.sin(time * 0.7 + off) * 0.20;
+    const r = Math.min(w, h) * or_ * pulse;
+    const op = 0.22 + Math.sin(time * 0.55 + off) * 0.09;
+    const cx2 = ox * w + driftX, cy2 = oy * h + driftY;
+    const gr = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r);
+    gr.addColorStop(0,   `rgba(185,55,255,${(op * 2.0).toFixed(4)})`);
+    gr.addColorStop(0.35,`rgba(140,30,215,${op.toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(70,0,130,0)`);
     ctx.fillStyle = gr;
-    ctx.fillRect(sx + driftX - r, cloudY - r, r * 2, r * 2);
+    ctx.fillRect(cx2 - r, cy2 - r, r * 2, r * 2);
   }
 
-  // Orange/golden ember sparks rising — 30, spread full width
-  for (let b = 0; b < 30; b++) {
-    const bPhase = (time * 1.4 + b * 0.14) % 1.0;
-    const bx = w * (0.04 + (b % 15) * 0.062) + Math.sin(time * 0.28 + b * 0.9) * w * 0.022;
-    const by = h * (0.97 - bPhase * 0.72);
-    const br = 2 + (b % 4) * 1.8;
-    const bOp = 0.58 * (1 - bPhase);
+  // Neon green spark particles — 40 rising sparks
+  for (let b = 0; b < 40; b++) {
+    const bPhase = (time * 1.2 + b * 0.11) % 1.0;
+    const bx = w * (0.28 + (b % 20) * 0.023) + Math.sin(time * 0.32 + b * 1.1) * w * 0.030;
+    const by = h * (1.02 - bPhase * 0.90);
+    const br = 1.2 + (b % 3) * 1.4;
+    const bOp = 0.75 * (1 - bPhase);
     if (bOp < 0.03) continue;
-    const eG = 128 + (b % 5) * 20;
-    const bGr = ctx.createRadialGradient(bx, by, 0, bx, by, br * 2.8);
-    bGr.addColorStop(0,   `rgba(255,${eG},12,${bOp.toFixed(3)})`);
-    bGr.addColorStop(0.4, `rgba(240,${Math.round(eG * 0.55)},0,${(bOp * 0.48).toFixed(3)})`);
-    bGr.addColorStop(1,   `rgba(195,65,0,0)`);
+    const isGreen = b % 3 !== 0;
+    const bGr = ctx.createRadialGradient(bx, by, 0, bx, by, br * 3.0);
+    if (isGreen) {
+      bGr.addColorStop(0,   `rgba(80,255,100,${bOp.toFixed(3)})`);
+      bGr.addColorStop(0.4, `rgba(0,210,60,${(bOp * 0.5).toFixed(3)})`);
+      bGr.addColorStop(1,   `rgba(0,120,30,0)`);
+    } else {
+      bGr.addColorStop(0,   `rgba(210,80,255,${bOp.toFixed(3)})`);
+      bGr.addColorStop(0.4, `rgba(160,30,220,${(bOp * 0.5).toFixed(3)})`);
+      bGr.addColorStop(1,   `rgba(80,0,140,0)`);
+    }
     ctx.fillStyle = bGr;
-    ctx.fillRect(bx - br * 2.8, by - br * 2.8, br * 5.6, br * 5.6);
-    ctx.beginPath();
-    ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(255,${Math.min(255, eG + 40)},55,${(bOp * 0.45).toFixed(3)})`;
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
+    ctx.fillRect(bx - br * 3, by - br * 3, br * 6, br * 6);
+  }
+
+  // Green edge corner hazes — bottom corners only, tight
+  const corners2: [number, number][] = [[0.0, 1.0], [1.0, 1.0]];
+  for (let c = 0; c < corners2.length; c++) {
+    const [cx3, cy3] = corners2[c]!;
+    const r3 = Math.min(w, h) * 0.30;
+    const op3 = 0.18 + Math.sin(time * 0.5 + c * 2.1) * 0.06;
+    const gr3 = ctx.createRadialGradient(cx3 * w, cy3 * h, 0, cx3 * w, cy3 * h, r3);
+    gr3.addColorStop(0,   `rgba(0,255,70,${(op3 * 1.5).toFixed(4)})`);
+    gr3.addColorStop(0.4, `rgba(0,180,40,${op3.toFixed(4)})`);
+    gr3.addColorStop(1,   `rgba(0,80,10,0)`);
+    ctx.fillStyle = gr3;
+    ctx.fillRect(cx3 * w - r3, cy3 * h - r3, r3 * 2, r3 * 2);
   }
 }
 
