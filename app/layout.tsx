@@ -80,7 +80,9 @@ export default async function RootLayout({
   const siteTheme = await getServerSiteTheme().catch(() => null);
   const themeCss = siteTheme ? buildThemeCss(siteTheme) : "";
   const announcementsData = await getServerAnnouncements().catch(() => null);
-  const defaultBg = await getServerDefaultBg().catch(() => null);
+  const defaultBgRaw = await getServerDefaultBg().catch(() => null);
+  const defaultMediaUrl = defaultBgRaw?.startsWith("media:") ? defaultBgRaw.slice(6) : undefined;
+  const defaultBg = defaultMediaUrl ? undefined : (defaultBgRaw ?? undefined);
 
   return (
     <html
@@ -142,8 +144,8 @@ export default async function RootLayout({
             <FaviconApplier />
             <ColorModeApplier />
             <ProfileBackgroundApplier />
-            <ThemeBackgroundCanvas defaultBg={defaultBg ?? undefined} />
-            <MediaBackground />
+            <ThemeBackgroundCanvas defaultBg={defaultBg} />
+            <MediaBackground defaultMediaUrl={defaultMediaUrl} />
             <KonamiLightning />
             <div id="thunder-shake-root">
               {!isComingSoon && <AnnouncementBar initialAnnouncements={announcementsData?.announcements} rotationInterval={announcementsData?.rotationInterval} />}

@@ -19,6 +19,11 @@ export default function AdminSeasonalBgPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [mediaInput, setMediaInput] = useState("");
+  const [mediaEditing, setMediaEditing] = useState(false);
+
+  const isMedia = typeof current === "string" && current.startsWith("media:");
+  const currentMediaUrl = isMedia ? current.slice(6) : "";
 
   useEffect(() => {
     fetch("/api/admin/default-bg")
@@ -44,6 +49,14 @@ export default function AdminSeasonalBgPage() {
       }
     } catch {}
     setSaving(false);
+  };
+
+  const saveMedia = async (url: string) => {
+    const trimmed = url.trim();
+    if (!trimmed) return;
+    await save(`media:${trimmed}`);
+    setMediaEditing(false);
+    setMediaInput("");
   };
 
   return (
@@ -98,6 +111,79 @@ export default function AdminSeasonalBgPage() {
           })}
         </div>
       )}
+
+      {/* Photo / video background */}
+      <div className="mt-8 rounded-xl border border-brand-dark-gold/20 bg-white/[0.02] p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-white/90">photo / video background</p>
+            <p className="mt-0.5 text-xs text-brand-grey/60">
+              replaces all animated themes — paste a direct URL to an image or video
+            </p>
+          </div>
+          {isMedia && !mediaEditing && (
+            <button
+              type="button"
+              onClick={() => { setMediaInput(currentMediaUrl); setMediaEditing(true); }}
+              className="text-xs text-brand-gold hover:text-brand-light-gold transition-colors"
+            >
+              change
+            </button>
+          )}
+        </div>
+
+        {mediaEditing ? (
+          <div className="space-y-2">
+            <input
+              type="url"
+              value={mediaInput}
+              onChange={(e) => setMediaInput(e.target.value)}
+              placeholder="https://example.com/background.mp4"
+              className="w-full rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors"
+              onKeyDown={(e) => { if (e.key === "Enter") saveMedia(mediaInput); }}
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => saveMedia(mediaInput)}
+                disabled={saving || !mediaInput.trim()}
+                className="rounded-lg bg-brand-gold px-4 py-1.5 text-xs uppercase tracking-wider text-brand-dark transition-opacity hover:opacity-90 disabled:opacity-40"
+              >
+                apply
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMediaEditing(false); setMediaInput(""); }}
+                className="text-xs text-brand-grey hover:text-white transition-colors"
+              >
+                cancel
+              </button>
+              {isMedia && (
+                <button
+                  type="button"
+                  onClick={() => { save(null); setMediaEditing(false); setMediaInput(""); }}
+                  className="ml-auto text-xs text-red-400/70 hover:text-red-400 transition-colors"
+                >
+                  remove
+                </button>
+              )}
+            </div>
+          </div>
+        ) : isMedia ? (
+          <p className="truncate rounded-lg border border-brand-dark-gold/10 bg-brand-dark-gold/5 px-3 py-2 text-xs text-brand-grey/60">
+            {currentMediaUrl}
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setMediaEditing(true)}
+            disabled={saving}
+            className="rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2.5 text-xs text-brand-grey/50 hover:text-brand-grey transition-colors disabled:opacity-50"
+          >
+            + add photo or video URL
+          </button>
+        )}
+      </div>
 
       {saved && (
         <p className="mt-6 text-xs text-green-400">saved! changes take effect within a minute.</p>

@@ -466,9 +466,6 @@ export default function ProfileContent() {
   const [discordSuccess, setDiscordSuccess] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [addAddressTick, setAddAddressTick] = useState(0);
-  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
-  const [mediaInput, setMediaInput] = useState("");
-  const [mediaEditing, setMediaEditing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -547,13 +544,6 @@ export default function ProfileContent() {
       try {
         const cm = localStorage.getItem("atheles-color-mode");
         setColorMode(cm === "light" ? "light" : cm === "system" ? "system" : "dark");
-      } catch {}
-      try {
-        const raw = localStorage.getItem("atheles-bg-media");
-        if (raw) {
-          const { url: u } = JSON.parse(raw) as { url?: string };
-          if (u) setMediaUrl(u);
-        }
       } catch {}
       setLoading(false);
     } catch {}
@@ -827,25 +817,6 @@ export default function ProfileContent() {
       body: JSON.stringify({ avatar: null }),
     }).catch(() => {});
   };
-
-  const applyMedia = (url: string) => {
-    const trimmed = url.trim();
-    setMediaUrl(trimmed || null);
-    setMediaInput("");
-    setMediaEditing(false);
-    try {
-      if (trimmed) {
-        localStorage.setItem("atheles-bg-media", JSON.stringify({ url: trimmed }));
-      } else {
-        localStorage.removeItem("atheles-bg-media");
-      }
-    } catch {}
-    window.dispatchEvent(new Event("atheles-media-change"));
-  };
-
-  const clearMedia = () => applyMedia("");
-
-
 
   const handleSave = async () => {
     if (!firstName.trim()) {
@@ -1903,67 +1874,6 @@ export default function ProfileContent() {
             </div>
           )}
 
-          {/* Photo / video background */}
-          <div className="mt-4">
-            <div className="flex items-center justify-between mb-2">
-              <div>
-                <p className="text-sm text-white/80">photo / video background</p>
-                <p className="text-xs text-brand-grey/50">loops behind your theme — paste a direct URL</p>
-              </div>
-              {!mediaEditing && (
-                <button
-                  type="button"
-                  onClick={() => { setMediaInput(mediaUrl || ""); setMediaEditing(true); }}
-                  className="text-xs text-brand-gold hover:text-brand-light-gold transition-colors"
-                >
-                  {mediaUrl ? "change" : "add"}
-                </button>
-              )}
-            </div>
-            {mediaEditing ? (
-              <div className="space-y-2">
-                <input
-                  type="url"
-                  value={mediaInput}
-                  onChange={(e) => setMediaInput(e.target.value)}
-                  placeholder="https://example.com/background.mp4"
-                  className="w-full rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors"
-                  onKeyDown={(e) => { if (e.key === "Enter") applyMedia(mediaInput); }}
-                />
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => applyMedia(mediaInput)}
-                    className="rounded-lg bg-brand-gold px-4 py-1.5 text-xs uppercase tracking-wider text-brand-dark transition-opacity hover:opacity-90"
-                  >
-                    apply
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setMediaEditing(false); setMediaInput(""); }}
-                    className="text-xs text-brand-grey hover:text-white transition-colors"
-                  >
-                    cancel
-                  </button>
-                  {mediaUrl && (
-                    <button
-                      type="button"
-                      onClick={clearMedia}
-                      className="ml-auto text-xs text-red-400/70 hover:text-red-400 transition-colors"
-                    >
-                      remove
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : mediaUrl ? (
-              <p className="truncate rounded-lg border border-brand-dark-gold/10 bg-brand-dark-gold/5 px-3 py-2 text-xs text-brand-grey/60">
-                {mediaUrl}
-              </p>
-            ) : (
-              <p className="text-xs text-brand-grey/40">none set</p>
-            )}
-          </div>
         </div>
       </div>
 

@@ -1,29 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-export const MEDIA_BG_KEY = "atheles-bg-media";
+interface Props {
+  defaultMediaUrl?: string;
+}
 
-export function MediaBackground() {
-  const [url, setUrl] = useState<string | null>(null);
-  const [isVideo, setIsVideo] = useState(false);
+export function MediaBackground({ defaultMediaUrl }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const read = () => {
-      try {
-        const raw = localStorage.getItem(MEDIA_BG_KEY);
-        if (!raw) { setUrl(null); return; }
-        const { url: u } = JSON.parse(raw) as { url?: string };
-        if (!u) { setUrl(null); return; }
-        setIsVideo(/\.(mp4|webm|mov|ogv|ogg)(\?.*)?$/i.test(u));
-        setUrl(u);
-      } catch { setUrl(null); }
-    };
-    read();
-    window.addEventListener("atheles-media-change", read);
-    return () => window.removeEventListener("atheles-media-change", read);
-  }, []);
+  const url = defaultMediaUrl ?? null;
+  const isVideo = url ? /\.(mp4|webm|mov|ogv|ogg)(\?.*)?$/i.test(url) : false;
 
   useEffect(() => {
     if (videoRef.current && url && isVideo) {
