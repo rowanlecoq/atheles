@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { readMetafield } from "lib/admin/utils";
+import type { MediaConfig } from "lib/media-config";
 
 export type AnnouncementsData = {
   announcements: string[];
@@ -111,6 +112,20 @@ export const getServerDefaultBg = unstable_cache(
   },
   ["site-default-bg"],
   { revalidate: 60, tags: ["site-default-bg"] },
+);
+
+export const getServerMediaConfig = unstable_cache(
+  async (): Promise<MediaConfig | null> => {
+    try {
+      const raw = await readMetafield("site_bg_media");
+      if (raw && typeof raw === "object" && Array.isArray((raw as MediaConfig).items) && (raw as MediaConfig).items.length > 0) {
+        return raw as MediaConfig;
+      }
+    } catch {}
+    return null;
+  },
+  ["site-bg-media"],
+  { revalidate: 60, tags: ["site-bg-media"] },
 );
 
 export function buildThemeCss(t: SiteTheme): string {

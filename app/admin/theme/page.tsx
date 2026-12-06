@@ -1,7 +1,9 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { MediaConfig, MediaItem } from "lib/media-config";
+import { DEFAULT_MEDIA_CONFIG, isVideoUrl, makeItemId } from "lib/media-config";
 
 type SiteTheme = {
   brandGold: string;
@@ -95,13 +97,12 @@ export default function AdminThemePage() {
   const [defaultBg, setDefaultBg] = useState<string | null>(null);
   const [bgSaving, setBgSaving] = useState(false);
   const [bgSaved, setBgSaved] = useState(false);
-  const [mediaInput, setMediaInput] = useState("");
-  const [mediaEditing, setMediaEditing] = useState(false);
+  const [mediaConfig, setMediaConfig] = useState<MediaConfig>(DEFAULT_MEDIA_CONFIG);
+  const [mediaConfigSaving, setMediaConfigSaving] = useState(false);
+  const [mediaUrlInput, setMediaUrlInput] = useState("");
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [mediaError, setMediaError] = useState("");
-
-  const isMedia = typeof defaultBg === "string" && defaultBg.startsWith("media:");
-  const currentMediaUrl = isMedia ? defaultBg.slice(6) : "";
+  const mediaConfigRef = useRef<MediaConfig>(DEFAULT_MEDIA_CONFIG);
 
   useEffect(() => {
     fetch("/api/admin/theme")
@@ -112,6 +113,15 @@ export default function AdminThemePage() {
     fetch("/api/admin/default-bg")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d !== null) setDefaultBg(d.bg ?? null); })
+      .catch(() => {});
+    fetch("/api/admin/media/config")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.config) {
+          setMediaConfig(d.config);
+          mediaConfigRef.current = d.config;
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -133,13 +143,50 @@ export default function AdminThemePage() {
     setBgSaving(false);
   };
 
-  const saveMedia = async (url: string) => {
-    const trimmed = url.trim();
-    if (!trimmed) return;
-    await saveBg(`media:${trimmed}`);
-    setMediaEditing(false);
-    setMediaInput("");
+  const saveMediaConfig = async (cfg: MediaConfig) => {
+    mediaConfigRef.current = cfg;
+    setMediaConfigSaving(true);
+    try {
+      await fetch("/api/admin/media/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config: cfg }),
+      });
+      window.dispatchEvent(new CustomEvent("atheles-media-config-change", { detail: cfg }));
+    } catch {}
+    setMediaConfigSaving(false);
   };
+
+  const applyMediaConfig = (cfg: MediaConfig) => {
+    setMediaConfig(cfg);
+    saveMediaConfig(cfg);
+  };
+
+  const addMediaUrl = () => {
+    const url = mediaUrlInput.trim();
+    if (!url) return;
+    const filename = url.split("/").pop()?.split("?")[0] || "media";
+    const item: MediaItem = { id: makeItemId(), url, filename };
+    const cfg = { ...mediaConfigRef.current, items: [...mediaConfigRef.current.items, item] };
+    setMediaConfig(cfg);
+    saveMediaConfig(cfg);
+    setMediaUrlInput("");
+  };
+
+  const moveItem = (idx: number, dir: -1 | 1) => {
+    const items = [...mediaConfigRef.current.items];
+    const target = idx + dir;
+    if (target < 0 || target >= items.length) return;
+    [items[idx], items[target]] = [items[target]!, items[idx]!];
+    applyMediaConfig({ ...mediaConfigRef.current, items });
+  };
+
+  const removeItem = (idx: number) => {
+    const items = mediaConfigRef.current.items.filter((_, i) => i !== idx);
+    applyMediaConfig({ ...mediaConfigRef.current, items });
+  };
+
+  const resetMedia = () => applyMediaConfig(DEFAULT_MEDIA_CONFIG);
 
   const uploadMedia = async (file: File) => {
     if (file.size > 100 * 1024 * 1024) {
@@ -155,7 +202,10 @@ export default function AdminThemePage() {
         access: "public",
         handleUploadUrl: "/api/admin/media/upload",
       });
-      await saveBg(`media:${blob.url}`);
+      const item: MediaItem = { id: makeItemId(), url: blob.url, filename: file.name };
+      const cfg = { ...mediaConfigRef.current, items: [...mediaConfigRef.current.items, item] };
+      setMediaConfig(cfg);
+      saveMediaConfig(cfg);
     } catch (err) {
       setMediaError(err instanceof Error ? err.message : "upload failed.");
       setTimeout(() => setMediaError(""), 4000);
@@ -555,7 +605,7 @@ export default function AdminThemePage() {
             <p className="mb-4 text-xs text-brand-grey">animated background shown site-wide for everyone. only visible on desktop.</p>
             <div className="flex flex-wrap gap-2">
               {BG_OPTIONS.map((opt) => {
-                const active = !isMedia && defaultBg === opt.id;
+                const active = mediaConfig.items.length === 0 && defaultBg === opt.id;
                 return (
                   <button
                     key={String(opt.id)}
@@ -572,85 +622,128 @@ export default function AdminThemePage() {
               })}
             </div>
 
-            {/* Photo / video background */}
-            <div className="mt-4 border-t border-brand-dark-gold/10 pt-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs text-brand-grey">photo / video — paste a direct URL to override all animated themes</span>
-                {isMedia && !mediaEditing && (
-                  <button
-                    type="button"
-                    onClick={() => { setMediaInput(currentMediaUrl); setMediaEditing(true); }}
-                    className="text-xs text-brand-gold hover:text-brand-light-gold transition-colors"
-                  >
-                    change
-                  </button>
-                )}
-              </div>
-              {mediaEditing ? (
-                <div className="space-y-2">
-                  <input
-                    type="url"
-                    value={mediaInput}
-                    onChange={(e) => setMediaInput(e.target.value)}
-                    placeholder="https://example.com/background.mp4"
-                    className="w-full rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors"
-                    onKeyDown={(e) => { if (e.key === "Enter") saveMedia(mediaInput); }}
-                  />
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => saveMedia(mediaInput)}
-                      disabled={bgSaving || !mediaInput.trim()}
-                      className="rounded-lg bg-brand-gold px-4 py-1.5 text-xs uppercase tracking-wider text-brand-dark transition-opacity hover:opacity-90 disabled:opacity-40"
-                    >
-                      apply
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setMediaEditing(false); setMediaInput(""); }}
-                      className="text-xs text-brand-grey hover:text-white transition-colors"
-                    >
-                      cancel
-                    </button>
-                    {isMedia && (
-                      <button
-                        type="button"
-                        onClick={() => { saveBg(null); setMediaEditing(false); setMediaInput(""); }}
-                        className="ml-auto text-xs text-red-400/70 hover:text-red-400 transition-colors"
-                      >
-                        remove
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ) : isMedia ? (
-                <p className="truncate rounded-lg border border-brand-dark-gold/10 bg-brand-dark-gold/5 px-3 py-2 text-xs text-brand-grey/60">
-                  {currentMediaUrl}
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  <label className={`flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2 text-xs transition-colors ${uploadingMedia ? "opacity-50 cursor-not-allowed text-brand-grey/40" : "text-brand-grey/60 hover:text-brand-grey"}`}>
-                    {uploadingMedia ? "uploading..." : "choose file"}
-                    <input
-                      type="file"
-                      accept="image/*,video/*"
-                      disabled={uploadingMedia}
-                      onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadMedia(f); e.target.value = ""; }}
-                      className="hidden"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setMediaEditing(true)}
-                    disabled={uploadingMedia}
-                    className="rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2 text-xs text-brand-grey/50 hover:text-brand-grey transition-colors disabled:opacity-40"
-                  >
-                    paste URL
-                  </button>
-                  {mediaError && <p className="w-full text-xs text-red-400">{mediaError}</p>}
-                </div>
-              )}
+          </div>
+
+          {/* Media slideshow manager */}
+          <div className="mb-5 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="text-sm font-medium text-brand-pale-gold">
+                photos &amp; videos{mediaConfig.items.length > 0 ? ` (${mediaConfig.items.length})` : ""}
+              </h2>
+              {mediaConfigSaving && <span className="text-[10px] text-brand-grey">saving...</span>}
             </div>
+            <p className="mb-4 text-xs text-brand-grey">set a looping background slideshow — overrides the animated canvas theme for all visitors.</p>
+
+            {/* Item list */}
+            {mediaConfig.items.length > 0 && (
+              <div className="mb-3 space-y-2">
+                {mediaConfig.items.map((item, idx) => (
+                  <div key={item.id} className="flex items-center gap-2 rounded-lg border border-brand-dark-gold/15 bg-white/[0.025] p-2">
+                    <div className="h-11 w-16 flex-shrink-0 overflow-hidden rounded-md bg-white/5">
+                      {isVideoUrl(item.url)
+                        ? <div className="flex h-full w-full items-center justify-center text-[9px] uppercase tracking-wider text-brand-grey/40">video</div>
+                        : <img src={item.url} alt={item.filename} className="h-full w-full object-cover" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs text-white/80">{item.filename}</p>
+                      <p className="text-[10px] text-brand-grey/50">item {idx + 1}</p>
+                    </div>
+                    <div className="flex flex-shrink-0 items-center gap-0.5">
+                      <button type="button" onClick={() => moveItem(idx, -1)} disabled={idx === 0} className="flex h-6 w-6 items-center justify-center rounded text-brand-grey/50 transition-colors hover:text-white disabled:opacity-20" title="move up">↑</button>
+                      <button type="button" onClick={() => moveItem(idx, 1)} disabled={idx === mediaConfig.items.length - 1} className="flex h-6 w-6 items-center justify-center rounded text-brand-grey/50 transition-colors hover:text-white disabled:opacity-20" title="move down">↓</button>
+                      <button type="button" onClick={() => removeItem(idx)} className="flex h-6 w-6 items-center justify-center rounded text-brand-grey/40 transition-colors hover:text-red-400" title="remove">×</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Add controls */}
+            <label className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] py-2.5 text-xs transition-colors ${uploadingMedia ? "cursor-not-allowed text-brand-grey/40 opacity-60" : "text-brand-grey hover:border-brand-dark-gold/40 hover:text-white"}`}>
+              {uploadingMedia ? "uploading..." : "+ add photo or video"}
+              <input type="file" accept="image/*,video/*" disabled={uploadingMedia} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadMedia(f); e.target.value = ""; }} className="hidden" />
+            </label>
+
+            <div className="mt-3">
+              <p className="mb-1 text-[10px] text-brand-grey/50">or paste a url</p>
+              <input
+                type="url"
+                value={mediaUrlInput}
+                onChange={(e) => setMediaUrlInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") addMediaUrl(); }}
+                placeholder="image or youtube url..."
+                className="w-full rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-3 py-2 text-xs text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors"
+              />
+            </div>
+
+            {mediaError && <p className="mt-2 text-xs text-red-400">{mediaError}</p>}
+
+            {/* Settings — only when items exist */}
+            {mediaConfig.items.length > 0 && (
+              <div className="mt-4 space-y-3 border-t border-brand-dark-gold/10 pt-4">
+                {/* BW */}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-brand-grey">black &amp; white</span>
+                  <button
+                    type="button"
+                    onClick={() => applyMediaConfig({ ...mediaConfig, bw: !mediaConfig.bw })}
+                    className={`relative h-5 w-9 rounded-full transition-colors ${mediaConfig.bw ? "bg-brand-gold" : "bg-white/15"}`}
+                  >
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${mediaConfig.bw ? "translate-x-4" : "translate-x-0.5"}`} />
+                  </button>
+                </div>
+
+                {/* Opacity */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="text-xs text-brand-grey">opacity</span>
+                    <span className="text-xs text-brand-grey">{mediaConfig.opacity}%</span>
+                  </div>
+                  <input
+                    type="range" min={10} max={100} step={5}
+                    value={mediaConfig.opacity}
+                    onChange={(e) => setMediaConfig(c => ({ ...c, opacity: Number(e.target.value) }))}
+                    onMouseUp={(e) => applyMediaConfig({ ...mediaConfig, opacity: Number((e.target as HTMLInputElement).value) })}
+                    onTouchEnd={(e) => applyMediaConfig({ ...mediaConfig, opacity: Number((e.target as HTMLInputElement).value) })}
+                    className="w-full accent-brand-gold"
+                  />
+                </div>
+
+                {/* Transition */}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-brand-grey">transition</span>
+                  <select
+                    value={mediaConfig.transition}
+                    onChange={(e) => applyMediaConfig({ ...mediaConfig, transition: e.target.value as "crossfade" | "none" })}
+                    className="rounded-md border border-brand-dark-gold/20 bg-brand-dark px-2 py-1 text-xs text-white"
+                  >
+                    <option value="crossfade">crossfade</option>
+                    <option value="none">none</option>
+                  </select>
+                </div>
+
+                {/* Interval */}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-brand-grey">interval</span>
+                  <select
+                    value={mediaConfig.interval}
+                    onChange={(e) => applyMediaConfig({ ...mediaConfig, interval: Number(e.target.value) })}
+                    className="rounded-md border border-brand-dark-gold/20 bg-brand-dark px-2 py-1 text-xs text-white"
+                  >
+                    {[3, 5, 8, 10, 15, 30].map(s => <option key={s} value={s}>{s}s</option>)}
+                  </select>
+                </div>
+
+                {/* Reset */}
+                <button
+                  type="button"
+                  onClick={resetMedia}
+                  className="mt-1 w-full rounded-lg border border-red-400/25 py-2 text-xs text-red-400/60 transition-colors hover:border-red-400/50 hover:text-red-400"
+                >
+                  reset to default image
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Save / Reset */}

@@ -21,7 +21,7 @@ import { FaviconApplier } from "components/favicon-applier";
 import { SiteThemeProvider } from "components/site-theme-provider";
 import { getCart } from "lib/shopify";
 import { getSiteImagesData } from "lib/site-images-server";
-import { getServerSiteTheme, buildThemeCss, getServerAnnouncements, getServerDefaultBg } from "lib/theme-server";
+import { getServerSiteTheme, buildThemeCss, getServerAnnouncements, getServerDefaultBg, getServerMediaConfig } from "lib/theme-server";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -81,8 +81,11 @@ export default async function RootLayout({
   const themeCss = siteTheme ? buildThemeCss(siteTheme) : "";
   const announcementsData = await getServerAnnouncements().catch(() => null);
   const defaultBgRaw = await getServerDefaultBg().catch(() => null);
-  const defaultMediaUrl = defaultBgRaw?.startsWith("media:") ? defaultBgRaw.slice(6) : undefined;
-  const defaultBg = defaultMediaUrl ? undefined : (defaultBgRaw ?? undefined);
+  const mediaConfig = await getServerMediaConfig().catch(() => null);
+  // Legacy compat: old media:url format in site_default_bg
+  const legacyUrl = !mediaConfig && defaultBgRaw?.startsWith("media:") ? defaultBgRaw.slice(6) : undefined;
+  const resolvedMediaConfig = mediaConfig ?? (legacyUrl ? { items: [{ id: "legacy", url: legacyUrl, filename: "background" }], bw: false, opacity: 100, transition: "crossfade" as const, interval: 10 } : null);
+  const defaultBg = resolvedMediaConfig ? undefined : (defaultBgRaw ?? undefined);
 
   return (
     <html
@@ -145,7 +148,7 @@ export default async function RootLayout({
             <ColorModeApplier />
             <ProfileBackgroundApplier />
             <ThemeBackgroundCanvas defaultBg={defaultBg} />
-            <MediaBackground defaultMediaUrl={defaultMediaUrl} />
+            <MediaBackground config={resolvedMediaConfig} />
             <KonamiLightning />
             <div id="thunder-shake-root">
               {!isComingSoon && <AnnouncementBar initialAnnouncements={announcementsData?.announcements} rotationInterval={announcementsData?.rotationInterval} />}
