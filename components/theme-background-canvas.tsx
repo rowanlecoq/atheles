@@ -796,20 +796,38 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.fillStyle = div;
   ctx.fillRect(0, 0, w, h);
 
-  // Orange torch fires — left and right sides at mid-height
-  const torches: [number, number, number][] = [[0.06, 0.48, 0.32], [0.94, 0.48, 0.32]];
+  // Orange torch fires — inset from edges so they don't hug the border
+  const torches: [number, number, number][] = [[0.14, 0.46, 0.18], [0.86, 0.46, 0.18]];
   for (let i = 0; i < torches.length; i++) {
     const [tx, ty, tr] = torches[i]!;
-    const pulse = 1 + Math.sin(time * 1.6 + i * 2.1) * 0.18;
+    const pulse = 1 + Math.sin(time * 1.6 + i * 2.1) * 0.14;
     const r = Math.min(w, h) * tr * pulse;
-    const op = 0.26 + Math.sin(time * 1.2 + i * 1.4) * 0.08;
+    const op = 0.30 + Math.sin(time * 1.2 + i * 1.4) * 0.08;
     const gr = ctx.createRadialGradient(tx * w, ty * h, 0, tx * w, ty * h, r);
-    gr.addColorStop(0,   `rgba(255,148,22,${(op * 2.0).toFixed(4)})`);
-    gr.addColorStop(0.3, `rgba(235,92,8,${op.toFixed(4)})`);
-    gr.addColorStop(0.65,`rgba(185,45,0,${(op * 0.28).toFixed(4)})`);
+    gr.addColorStop(0,   `rgba(255,160,28,${(op * 2.2).toFixed(4)})`);
+    gr.addColorStop(0.35,`rgba(235,92,8,${op.toFixed(4)})`);
+    gr.addColorStop(0.7, `rgba(185,45,0,${(op * 0.22).toFixed(4)})`);
     gr.addColorStop(1,   `rgba(120,18,0,0)`);
     ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(tx * w - r, ty * h - r, r * 2, r * 2);
+  }
+
+  // Green serpent/poison mist — rises from lower-mid and corner areas
+  const greenSrcs: [number, number][] = [[0.12, 0.72], [0.50, 0.80], [0.88, 0.70]];
+  for (let g = 0; g < greenSrcs.length; g++) {
+    const [gx, gy] = greenSrcs[g]!;
+    const cycLen = 9 + g * 1.2;
+    const phase = (time / cycLen + g * 0.4) % 1.0;
+    const cloudY = gy * h - phase * h * 0.65;
+    const r2 = Math.min(w, h) * (0.14 + (g % 2) * 0.06) * (0.5 + phase * 0.7);
+    const gop = 0.14 * (1 - phase * 0.80);
+    if (gop < 0.005) continue;
+    const gr2 = ctx.createRadialGradient(gx * w, cloudY, 0, gx * w, cloudY, r2);
+    gr2.addColorStop(0,   `rgba(32,185,72,${(gop * 1.8).toFixed(4)})`);
+    gr2.addColorStop(0.4, `rgba(18,145,50,${gop.toFixed(4)})`);
+    gr2.addColorStop(1,   `rgba(0,80,20,0)`);
+    ctx.fillStyle = gr2;
+    ctx.fillRect(gx * w - r2, cloudY - r2, r2 * 2, r2 * 2);
   }
 
   // Warm orange altar fire from base — center bottom
@@ -958,14 +976,14 @@ function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
 
-  // Blurred bokeh orbs drifting slowly — inner screen, away from corners
+  // Blurred bokeh orbs — spread across all four quadrants
   const orbs: [number, number, number, number, number][] = [
-    [0.50, 0.44, 0.38, 0.040, 0.0],
-    [0.30, 0.30, 0.28, 0.055, 1.4],
-    [0.70, 0.52, 0.26, 0.048, 2.8],
-    [0.46, 0.68, 0.32, 0.062, 4.2],
-    [0.64, 0.26, 0.22, 0.058, 5.6],
-    [0.34, 0.62, 0.24, 0.042, 0.9],
+    [0.16, 0.18, 0.22, 0.038, 0.0],   // top-left
+    [0.84, 0.20, 0.20, 0.044, 1.6],   // top-right
+    [0.18, 0.72, 0.24, 0.052, 3.1],   // bottom-left
+    [0.82, 0.74, 0.22, 0.046, 4.7],   // bottom-right
+    [0.50, 0.44, 0.28, 0.034, 2.2],   // center
+    [0.38, 0.82, 0.18, 0.058, 5.8],   // bottom-center-left
   ];
   for (let i = 0; i < orbs.length; i++) {
     const [opx, opy, orr, ospd, ooff] = orbs[i]!;
