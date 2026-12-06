@@ -795,87 +795,58 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   atmP.addColorStop(1,   `rgba(${P[0]},${P[1]},${P[2]},0)`);
   ctx.fillStyle = atmP; ctx.fillRect(0, 0, w, h);
 
-  // Helper: draws a cauldron-style glow (green + orange layers) from any anchor point
-  function cauldronGlow(ax: number, ay: number, phase: number) {
-    const gPulse = 1 + Math.sin(time*0.9 + phase)*0.22;
-    const gOp = 0.32 + Math.sin(time*1.1 + phase)*0.10;
-    const gR = Math.min(w,h)*0.38*gPulse;
-    const gg = ctx.createRadialGradient(ax, ay, 0, ax, ay, gR);
-    gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gOp*1.6).toFixed(4)})`);
-    gg.addColorStop(0.3,  `rgba(${G[0]},${G[1]},${G[2]},${gOp.toFixed(4)})`);
-    gg.addColorStop(0.65, `rgba(${G[0]},${G[1]},${G[2]},${(gOp*0.20).toFixed(4)})`);
-    gg.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
-    ctx.fillStyle = gg; ctx.fillRect(0, 0, w, h);
+  // Center cauldron glow — green + orange, bigger
+  const gPulse = 1 + Math.sin(time*0.9)*0.22;
+  const gOp = 0.36 + Math.sin(time*1.1)*0.10;
+  const gR = Math.min(w,h)*0.52*gPulse;
+  const gg = ctx.createRadialGradient(w*0.5, h*1.05, 0, w*0.5, h*1.05, gR);
+  gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gOp*1.5).toFixed(4)})`);
+  gg.addColorStop(0.3,  `rgba(${G[0]},${G[1]},${G[2]},${gOp.toFixed(4)})`);
+  gg.addColorStop(0.65, `rgba(${G[0]},${G[1]},${G[2]},${(gOp*0.15).toFixed(4)})`);
+  gg.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
+  ctx.fillStyle = gg; ctx.fillRect(0, 0, w, h);
 
-    const oPulse = 1 + Math.sin(time*1.3 + phase + 1.5)*0.18;
-    const oOp = 0.22 + Math.sin(time*1.1 + phase + 0.8)*0.09;
-    const oR = Math.min(w,h)*0.28*oPulse;
-    const og = ctx.createRadialGradient(ax, ay, 0, ax, ay, oR);
-    og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oOp*1.8).toFixed(4)})`);
-    og.addColorStop(0.35, `rgba(${O[0]},${O[1]},${O[2]},${oOp.toFixed(4)})`);
-    og.addColorStop(0.7,  `rgba(${O[0]},${O[1]},${O[2]},${(oOp*0.15).toFixed(4)})`);
-    og.addColorStop(1,    `rgba(${O[0]},${O[1]},${O[2]},0)`);
-    ctx.fillStyle = og; ctx.fillRect(0, 0, w, h);
-  }
+  const oPulse = 1 + Math.sin(time*1.3 + 1.5)*0.18;
+  const oOp = 0.26 + Math.sin(time*1.1 + 0.8)*0.09;
+  const oR = Math.min(w,h)*0.38*oPulse;
+  const og = ctx.createRadialGradient(w*0.5, h*1.05, 0, w*0.5, h*1.05, oR);
+  og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oOp*1.8).toFixed(4)})`);
+  og.addColorStop(0.35, `rgba(${O[0]},${O[1]},${O[2]},${oOp.toFixed(4)})`);
+  og.addColorStop(0.7,  `rgba(${O[0]},${O[1]},${O[2]},${(oOp*0.12).toFixed(4)})`);
+  og.addColorStop(1,    `rgba(${O[0]},${O[1]},${O[2]},0)`);
+  ctx.fillStyle = og; ctx.fillRect(0, 0, w, h);
 
-  // Center cauldron at bottom
-  cauldronGlow(w*0.5, h*1.05, 0);
-  // Both bottom corners — same green+orange cauldron effect, different phase so they pulse independently
-  cauldronGlow(0,   h*1.02, 1.1);
-  cauldronGlow(w,   h*1.02, 2.3);
-
-  // Green glowing bubbles rising from cauldron — ring gradient gives hollow bubble look
-  const wispXs = [0.32,0.40,0.50,0.60,0.68,0.36,0.44,0.56,0.64,0.46,0.54,0.50];
-  for (let s = 0; s < 12; s++) {
-    const cycLen = 5.0 + s * 0.50;
-    const phase = (time / cycLen + s * 0.28) % 1.0;
-    const cloudY = h * (1.0 - phase * 1.12);
-    if (cloudY < -h * 0.12) continue;
-    const drift = Math.sin(time*0.14 + s*1.7 + phase*Math.PI*2) * w*0.045;
-    const sx = w * wispXs[s]! + drift;
-    // Bigger bubbles — more visible
-    const r = Math.min(w,h) * (0.045 + (s%4)*0.022) * (0.5 + phase*1.3);
-    const op = 0.65 * (1 - phase * 0.82);
-    if (op < 0.008) continue;
-    // Ring gradient — hollow center, bright ring edge → looks like a bubble
-    const gr = ctx.createRadialGradient(sx, cloudY, r*0.35, sx, cloudY, r);
-    gr.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
-    gr.addColorStop(0.55, `rgba(${G[0]},${G[1]},${G[2]},${(op*0.9).toFixed(4)})`);
-    gr.addColorStop(0.80, `rgba(${G[0]},${G[1]},${G[2]},${(op*1.6).toFixed(4)})`);
-    gr.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(sx - r, cloudY - r, r*2, r*2);
-  }
-
-  // Purple spell orbs — restored, more visible
+  // Purple spell orbs — 3 drifting blobs
   const spellOrbs: [number,number,number,number][] = [
-    [0.15,0.35,0.100,0.0],[0.82,0.28,0.085,1.8],
-    [0.25,0.65,0.078,3.4],[0.75,0.60,0.092,5.1],[0.50,0.22,0.070,2.7],
+    [0.15,0.38,0.09,0.0],[0.82,0.30,0.08,1.8],[0.50,0.20,0.07,2.7],
   ];
   for (let i = 0; i < spellOrbs.length; i++) {
     const [ox,oy,or_,off] = spellOrbs[i]!;
     const driftX = Math.sin(time*0.22+off)*w*0.030;
     const driftY = Math.cos(time*0.17+off)*h*0.025;
     const r = Math.min(w,h)*or_*(1+Math.sin(time*0.7+off)*0.22);
-    const op = 0.32 + Math.sin(time*0.55+off)*0.12;
+    const op = 0.30 + Math.sin(time*0.55+off)*0.10;
     const cx2 = ox*w+driftX, cy2 = oy*h+driftY;
     const gr = ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,r);
-    gr.addColorStop(0,    `rgba(${P[0]},${P[1]},${P[2]},${(op*2.2).toFixed(4)})`);
+    gr.addColorStop(0,    `rgba(${P[0]},${P[1]},${P[2]},${(op*2.0).toFixed(4)})`);
     gr.addColorStop(0.35, `rgba(${P[0]},${P[1]},${P[2]},${op.toFixed(4)})`);
     gr.addColorStop(1,    `rgba(${P[0]},${P[1]},${P[2]},0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(cx2-r, cy2-r, r*2, r*2);
   }
 
-  // Tiny spark dots — prune/plum colored (Halloween), plus green and orange
-  for (let b = 0; b < 40; b++) {
-    const bPhase = (time*1.2 + b*0.11) % 1.0;
-    const bx = w*(0.28+(b%20)*0.023) + Math.sin(time*0.32+b*1.1)*w*0.030;
-    const by = h*(1.02 - bPhase*0.90);
-    const br = 0.8 + (b%2)*0.6; // tiny
-    const bOp = 0.85 * (1 - bPhase);
+  // Many tiny bubbles rising — green and orange, cheap ctx.arc dots
+  for (let b = 0; b < 90; b++) {
+    const cycLen = 3.5 + (b % 7) * 0.45;
+    const phase = (time / cycLen + b * 0.137) % 1.0;
+    // Bubbles rise from cauldron center spread
+    const bx = w*(0.30 + (b % 25) * 0.016) + Math.sin(time*0.18 + b*1.3 + phase*5) * w*0.028;
+    const by = h*(1.02 - phase * 1.05);
+    if (by < -6) continue;
+    const br = 0.5 + (b % 4) * 0.4;   // 0.5–1.7px — tiny
+    const bOp = 0.9 * (1 - phase * 0.85);
     if (bOp < 0.03) continue;
-    const col = b%3 === 0 ? O : b%3 === 1 ? G : PR;
+    const col = b % 3 === 0 ? O : b % 3 === 1 ? G : PR;
     ctx.beginPath();
     ctx.arc(bx, by, br, 0, Math.PI*2);
     ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${bOp.toFixed(3)})`;
