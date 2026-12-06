@@ -978,71 +978,66 @@ function drawCloverGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 }
 
 function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Cold steel spotlight from top
-  const spotOp = 0.18 + Math.sin(time * 0.22) * 0.06;
-  const spot = ctx.createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.44, h * 0.70);
-  spot.addColorStop(0,    `rgba(230,235,248,${(spotOp * 1.5).toFixed(4)})`);
-  spot.addColorStop(0.25, `rgba(178,186,210,${spotOp.toFixed(4)})`);
-  spot.addColorStop(0.6,  `rgba(78,82,105,${(spotOp * 0.12).toFixed(4)})`);
-  spot.addColorStop(1,    `rgba(2,2,6,0)`);
-  ctx.fillStyle = spot; ctx.fillRect(0, 0, w, h);
-
-  // Deep vignette
+  // Vignette only — no spotlight blob
   const vig = ctx.createRadialGradient(w*0.5, h*0.38, Math.min(w,h)*0.15, w*0.5, h*0.5, Math.max(w,h)*0.75);
   vig.addColorStop(0,    `rgba(0,0,0,0)`);
-  vig.addColorStop(0.35, `rgba(0,0,0,0.38)`);
+  vig.addColorStop(0.32, `rgba(0,0,0,0.35)`);
   vig.addColorStop(1,    `rgba(0,0,0,0.92)`);
   ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
 
-  // Asteroid vortex — 5 rings orbiting at differential speeds (inner fastest)
-  // Rings grow from w*0.12 out to nearly full-screen so they swarm "all around"
   const RINGS = 5;
   const PER_RING = 16;
   const vcx = w * 0.50, vcy = h * 0.48;
 
+  // Returns [x,y] for a particle at a given time sample, with random noise baked in
+  function ppos(ring: number, p: number, t: number): [number, number] {
+    const idx = ring * PER_RING + p;
+    const rx = (0.12 + ring * 0.080) * w;
+    const ry = rx * 0.54;
+    const rotSpeed = 2.6 - ring * 0.38;
+    const dir = ring % 2 === 0 ? 1 : -1;
+    const baseAngle = (p / PER_RING) * Math.PI * 2 + ring * 0.42;
+    const angle = baseAngle + dir * t * rotSpeed;
+    // Random wandering layered on top of orbit — each particle unique
+    const nx = Math.sin(t * 0.72 + idx * 1.37) * w * 0.055
+             + Math.sin(t * 2.10 + idx * 2.71) * w * 0.025;
+    const ny = Math.cos(t * 0.95 + idx * 0.93) * h * 0.042
+             + Math.cos(t * 2.50 + idx * 3.14) * h * 0.018;
+    return [vcx + rx * Math.cos(angle) + nx, vcy + ry * Math.sin(angle) + ny];
+  }
+
   for (let ring = 0; ring < RINGS; ring++) {
-    const rx = (0.12 + ring * 0.080) * w;      // ellipse x radius
-    const ry = rx * 0.54;                        // squish → ellipse
-    const rotSpeed = 2.6 - ring * 0.38;         // inner spins faster
-    const dir = ring % 2 === 0 ? 1 : -1;        // alternate CW / CCW
+    const bright = 185 + ring * 8;
 
     for (let p = 0; p < PER_RING; p++) {
       const idx = ring * PER_RING + p;
-      const baseAngle = (p / PER_RING) * Math.PI * 2 + ring * 0.42; // offset each ring
-      const angle = baseAngle + dir * time * rotSpeed;
-
-      // Slight wobble in radius so they don't look perfectly mechanical
-      const wobble = 1 + Math.sin(time * 1.6 + idx * 0.41) * 0.07;
-      const px = vcx + rx * wobble * Math.cos(angle);
-      const py = vcy + ry * wobble * Math.sin(angle);
-
-      if (px < -20 || px > w + 20 || py < -20 || py > h + 20) continue;
+      const [px, py] = ppos(ring, p, time);
+      if (px < -30 || px > w + 30 || py < -30 || py > h + 30) continue;
 
       const size = 1.0 + ring * 0.55 + (p % 3) * 0.35;
-      const bright = 190 + ring * 8;
-      const op = 0.40 + ring * 0.08 + Math.sin(time * 2.2 + idx * 0.53) * 0.07;
+      const op = 0.42 + ring * 0.07 + Math.sin(time * 2.2 + idx * 0.53) * 0.07;
 
-      // Motion trail — 3 ghost dots behind the asteroid
-      for (let tr = 1; tr <= 3; tr++) {
-        const tAngle = angle - dir * tr * 0.09;
-        const tpx = vcx + rx * wobble * Math.cos(tAngle);
-        const tpy = vcy + ry * wobble * Math.sin(tAngle);
-        const tOp = op * (1 - tr * 0.28);
-        const tSz = size * (1 - tr * 0.20);
-        const tg = ctx.createRadialGradient(tpx, tpy, 0, tpx, tpy, tSz * 2.0);
-        tg.addColorStop(0, `rgba(${bright},${bright+4},${bright+14},${tOp.toFixed(3)})`);
-        tg.addColorStop(1, `rgba(${bright},${bright+4},${bright+14},0)`);
+      // Soft blurred trail — sample actual past positions so randomness is respected
+      const TRAIL = 7;
+      for (let tr = 1; tr <= TRAIL; tr++) {
+        const [tpx, tpy] = ppos(ring, p, time - tr * 0.055);
+        const tOp = op * 0.055 * (1 - tr / (TRAIL + 1)); // very low, fades fast
+        const tR = size * (4.0 + tr * 1.2);              // large → very blurred
+        const tg = ctx.createRadialGradient(tpx, tpy, 0, tpx, tpy, tR);
+        tg.addColorStop(0,   `rgba(${bright},${bright+4},${bright+16},${tOp.toFixed(4)})`);
+        tg.addColorStop(0.5, `rgba(${bright},${bright+4},${bright+16},${(tOp*0.3).toFixed(4)})`);
+        tg.addColorStop(1,   `rgba(${bright},${bright+4},${bright+16},0)`);
         ctx.fillStyle = tg;
-        ctx.fillRect(tpx - tSz*2, tpy - tSz*2, tSz*4, tSz*4);
+        ctx.fillRect(tpx - tR, tpy - tR, tR*2, tR*2);
       }
 
-      // Main asteroid dot
-      const mg = ctx.createRadialGradient(px, py, 0, px, py, size * 2.4);
-      mg.addColorStop(0,   `rgba(225,228,242,${op.toFixed(3)})`);
-      mg.addColorStop(0.4, `rgba(${bright},${bright+4},${bright+14},${(op*0.55).toFixed(3)})`);
+      // Main asteroid — sharp bright dot
+      const mg = ctx.createRadialGradient(px, py, 0, px, py, size * 1.8);
+      mg.addColorStop(0,   `rgba(235,238,252,${op.toFixed(3)})`);
+      mg.addColorStop(0.5, `rgba(${bright},${bright+4},${bright+16},${(op*0.5).toFixed(3)})`);
       mg.addColorStop(1,   `rgba(${bright-40},${bright-35},${bright-18},0)`);
       ctx.fillStyle = mg;
-      ctx.fillRect(px - size*2.4, py - size*2.4, size*4.8, size*4.8);
+      ctx.fillRect(px - size*1.8, py - size*1.8, size*3.6, size*3.6);
     }
   }
 }
