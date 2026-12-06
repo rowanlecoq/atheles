@@ -787,8 +787,16 @@ function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 }
 
 function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Deep purple sky — subtle, not dominant
-  const skyOp = 0.14 + Math.sin(time * 0.18) * 0.04;
+  // Dark vignette — makes it spooky, edges close in
+  const vign = ctx.createRadialGradient(w * 0.5, h * 0.42, Math.min(w,h) * 0.12, w * 0.5, h * 0.5, Math.max(w,h) * 0.80);
+  vign.addColorStop(0,    `rgba(0,0,0,0)`);
+  vign.addColorStop(0.35, `rgba(0,0,0,0.42)`);
+  vign.addColorStop(1,    `rgba(0,0,0,0.88)`);
+  ctx.fillStyle = vign;
+  ctx.fillRect(0, 0, w, h);
+
+  // Deep purple sky — subtle
+  const skyOp = 0.12 + Math.sin(time * 0.18) * 0.03;
   const sky = ctx.createRadialGradient(w * 0.5, 0, 0, w * 0.5, h * 0.5, h * 0.9);
   sky.addColorStop(0,   `rgba(90,20,165,${(skyOp * 1.4).toFixed(4)})`);
   sky.addColorStop(0.5, `rgba(55,10,110,${skyOp.toFixed(4)})`);
@@ -796,15 +804,25 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
-  // Neon green cauldron glow — bottom center, pulsing hard
+  // Green cauldron glow — bottom center
   const cauldPulse = 1 + Math.sin(time * 0.9) * 0.22;
-  const cauldOp = 0.38 + Math.sin(time * 1.1) * 0.12;
-  const cauld = ctx.createRadialGradient(w * 0.5, h * 1.05, 0, w * 0.5, h * 0.72, h * 0.55 * cauldPulse);
+  const cauldOp = 0.30 + Math.sin(time * 1.1) * 0.10;
+  const cauld = ctx.createRadialGradient(w * 0.5, h * 1.05, 0, w * 0.5, h * 0.78, h * 0.48 * cauldPulse);
   cauld.addColorStop(0,   `rgba(0,255,80,${(cauldOp * 1.6).toFixed(4)})`);
   cauld.addColorStop(0.25,`rgba(0,210,55,${cauldOp.toFixed(4)})`);
-  cauld.addColorStop(0.55,`rgba(0,140,30,${(cauldOp * 0.35).toFixed(4)})`);
+  cauld.addColorStop(0.55,`rgba(0,140,30,${(cauldOp * 0.30).toFixed(4)})`);
   cauld.addColorStop(1,   `rgba(0,60,10,0)`);
   ctx.fillStyle = cauld;
+  ctx.fillRect(0, 0, w, h);
+
+  // Orange cauldron fire — overlaid at base, pulsing out of phase with green
+  const fireOp = 0.22 + Math.sin(time * 1.3 + 1.5) * 0.10;
+  const fire = ctx.createRadialGradient(w * 0.5, h * 1.08, 0, w * 0.5, h * 0.82, h * 0.38 * (1 + Math.sin(time * 1.1 + 0.8) * 0.18));
+  fire.addColorStop(0,   `rgba(255,140,0,${(fireOp * 1.8).toFixed(4)})`);
+  fire.addColorStop(0.3, `rgba(220,80,0,${fireOp.toFixed(4)})`);
+  fire.addColorStop(0.65,`rgba(160,40,0,${(fireOp * 0.25).toFixed(4)})`);
+  fire.addColorStop(1,   `rgba(80,10,0,0)`);
+  ctx.fillStyle = fire;
   ctx.fillRect(0, 0, w, h);
 
   // Green witchy wisps rising from cauldron — 12 tendrils
