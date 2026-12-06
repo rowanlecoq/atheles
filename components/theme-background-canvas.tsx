@@ -795,26 +795,22 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   atmP.addColorStop(1,   `rgba(${P[0]},${P[1]},${P[2]},0)`);
   ctx.fillStyle = atmP; ctx.fillRect(0, 0, w, h);
 
-  // Center cauldron glow — green + orange, bigger
-  const gPulse = 1 + Math.sin(time*0.9)*0.22;
-  const gOp = 0.36 + Math.sin(time*1.1)*0.10;
-  const gR = Math.min(w,h)*0.52*gPulse;
-  const gg = ctx.createRadialGradient(w*0.5, h*1.05, 0, w*0.5, h*1.05, gR);
-  gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gOp*1.5).toFixed(4)})`);
-  gg.addColorStop(0.3,  `rgba(${G[0]},${G[1]},${G[2]},${gOp.toFixed(4)})`);
-  gg.addColorStop(0.65, `rgba(${G[0]},${G[1]},${G[2]},${(gOp*0.15).toFixed(4)})`);
+  // Ground mist: full-width linear fade rising from bottom — green then orange on top
+  const gOp = 0.42 + Math.sin(time*1.1)*0.10;
+  const gg = ctx.createLinearGradient(0, h, 0, h * 0.28);
+  gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gOp*1.4).toFixed(4)})`);
+  gg.addColorStop(0.35, `rgba(${G[0]},${G[1]},${G[2]},${gOp.toFixed(4)})`);
+  gg.addColorStop(0.72, `rgba(${G[0]},${G[1]},${G[2]},${(gOp*0.18).toFixed(4)})`);
   gg.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
-  ctx.fillStyle = gg; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = gg; ctx.fillRect(0, h * 0.28, w, h * 0.72);
 
-  const oPulse = 1 + Math.sin(time*1.3 + 1.5)*0.18;
-  const oOp = 0.26 + Math.sin(time*1.1 + 0.8)*0.09;
-  const oR = Math.min(w,h)*0.38*oPulse;
-  const og = ctx.createRadialGradient(w*0.5, h*1.05, 0, w*0.5, h*1.05, oR);
-  og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oOp*1.8).toFixed(4)})`);
-  og.addColorStop(0.35, `rgba(${O[0]},${O[1]},${O[2]},${oOp.toFixed(4)})`);
-  og.addColorStop(0.7,  `rgba(${O[0]},${O[1]},${O[2]},${(oOp*0.12).toFixed(4)})`);
+  const oOp = 0.30 + Math.sin(time*1.3 + 0.8)*0.09;
+  const og = ctx.createLinearGradient(0, h, 0, h * 0.52);
+  og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oOp*1.6).toFixed(4)})`);
+  og.addColorStop(0.4,  `rgba(${O[0]},${O[1]},${O[2]},${oOp.toFixed(4)})`);
+  og.addColorStop(0.8,  `rgba(${O[0]},${O[1]},${O[2]},${(oOp*0.10).toFixed(4)})`);
   og.addColorStop(1,    `rgba(${O[0]},${O[1]},${O[2]},0)`);
-  ctx.fillStyle = og; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = og; ctx.fillRect(0, h * 0.52, w, h * 0.48);
 
   // Purple spell orbs — 3 drifting blobs
   const spellOrbs: [number,number,number,number][] = [
