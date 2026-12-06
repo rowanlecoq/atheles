@@ -97,6 +97,8 @@ export default function AdminThemePage() {
   const [bgSaved, setBgSaved] = useState(false);
   const [mediaInput, setMediaInput] = useState("");
   const [mediaEditing, setMediaEditing] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [mediaError, setMediaError] = useState("");
 
   const isMedia = typeof defaultBg === "string" && defaultBg.startsWith("media:");
   const currentMediaUrl = isMedia ? defaultBg.slice(6) : "";
@@ -137,6 +139,28 @@ export default function AdminThemePage() {
     await saveBg(`media:${trimmed}`);
     setMediaEditing(false);
     setMediaInput("");
+  };
+
+  const uploadMedia = async (file: File) => {
+    if (file.size > 100 * 1024 * 1024) {
+      setMediaError("file must be under 100mb.");
+      setTimeout(() => setMediaError(""), 4000);
+      return;
+    }
+    setUploadingMedia(true);
+    setMediaError("");
+    try {
+      const ext = file.name.split(".").pop() || "mp4";
+      const blob = await upload(`bg-media-${Date.now()}.${ext}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/media/upload",
+      });
+      await saveBg(`media:${blob.url}`);
+    } catch (err) {
+      setMediaError(err instanceof Error ? err.message : "upload failed.");
+      setTimeout(() => setMediaError(""), 4000);
+    }
+    setUploadingMedia(false);
   };
 
   const saveLogoLayout = async (updated: SiteTheme) => {
@@ -604,13 +628,27 @@ export default function AdminThemePage() {
                   {currentMediaUrl}
                 </p>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setMediaEditing(true)}
-                  className="rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2 text-xs text-brand-grey/50 hover:text-brand-grey transition-colors"
-                >
-                  + add photo or video URL
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <label className={`flex cursor-pointer items-center gap-1.5 rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2 text-xs transition-colors ${uploadingMedia ? "opacity-50 cursor-not-allowed text-brand-grey/40" : "text-brand-grey/60 hover:text-brand-grey"}`}>
+                    {uploadingMedia ? "uploading..." : "choose file"}
+                    <input
+                      type="file"
+                      accept="image/*,video/*"
+                      disabled={uploadingMedia}
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadMedia(f); e.target.value = ""; }}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setMediaEditing(true)}
+                    disabled={uploadingMedia}
+                    className="rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2 text-xs text-brand-grey/50 hover:text-brand-grey transition-colors disabled:opacity-40"
+                  >
+                    paste URL
+                  </button>
+                  {mediaError && <p className="w-full text-xs text-red-400">{mediaError}</p>}
+                </div>
               )}
             </div>
           </div>
