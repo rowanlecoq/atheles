@@ -795,79 +795,37 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   atmP.addColorStop(1,   `rgba(${P[0]},${P[1]},${P[2]},0)`);
   ctx.fillStyle = atmP; ctx.fillRect(0, 0, w, h);
 
-  // Ground mist: full-width linear fade that breathes — two sin waves for organic pulse
-  const gBreath = 0.32 + Math.sin(time*0.60)*0.16 + Math.sin(time*1.40 + 1.1)*0.08;
-  const gg = ctx.createLinearGradient(0, h, 0, h * 0.26);
-  gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gBreath*1.5).toFixed(4)})`);
-  gg.addColorStop(0.32, `rgba(${G[0]},${G[1]},${G[2]},${gBreath.toFixed(4)})`);
-  gg.addColorStop(0.70, `rgba(${G[0]},${G[1]},${G[2]},${(gBreath*0.18).toFixed(4)})`);
-  gg.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
-  ctx.fillStyle = gg; ctx.fillRect(0, h * 0.26, w, h * 0.74);
+  // Ground mist: red, full-width, breathing with two overlapping sin waves
+  const R: [number,number,number] = [220, 20, 20];  // blood red
+  const breath1 = 0.32 + Math.sin(time*0.60)*0.16 + Math.sin(time*1.40 + 1.1)*0.08;
+  const mg = ctx.createLinearGradient(0, h, 0, h * 0.26);
+  mg.addColorStop(0,    `rgba(${R[0]},${R[1]},${R[2]},${(breath1*1.5).toFixed(4)})`);
+  mg.addColorStop(0.32, `rgba(${R[0]},${R[1]},${R[2]},${breath1.toFixed(4)})`);
+  mg.addColorStop(0.70, `rgba(${R[0]},${R[1]},${R[2]},${(breath1*0.18).toFixed(4)})`);
+  mg.addColorStop(1,    `rgba(${R[0]},${R[1]},${R[2]},0)`);
+  ctx.fillStyle = mg; ctx.fillRect(0, h * 0.26, w, h * 0.74);
 
-  const oBreath = 0.24 + Math.sin(time*0.80 + 0.8)*0.14 + Math.sin(time*1.70 + 2.3)*0.07;
-  const og = ctx.createLinearGradient(0, h, 0, h * 0.50);
-  og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oBreath*1.6).toFixed(4)})`);
-  og.addColorStop(0.38, `rgba(${O[0]},${O[1]},${O[2]},${oBreath.toFixed(4)})`);
-  og.addColorStop(0.80, `rgba(${O[0]},${O[1]},${O[2]},${(oBreath*0.10).toFixed(4)})`);
-  og.addColorStop(1,    `rgba(${O[0]},${O[1]},${O[2]},0)`);
-  ctx.fillStyle = og; ctx.fillRect(0, h * 0.50, w, h * 0.50);
+  const breath2 = 0.22 + Math.sin(time*0.80 + 0.8)*0.14 + Math.sin(time*1.70 + 2.3)*0.07;
+  const mg2 = ctx.createLinearGradient(0, h, 0, h * 0.50);
+  mg2.addColorStop(0,    `rgba(${R[0]},${R[1]},${R[2]},${(breath2*1.8).toFixed(4)})`);
+  mg2.addColorStop(0.38, `rgba(${R[0]},${R[1]},${R[2]},${breath2.toFixed(4)})`);
+  mg2.addColorStop(0.80, `rgba(${R[0]},${R[1]},${R[2]},${(breath2*0.10).toFixed(4)})`);
+  mg2.addColorStop(1,    `rgba(${R[0]},${R[1]},${R[2]},0)`);
+  ctx.fillStyle = mg2; ctx.fillRect(0, h * 0.50, w, h * 0.50);
 
-  // Glowing bubble rings rising through the mist — small radial, clipped to own box
-  for (let s = 0; s < 18; s++) {
-    const cycLen = 4.0 + s * 0.38;
-    const phase = (time / cycLen + s * 0.19) % 1.0;
-    const bY = h * (1.02 - phase * 1.10);
-    if (bY < -h * 0.10) continue;
-    const drift = Math.sin(time*0.12 + s*2.1 + phase*Math.PI*2) * w*0.040;
-    const bX = w * (0.28 + (s % 10) * 0.045) + drift;
-    const r = (6 + (s % 5) * 5) * (0.4 + phase * 0.9);   // 2–20px range
-    const op = 0.70 * (1 - phase * 0.80);
-    if (op < 0.015) continue;
-    const col = s % 2 === 0 ? G : O;
-    // Ring gradient: hollow center → bright edge → transparent
-    const gr = ctx.createRadialGradient(bX, bY, r * 0.30, bX, bY, r);
-    gr.addColorStop(0,    `rgba(${col[0]},${col[1]},${col[2]},0)`);
-    gr.addColorStop(0.55, `rgba(${col[0]},${col[1]},${col[2]},${(op*0.7).toFixed(4)})`);
-    gr.addColorStop(0.80, `rgba(${col[0]},${col[1]},${col[2]},${(op*1.4).toFixed(4)})`);
-    gr.addColorStop(1,    `rgba(${col[0]},${col[1]},${col[2]},0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(bX - r, bY - r, r * 2, r * 2);
-  }
-
-  // Purple spell orbs — 3 drifting blobs
-  const spellOrbs: [number,number,number,number][] = [
-    [0.15,0.38,0.09,0.0],[0.82,0.30,0.08,1.8],[0.50,0.20,0.07,2.7],
-  ];
-  for (let i = 0; i < spellOrbs.length; i++) {
-    const [ox,oy,or_,off] = spellOrbs[i]!;
-    const driftX = Math.sin(time*0.22+off)*w*0.030;
-    const driftY = Math.cos(time*0.17+off)*h*0.025;
-    const r = Math.min(w,h)*or_*(1+Math.sin(time*0.7+off)*0.22);
-    const op = 0.30 + Math.sin(time*0.55+off)*0.10;
-    const cx2 = ox*w+driftX, cy2 = oy*h+driftY;
-    const gr = ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,r);
-    gr.addColorStop(0,    `rgba(${P[0]},${P[1]},${P[2]},${(op*2.0).toFixed(4)})`);
-    gr.addColorStop(0.35, `rgba(${P[0]},${P[1]},${P[2]},${op.toFixed(4)})`);
-    gr.addColorStop(1,    `rgba(${P[0]},${P[1]},${P[2]},0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(cx2-r, cy2-r, r*2, r*2);
-  }
-
-  // Many tiny bubbles rising — green and orange, cheap ctx.arc dots
+  // Tiny purple spark dots rising through the mist
   for (let b = 0; b < 90; b++) {
     const cycLen = 3.5 + (b % 7) * 0.45;
     const phase = (time / cycLen + b * 0.137) % 1.0;
-    // Bubbles rise from cauldron center spread
     const bx = w*(0.30 + (b % 25) * 0.016) + Math.sin(time*0.18 + b*1.3 + phase*5) * w*0.028;
     const by = h*(1.02 - phase * 1.05);
     if (by < -6) continue;
-    const br = 0.5 + (b % 4) * 0.4;   // 0.5–1.7px — tiny
+    const br = 0.5 + (b % 4) * 0.4;
     const bOp = 0.9 * (1 - phase * 0.85);
     if (bOp < 0.03) continue;
-    const col = b % 3 === 0 ? O : b % 3 === 1 ? G : PR;
     ctx.beginPath();
     ctx.arc(bx, by, br, 0, Math.PI*2);
-    ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${bOp.toFixed(3)})`;
+    ctx.fillStyle = `rgba(${P[0]},${P[1]},${P[2]},${bOp.toFixed(3)})`;
     ctx.fill();
   }
 }
