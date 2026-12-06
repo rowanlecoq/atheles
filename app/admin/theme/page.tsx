@@ -171,6 +171,8 @@ export default function AdminThemePage() {
     setMediaConfig(cfg);
     saveMediaConfig(cfg);
     setMediaUrlInput("");
+    // Media overrides seasonal bg — clear it so the selector reflects reality
+    if (defaultBg !== null) saveBg(null);
   };
 
   const moveItem = (idx: number, dir: -1 | 1) => {
@@ -206,6 +208,8 @@ export default function AdminThemePage() {
       const cfg = { ...mediaConfigRef.current, items: [...mediaConfigRef.current.items, item] };
       setMediaConfig(cfg);
       saveMediaConfig(cfg);
+      // Media overrides seasonal bg — clear it so the selector reflects reality
+      if (defaultBg !== null) saveBg(null);
     } catch (err) {
       setMediaError(err instanceof Error ? err.message : "upload failed.");
       setTimeout(() => setMediaError(""), 4000);
@@ -610,7 +614,13 @@ export default function AdminThemePage() {
                   <button
                     key={String(opt.id)}
                     type="button"
-                    onClick={() => saveBg(opt.id)}
+                    onClick={() => {
+                      // If media is active, clear it so the seasonal bg can show
+                      if (mediaConfig.items.length > 0) {
+                        applyMediaConfig({ ...mediaConfigRef.current, items: [] });
+                      }
+                      saveBg(opt.id);
+                    }}
                     className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors ${active ? "bg-white/10 text-white" : "border border-brand-dark-gold/20 text-brand-grey hover:text-white"}`}
                   >
                     {opt.swatch
