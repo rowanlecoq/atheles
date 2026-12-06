@@ -179,13 +179,7 @@ const MOBILE_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSt
     [0.74, 0.60, 0.56, 0.58, 162,152,  0, 0.16, 0.42],
     [0.17, 0.72, 0.65, 0.58,   0,122, 28, 0.18, 0.42],
   ]},
-  blackfriday: { base: "#040404", radial: [
-    [0.50, 0.65, 1.20, 0.80,  95,100,110, 0.09, 0.26],
-    [0.50, 0.42, 0.80, 0.68, 130,135,145, 0.07, 0.22],
-    [0.26, 0.26, 0.60, 0.56,  60, 62, 70, 0.06, 0.20],
-    [0.74, 0.60, 0.56, 0.58,  80, 85, 95, 0.07, 0.22],
-    [0.50, 0.90, 0.98, 0.38,  45, 47, 52, 0.05, 0.18],
-  ]},
+  blackfriday: { base: "#040404", radial: [] },
 };
 
 const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LStop[]; sky?: LStop[] }> = {
@@ -277,13 +271,7 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
     [0.74, 0.60, 0.56, 0.58, 162,152,  0, 0.19, 0.42],
     [0.17, 0.72, 0.65, 0.58,   0,122, 28, 0.21, 0.42],
   ]},
-  blackfriday: { base: "#050505", radial: [
-    [0.50, 0.65, 1.20, 0.80, 100,105,115, 0.10, 0.28],
-    [0.50, 0.42, 0.80, 0.68, 140,145,155, 0.08, 0.24],
-    [0.26, 0.26, 0.60, 0.56,  65, 68, 75, 0.07, 0.22],
-    [0.74, 0.60, 0.56, 0.58,  85, 90,100, 0.08, 0.24],
-    [0.50, 0.90, 0.98, 0.38,  50, 52, 58, 0.06, 0.20],
-  ]},
+  blackfriday: { base: "#050505", radial: [] },
 };
 
 function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, theme: ThemeKey, lightMode: boolean) {
@@ -967,61 +955,53 @@ function drawCloverGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 }
 
 function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // No background blobs — pure asteroid particles
-  const RINGS = 6;
-  const PER = 18;
-  const vcx = w * 0.50, vcy = h * 0.46;
+  const TOTAL = 120;
 
-  // Position for particle i at time t.
-  // Uses w/h separately so outer rings actually reach screen edges.
-  // Chaos is moderate — enough to look alive but ring arcs stay visible (tornado shape).
-  function pos(i: number, t: number): [number, number] {
-    const ring = Math.floor(i / PER);
-    const p    = i % PER;
-    // Outer ring: rx ≈ 0.47w, ry ≈ 0.44h → nearly edge-to-edge
-    const baseRx = (0.06 + ring * 0.082) * w;
-    const baseRy = (0.06 + ring * 0.082) * h * 0.58;
-    const baseAngle = (p / PER) * Math.PI * 2 + ring * 0.44;
-    const rotSpeed  = (2.4 - ring * 0.32) * (ring % 2 === 0 ? 1 : -1);
-
-    // Moderate angle chaos — arcs stay coherent, motion looks natural not random
-    const aChaos = Math.sin(t * 0.43 + i * 1.37) * 0.28
-                 + Math.sin(t * 0.81 + i * 2.61) * 0.14;
-    const angle = baseAngle + t * rotSpeed + aChaos;
-
-    // Moderate radius chaos — 15% wobble
-    const rw = Math.sin(t * 0.52 + i * 1.73) * 0.15;
-    const rx = baseRx * (1 + rw);
-    const ry = baseRy * (1 + rw);
-
-    return [vcx + rx * Math.cos(angle), vcy + ry * Math.sin(angle)];
+  // Deterministic per-particle seed — unique starting pos, velocity, size for each
+  function seed(i: number, offset: number): number {
+    const v = Math.sin(i * 2.3917 + offset * 1.6183) * 43758.5453;
+    return v - Math.floor(v);
   }
 
-  const TOTAL = RINGS * PER;
+  function pos(i: number, t: number): [number, number] {
+    const sx = seed(i, 0) * w;          // random start x
+    const sy = seed(i, 1) * h;          // random start y
+    // Random direction angle, speed 30-120 px/s equiv at 30fps
+    const angle = seed(i, 2) * Math.PI * 2;
+    const spd = 30 + seed(i, 3) * 90;
+    const vx = Math.cos(angle) * spd;
+    const vy = Math.sin(angle) * spd;
+    // Linear drift, wrap around screen
+    const px = ((sx + vx * t) % w + w) % w;
+    const py = ((sy + vy * t) % h + h) % h;
+    return [px, py];
+  }
+
   for (let i = 0; i < TOTAL; i++) {
     const [px, py] = pos(i, time);
-    if (px < -6 || px > w + 6 || py < -6 || py > h + 6) continue;
 
-    const ring  = Math.floor(i / PER);
-    const size  = 0.8 + ring * 0.38 + (i % 3) * 0.22;
-    const bright = 198 + ring * 7;
-    const op    = 0.52 + ring * 0.05 + Math.sin(time * 1.8 + i * 0.7) * 0.07;
+    const size   = 0.6 + seed(i, 4) * 2.2;
+    const bright = 185 + Math.floor(seed(i, 5) * 55);
+    const op     = 0.45 + seed(i, 6) * 0.45;
 
-    // 4-step sharp trail — crisp dots, no gradients
-    for (let tr = 1; tr <= 4; tr++) {
-      const [tpx, tpy] = pos(i, time - tr * 0.048);
-      const tOp = op * (0.26 - tr * 0.055);
-      if (tOp < 0.01) continue;
+    // 5-step trail showing direction of motion
+    for (let tr = 1; tr <= 5; tr++) {
+      const [tpx, tpy] = pos(i, time - tr * 0.04);
+      const tOp = op * (0.28 - tr * 0.048);
+      if (tOp < 0.008) continue;
+      // Skip if trail wraps to wrong side of screen (avoid teleport streaks)
+      const dx = tpx - px, dy = tpy - py;
+      if (dx * dx + dy * dy > w * w * 0.1) continue;
       ctx.beginPath();
-      ctx.arc(tpx, tpy, Math.max(0.3, size * (1 - tr * 0.18)), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${bright},${bright+3},${bright+14},${tOp.toFixed(3)})`;
+      ctx.arc(tpx, tpy, Math.max(0.3, size * (1 - tr * 0.16)), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${bright},${bright+2},${bright+12},${tOp.toFixed(3)})`;
       ctx.fill();
     }
 
     // Main asteroid — crisp solid dot
     ctx.beginPath();
     ctx.arc(px, py, size, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(232,235,252,${op.toFixed(3)})`;
+    ctx.fillStyle = `rgba(${bright},${bright+2},${bright+12},${op.toFixed(3)})`;
     ctx.fill();
   }
 }
