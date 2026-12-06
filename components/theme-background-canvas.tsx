@@ -750,102 +750,113 @@ function drawHeartGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time
 }
 
 function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  const arcColors: [number, number, number][] = [
-    [218,58,58],[218,142,18],[208,208,0],[38,182,58],[18,138,208],[128,58,208],[212,58,172]
+  // Prismatic color washes — soft radial blobs drifting across the whole screen
+  const bands: [number, number, number, number, number][] = [
+    [218,  55,  75,  0.15, 0.30],
+    [218, 140,  20,  0.32, 0.68],
+    [200, 212,   0,  0.52, 0.20],
+    [ 38, 185,  60,  0.70, 0.72],
+    [ 18, 138, 210,  0.82, 0.35],
+    [128,  55, 210,  0.22, 0.78],
+    [215,  55, 175,  0.63, 0.52],
   ];
-  const baseY = h * 1.1;
-  const baseX = w * 0.5;
-
-  // Warm glow at arc horizon
-  const originOp = 0.10 + Math.sin(time * 0.45) * 0.030;
-  const origin = ctx.createRadialGradient(baseX, baseY, 0, baseX, h * 0.60, h * 0.68);
-  origin.addColorStop(0,   `rgba(255,230,180,${(originOp * 1.5).toFixed(4)})`);
-  origin.addColorStop(0.4, `rgba(220,180,120,${originOp.toFixed(4)})`);
-  origin.addColorStop(1,   `rgba(180,120,60,0)`);
-  ctx.fillStyle = origin;
-  ctx.fillRect(0, 0, w, h);
-
-  // Single rainbow — 7 color bands, wide strokes, gentle breathing
-  const startR = h * 0.58;
-  const drift  = Math.sin(time * 0.40) * w * 0.025;
-  ctx.lineWidth = 22;
-  for (let ci = 0; ci < arcColors.length; ci++) {
-    const r = startR + ci * 22;
-    const [cr, cg, cb] = arcColors[ci]!;
-    const op = Math.max(0, 0.130 + Math.sin(time * 0.70 + ci * 0.5) * 0.025);
-    ctx.beginPath();
-    ctx.arc(baseX + drift, baseY, r, Math.PI * 1.08, Math.PI * 1.92, false);
-    ctx.strokeStyle = `rgba(${cr},${cg},${cb},${op.toFixed(4)})`;
-    ctx.stroke();
+  for (let i = 0; i < bands.length; i++) {
+    const [cr, cg, cb, bx, by] = bands[i]!;
+    const driftX = Math.sin(time * 0.17 + i * 0.90) * w * 0.09;
+    const driftY = Math.cos(time * 0.13 + i * 1.10) * h * 0.07;
+    const cx = w * bx + driftX;
+    const cy = h * by + driftY;
+    const pulse = 1 + Math.sin(time * 0.32 + i * 0.70) * 0.14;
+    const radius = Math.min(w, h) * (0.52 + (i % 3) * 0.14) * pulse;
+    const op = 0.13 + Math.sin(time * 0.42 + i * 0.60) * 0.038;
+    const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    gr.addColorStop(0,   `rgba(${cr},${cg},${cb},${(op * 1.7).toFixed(4)})`);
+    gr.addColorStop(0.45,`rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, w, h);
   }
+  // Central white shine — prismatic light source
+  const shineOp = 0.09 + Math.sin(time * 0.48) * 0.030;
+  const shine = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.min(w, h) * 0.46);
+  shine.addColorStop(0,   `rgba(255,255,255,${(shineOp * 1.6).toFixed(4)})`);
+  shine.addColorStop(0.4, `rgba(240,240,255,${shineOp.toFixed(4)})`);
+  shine.addColorStop(1,   `rgba(200,200,255,0)`);
+  ctx.fillStyle = shine;
+  ctx.fillRect(0, 0, w, h);
 }
 
 function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Orange pumpkin glow — jack-o-lantern warmth
-  const pumpkinGlows: [number, number, number][] = [[0.22, 0.78, 0.22], [0.72, 0.82, 0.18], [0.50, 0.92, 0.26]];
-  for (let i = 0; i < pumpkinGlows.length; i++) {
-    const [px, py, pr] = pumpkinGlows[i]!;
-    const pulse = 1 + Math.sin(time * 1.1 + i * 1.6) * 0.14;
-    const r = Math.min(w, h) * pr * pulse;
-    const op = 0.18 + Math.sin(time * 0.78 + i * 1.3) * 0.06;
+  // Acid-green cauldron glow rising from bottom
+  const cauldronOp = 0.24 + Math.sin(time * 0.75) * 0.07;
+  const cauldron = ctx.createRadialGradient(w * 0.5, h * 1.02, 0, w * 0.5, h * 0.78, h * 0.65);
+  cauldron.addColorStop(0,   `rgba(0,255,100,${(cauldronOp * 1.9).toFixed(4)})`);
+  cauldron.addColorStop(0.3, `rgba(0,210,70,${cauldronOp.toFixed(4)})`);
+  cauldron.addColorStop(0.7, `rgba(0,145,42,${(cauldronOp * 0.35).toFixed(4)})`);
+  cauldron.addColorStop(1,   `rgba(0,80,20,0)`);
+  ctx.fillStyle = cauldron;
+  ctx.fillRect(0, 0, w, h);
+
+  // Hot-pink witch magic from top corners
+  const witchPts: [number, number][] = [[0.08, 0.06], [0.92, 0.06]];
+  for (let i = 0; i < 2; i++) {
+    const [px, py] = witchPts[i]!;
+    const pulse = 1 + Math.sin(time * 0.65 + i * 1.4) * 0.15;
+    const r = Math.min(w, h) * 0.44 * pulse;
+    const op = 0.15 + Math.sin(time * 0.52 + i * 1.9) * 0.055;
     const gr = ctx.createRadialGradient(px * w, py * h, 0, px * w, py * h, r);
-    gr.addColorStop(0,   `rgba(255,140,0,${(op * 1.6).toFixed(4)})`);
-    gr.addColorStop(0.4, `rgba(220,80,0,${op.toFixed(4)})`);
-    gr.addColorStop(1,   `rgba(140,30,0,0)`);
+    gr.addColorStop(0,   `rgba(255,0,180,${(op * 1.7).toFixed(4)})`);
+    gr.addColorStop(0.4, `rgba(220,0,145,${op.toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(140,0,85,0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, w, h);
   }
 
-  // Deep purple ambient from below
-  const ambOp = 0.18 + Math.sin(time * 0.30) * 0.05;
-  const amb = ctx.createRadialGradient(w * 0.5, h * 0.70, 0, w * 0.5, h * 0.70, h * 1.05);
-  amb.addColorStop(0,   `rgba(110,0,200,${(ambOp * 1.6).toFixed(4)})`);
-  amb.addColorStop(0.4, `rgba(70,0,150,${ambOp.toFixed(4)})`);
-  amb.addColorStop(1,   `rgba(25,0,70,0)`);
+  // Deep teal-purple ambient mid-screen
+  const ambOp = 0.14 + Math.sin(time * 0.28) * 0.04;
+  const amb = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, h * 0.80);
+  amb.addColorStop(0,   `rgba(60,0,160,${(ambOp * 1.5).toFixed(4)})`);
+  amb.addColorStop(0.5, `rgba(0,80,120,${ambOp.toFixed(4)})`);
+  amb.addColorStop(1,   `rgba(0,30,60,0)`);
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, w, h);
-  // 9 rising smoke volumes cycling from bottom to top
-  const sourceXs = [0.06, 0.18, 0.31, 0.44, 0.56, 0.68, 0.80, 0.90, 0.13];
+
+  // Rising vapor clouds — alternating acid-green and hot-pink
+  const vapColors: [number, number, number][] = [
+    [0, 235, 85], [255, 20, 165], [0, 210, 70], [220, 10, 145], [0, 250, 95], [255, 45, 175],
+  ];
+  const sourceXs = [0.14, 0.27, 0.42, 0.50, 0.62, 0.74, 0.34, 0.56, 0.21];
   for (let s = 0; s < 9; s++) {
     const sx = w * sourceXs[s]!;
-    const cycLen = 8.0 + s * 0.7;
-    const phase = (time / cycLen + s * 0.41) % 1.0;
-    const cloudY = h * (0.98 - phase * 1.08);
+    const cycLen = 7.0 + s * 0.75;
+    const phase = (time / cycLen + s * 0.38) % 1.0;
+    const cloudY = h * (0.94 - phase * 1.08);
     if (cloudY < -h * 0.15) continue;
-    const r = Math.min(w, h) * (0.08 + (s % 3) * 0.04) * (0.4 + phase * 0.9);
-    const op = 0.13 * (1 - phase * 0.88);
+    const r = Math.min(w, h) * (0.075 + (s % 3) * 0.038) * (0.32 + phase * 0.95);
+    const op = 0.16 * (1 - phase * 0.86);
     if (op < 0.004) continue;
-    const driftX = Math.sin(time * 0.15 + s * 1.1 + phase * Math.PI) * w * 0.065;
+    const driftX = Math.sin(time * 0.13 + s * 1.2 + phase * Math.PI) * w * 0.055;
+    const [cr, cg, cb] = vapColors[s % vapColors.length]!;
     const gr = ctx.createRadialGradient(sx + driftX, cloudY, 0, sx + driftX, cloudY, r);
-    gr.addColorStop(0,   `rgba(175,30,255,${(op * 1.5).toFixed(4)})`);
-    gr.addColorStop(0.4, `rgba(110,0,210,${op.toFixed(4)})`);
-    gr.addColorStop(0.8, `rgba(55,0,135,${(op * 0.4).toFixed(4)})`);
-    gr.addColorStop(1,   `rgba(20,0,70,0)`);
+    gr.addColorStop(0,   `rgba(${cr},${cg},${cb},${(op * 1.6).toFixed(4)})`);
+    gr.addColorStop(0.4, `rgba(${cr},${cg},${cb},${op.toFixed(4)})`);
+    gr.addColorStop(1,   `rgba(${cr},${cg},${cb},0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(sx + driftX - r, cloudY - r, r * 2, r * 2);
   }
-  // Thin incense tendrils curling upward from base
-  for (let t = 0; t < 6; t++) {
-    const sx = w * (0.09 + t * 0.165);
-    const ph = time * 0.22 + t * 1.618;
-    ctx.save();
-    ctx.lineWidth = 1.5 + (t % 2);
-    ctx.lineCap = "round";
-    const steps = 18;
+
+  // Bubbles rising from cauldron
+  for (let b = 0; b < 10; b++) {
+    const bPhase = (time * 0.45 + b * 0.33) % 1.0;
+    const bx = w * (0.36 + (b % 6) * 0.055) + Math.sin(time * 0.28 + b) * w * 0.018;
+    const by = h * (0.96 - bPhase * 0.28);
+    const br = 2.5 + (b % 3) * 1.5;
+    const bOp = 0.45 * (1 - bPhase);
+    if (bOp < 0.03) continue;
     ctx.beginPath();
-    ctx.moveTo(sx, h * 0.97);
-    for (let j = 1; j <= steps; j++) {
-      const frac = j / steps;
-      const curl = Math.sin(ph + frac * Math.PI * 2.8) * w * 0.042 * frac;
-      ctx.lineTo(sx + curl, h * (0.97 - frac * 0.82));
-    }
-    const sg = ctx.createLinearGradient(sx, h * 0.97, sx, h * 0.15);
-    sg.addColorStop(0,   `rgba(210,80,255,0.16)`);
-    sg.addColorStop(0.4, `rgba(150,20,230,0.08)`);
-    sg.addColorStop(1,   `rgba(80,0,170,0)`);
-    ctx.strokeStyle = sg;
-    ctx.stroke();
-    ctx.restore();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,255,100,${bOp.toFixed(3)})`;
+    ctx.fill();
   }
 }
 
@@ -921,34 +932,83 @@ function drawCloverGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 }
 
 function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Dramatic spotlight from above — cold silver beam
-  const spotOp = 0.20 + Math.sin(time * 0.35) * 0.07;
-  const spot = ctx.createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.42, h * 0.80);
-  spot.addColorStop(0,    `rgba(215,220,228,${(spotOp * 1.4).toFixed(4)})`);
-  spot.addColorStop(0.3,  `rgba(160,165,175,${spotOp.toFixed(4)})`);
-  spot.addColorStop(0.65, `rgba(80,85,95,${(spotOp * 0.28).toFixed(4)})`);
-  spot.addColorStop(1,    `rgba(10,10,15,0)`);
+  // Dramatic silver spotlight from above
+  const spotOp = 0.24 + Math.sin(time * 0.26) * 0.07;
+  const spot = ctx.createRadialGradient(w * 0.5, -h * 0.12, 0, w * 0.5, h * 0.36, h * 0.78);
+  spot.addColorStop(0,    `rgba(235,238,245,${(spotOp * 1.5).toFixed(4)})`);
+  spot.addColorStop(0.22, `rgba(185,192,205,${spotOp.toFixed(4)})`);
+  spot.addColorStop(0.58, `rgba(88,92,105,${(spotOp * 0.22).toFixed(4)})`);
+  spot.addColorStop(1,    `rgba(8,8,12,0)`);
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, w, h);
 
-  // Deep vignette — darkness closes in from edges
-  const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+  // Deep vignette — darkness from edges
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.40, Math.min(w, h) * 0.20, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
   vig.addColorStop(0,    `rgba(0,0,0,0)`);
-  vig.addColorStop(0.52, `rgba(0,0,0,0.20)`);
-  vig.addColorStop(1,    `rgba(0,0,0,0.70)`);
+  vig.addColorStop(0.42, `rgba(0,0,0,0.28)`);
+  vig.addColorStop(1,    `rgba(0,0,0,0.80)`);
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
 
-  // 3 silver shimmer bands — horizontal sweeping light
+  // Gold warmth at bottom — the prize below
+  const goldOp = 0.13 + Math.sin(time * 0.38) * 0.045;
+  const goldGr = ctx.createRadialGradient(w * 0.5, h * 1.08, 0, w * 0.5, h * 0.76, h * 0.58);
+  goldGr.addColorStop(0,   `rgba(255,215,0,${(goldOp * 1.7).toFixed(4)})`);
+  goldGr.addColorStop(0.4, `rgba(205,162,0,${goldOp.toFixed(4)})`);
+  goldGr.addColorStop(1,   `rgba(140,100,0,0)`);
+  ctx.fillStyle = goldGr;
+  ctx.fillRect(0, 0, w, h);
+
+  // Diagonal light streaks — sweeping display beams
+  const streakDefs: [number, number][] = [[0.22, 0.68], [0.50, 1.00], [0.78, 0.60]];
+  for (let i = 0; i < streakDefs.length; i++) {
+    const [topX, botX] = streakDefs[i]!;
+    const drift = Math.sin(time * 0.16 + i * 1.5) * w * 0.035;
+    const op = 0.040 + Math.sin(time * 0.28 + i * 0.95) * 0.018;
+    const bw = w * 0.035;
+    const sg = ctx.createLinearGradient(topX * w, 0, botX * w, h);
+    sg.addColorStop(0,   `rgba(225,230,240,0)`);
+    sg.addColorStop(0.25,`rgba(225,230,240,${op.toFixed(4)})`);
+    sg.addColorStop(0.75,`rgba(225,230,240,${op.toFixed(4)})`);
+    sg.addColorStop(1,   `rgba(225,230,240,0)`);
+    ctx.save();
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.moveTo(topX * w + drift - bw, 0);
+    ctx.lineTo(topX * w + drift + bw, 0);
+    ctx.lineTo(botX * w + drift + bw * 2.2, h);
+    ctx.lineTo(botX * w + drift - bw * 2.2, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Shimmer sparkles — scattered glints
+  for (let p = 0; p < 14; p++) {
+    const px = w * (0.08 + (p * 0.071) % 0.86);
+    const py = h * (0.12 + ((p * 0.139) % 0.72));
+    const twinkle = Math.sin(time * 1.9 + p * 1.618);
+    const pOp = Math.max(0, twinkle) * 0.40;
+    if (pOp < 0.025) continue;
+    const pr = 1.5 + Math.abs(twinkle) * 1.8;
+    const pg = ctx.createRadialGradient(px, py, 0, px, py, pr * 3.5);
+    pg.addColorStop(0,   `rgba(255,250,225,${pOp.toFixed(4)})`);
+    pg.addColorStop(0.3, `rgba(220,218,185,${(pOp * 0.5).toFixed(4)})`);
+    pg.addColorStop(1,   `rgba(200,195,160,0)`);
+    ctx.fillStyle = pg;
+    ctx.fillRect(px - pr * 3.5, py - pr * 3.5, pr * 7, pr * 7);
+  }
+
+  // Horizontal silver shimmer bands
   for (let i = 0; i < 3; i++) {
-    const bandY = h * (0.26 + i * 0.24) + Math.sin(time * 0.22 + i * 1.4) * h * 0.04;
-    const bandOp = 0.07 + Math.sin(time * 0.55 + i * 1.1) * 0.030;
-    const band = ctx.createLinearGradient(0, bandY - h * 0.06, 0, bandY + h * 0.06);
-    band.addColorStop(0,   `rgba(200,210,220,0)`);
-    band.addColorStop(0.5, `rgba(200,210,220,${bandOp.toFixed(4)})`);
-    band.addColorStop(1,   `rgba(200,210,220,0)`);
+    const bandY = h * (0.27 + i * 0.23) + Math.sin(time * 0.19 + i * 1.3) * h * 0.035;
+    const bandOp = 0.065 + Math.sin(time * 0.42 + i * 1.0) * 0.028;
+    const band = ctx.createLinearGradient(0, bandY - h * 0.055, 0, bandY + h * 0.055);
+    band.addColorStop(0,   `rgba(210,218,228,0)`);
+    band.addColorStop(0.5, `rgba(210,218,228,${bandOp.toFixed(4)})`);
+    band.addColorStop(1,   `rgba(210,218,228,0)`);
     ctx.fillStyle = band;
-    ctx.fillRect(0, bandY - h * 0.06, w, h * 0.12);
+    ctx.fillRect(0, bandY - h * 0.055, w, h * 0.11);
   }
 }
 
