@@ -793,33 +793,19 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   const P: [number,number,number]  = [140, 20, 220];  // purple (spell orbs)
   const PR: [number,number,number] = [140, 15, 70];   // prune/plum (tiny spark dots)
 
-  // Dark vignette
-  const vign = ctx.createRadialGradient(w*0.5, h*0.42, Math.min(w,h)*0.10, w*0.5, h*0.5, Math.max(w,h)*0.80);
+  // Heavy vignette — Halloween night darkness, lights only where the glows are
+  const vign = ctx.createRadialGradient(w*0.5, h*0.42, Math.min(w,h)*0.08, w*0.5, h*0.5, Math.max(w,h)*0.75);
   vign.addColorStop(0,    `rgba(0,0,0,0)`);
-  vign.addColorStop(0.35, `rgba(0,0,0,0.32)`);
-  vign.addColorStop(1,    `rgba(0,0,0,0.80)`);
+  vign.addColorStop(0.28, `rgba(0,0,0,0.55)`);
+  vign.addColorStop(1,    `rgba(0,0,0,0.94)`);
   ctx.fillStyle = vign; ctx.fillRect(0, 0, w, h);
 
-  // Full-screen purple atmosphere — restored and visible
+  // Subtle purple tint — just enough to colour the darkness, not overpower
   const atmP = ctx.createRadialGradient(w*0.5, h*0.3, 0, w*0.5, h*0.5, Math.max(w,h)*0.85);
-  atmP.addColorStop(0,   `rgba(${P[0]},${P[1]},${P[2]},0.18)`);
-  atmP.addColorStop(0.5, `rgba(${P[0]},${P[1]},${P[2]},0.09)`);
+  atmP.addColorStop(0,   `rgba(${P[0]},${P[1]},${P[2]},0.10)`);
+  atmP.addColorStop(0.5, `rgba(${P[0]},${P[1]},${P[2]},0.04)`);
   atmP.addColorStop(1,   `rgba(${P[0]},${P[1]},${P[2]},0)`);
   ctx.fillStyle = atmP; ctx.fillRect(0, 0, w, h);
-
-  // Full-screen green atmosphere
-  const atmG = ctx.createRadialGradient(w*0.5, h*0.5, 0, w*0.5, h*0.5, Math.max(w,h)*0.80);
-  atmG.addColorStop(0,   `rgba(${G[0]},${G[1]},${G[2]},0.09)`);
-  atmG.addColorStop(0.6, `rgba(${G[0]},${G[1]},${G[2]},0.04)`);
-  atmG.addColorStop(1,   `rgba(${G[0]},${G[1]},${G[2]},0)`);
-  ctx.fillStyle = atmG; ctx.fillRect(0, 0, w, h);
-
-  // Full-screen orange atmosphere
-  const atmO = ctx.createRadialGradient(w*0.5, h*0.5, 0, w*0.5, h*0.5, Math.max(w,h)*0.80);
-  atmO.addColorStop(0,   `rgba(${O[0]},${O[1]},${O[2]},0.07)`);
-  atmO.addColorStop(0.6, `rgba(${O[0]},${O[1]},${O[2]},0.03)`);
-  atmO.addColorStop(1,   `rgba(${O[0]},${O[1]},${O[2]},0)`);
-  ctx.fillStyle = atmO; ctx.fillRect(0, 0, w, h);
 
   // Helper: draws a cauldron-style glow (green + orange layers) from any anchor point
   function cauldronGlow(ax: number, ay: number, phase: number) {
@@ -850,22 +836,25 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   cauldronGlow(0,   h*1.02, 1.1);
   cauldronGlow(w,   h*1.02, 2.3);
 
-  // Green witchy wisps
-  const wispXs = [0.30,0.40,0.50,0.60,0.70,0.36,0.44,0.56,0.64,0.46,0.54,0.50];
+  // Green glowing bubbles rising from cauldron — ring gradient gives hollow bubble look
+  const wispXs = [0.32,0.40,0.50,0.60,0.68,0.36,0.44,0.56,0.64,0.46,0.54,0.50];
   for (let s = 0; s < 12; s++) {
-    const cycLen = 5.5 + s * 0.55;
+    const cycLen = 5.0 + s * 0.50;
     const phase = (time / cycLen + s * 0.28) % 1.0;
-    const cloudY = h * (1.0 - phase * 1.15);
-    if (cloudY < -h * 0.15) continue;
-    const drift = Math.sin(time*0.14 + s*1.7 + phase*Math.PI*2) * w*0.055;
+    const cloudY = h * (1.0 - phase * 1.12);
+    if (cloudY < -h * 0.12) continue;
+    const drift = Math.sin(time*0.14 + s*1.7 + phase*Math.PI*2) * w*0.045;
     const sx = w * wispXs[s]! + drift;
-    const r = Math.min(w,h) * (0.055 + (s%4)*0.028) * (0.3 + phase*1.1);
-    const op = 0.36 * (1 - phase * 0.88);
-    if (op < 0.005) continue;
-    const gr = ctx.createRadialGradient(sx, cloudY, 0, sx, cloudY, r);
-    gr.addColorStop(0,   `rgba(${G[0]},${G[1]},${G[2]},${(op*2.0).toFixed(4)})`);
-    gr.addColorStop(0.4, `rgba(${G[0]},${G[1]},${G[2]},${op.toFixed(4)})`);
-    gr.addColorStop(1,   `rgba(${G[0]},${G[1]},${G[2]},0)`);
+    // Bigger bubbles — more visible
+    const r = Math.min(w,h) * (0.045 + (s%4)*0.022) * (0.5 + phase*1.3);
+    const op = 0.65 * (1 - phase * 0.82);
+    if (op < 0.008) continue;
+    // Ring gradient — hollow center, bright ring edge → looks like a bubble
+    const gr = ctx.createRadialGradient(sx, cloudY, r*0.35, sx, cloudY, r);
+    gr.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
+    gr.addColorStop(0.55, `rgba(${G[0]},${G[1]},${G[2]},${(op*0.9).toFixed(4)})`);
+    gr.addColorStop(0.80, `rgba(${G[0]},${G[1]},${G[2]},${(op*1.6).toFixed(4)})`);
+    gr.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(sx - r, cloudY - r, r*2, r*2);
   }
