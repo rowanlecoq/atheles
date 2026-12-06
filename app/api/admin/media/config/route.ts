@@ -22,6 +22,6 @@ export async function POST(request: Request) {
   const body = await request.json() as { config: MediaConfig };
   const err = await writeMetafield("site_bg_media", body.config);
   if (err) return NextResponse.json({ error: err }, { status: 500 });
-  revalidateTag("site-bg-media");
+  revalidateTag("site-bg-media", "seconds");
   return NextResponse.json({ success: true });
 }
