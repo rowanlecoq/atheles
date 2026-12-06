@@ -979,64 +979,71 @@ function drawCloverGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 
 function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
   // Cold steel spotlight from top
-  const spotOp = 0.22 + Math.sin(time * 0.22) * 0.07;
-  const spot = ctx.createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.42, h * 0.68);
+  const spotOp = 0.18 + Math.sin(time * 0.22) * 0.06;
+  const spot = ctx.createRadialGradient(w * 0.5, -h * 0.08, 0, w * 0.5, h * 0.44, h * 0.70);
   spot.addColorStop(0,    `rgba(230,235,248,${(spotOp * 1.5).toFixed(4)})`);
   spot.addColorStop(0.25, `rgba(178,186,210,${spotOp.toFixed(4)})`);
-  spot.addColorStop(0.6,  `rgba(78,82,105,${(spotOp * 0.14).toFixed(4)})`);
+  spot.addColorStop(0.6,  `rgba(78,82,105,${(spotOp * 0.12).toFixed(4)})`);
   spot.addColorStop(1,    `rgba(2,2,6,0)`);
-  ctx.fillStyle = spot;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = spot; ctx.fillRect(0, 0, w, h);
 
-  // Deep vignette from all edges
-  const vig = ctx.createRadialGradient(w * 0.5, h * 0.38, Math.min(w, h) * 0.17, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+  // Deep vignette
+  const vig = ctx.createRadialGradient(w*0.5, h*0.38, Math.min(w,h)*0.15, w*0.5, h*0.5, Math.max(w,h)*0.75);
   vig.addColorStop(0,    `rgba(0,0,0,0)`);
-  vig.addColorStop(0.38, `rgba(0,0,0,0.36)`);
+  vig.addColorStop(0.35, `rgba(0,0,0,0.38)`);
   vig.addColorStop(1,    `rgba(0,0,0,0.92)`);
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, w, h);
 
-  // Blurred bokeh orbs — spread across all four quadrants
-  const orbs: [number, number, number, number, number][] = [
-    [0.16, 0.18, 0.22, 0.038, 0.0],   // top-left
-    [0.84, 0.20, 0.20, 0.044, 1.6],   // top-right
-    [0.18, 0.72, 0.24, 0.052, 3.1],   // bottom-left
-    [0.82, 0.74, 0.22, 0.046, 4.7],   // bottom-right
-    [0.50, 0.44, 0.28, 0.034, 2.2],   // center
-    [0.38, 0.82, 0.18, 0.058, 5.8],   // bottom-center-left
-  ];
-  for (let i = 0; i < orbs.length; i++) {
-    const [opx, opy, orr, ospd, ooff] = orbs[i]!;
-    const driftX = Math.sin(time * ospd + ooff) * w * 0.038;
-    const driftY = Math.cos(time * ospd * 0.7 + ooff) * h * 0.028;
-    const cx = opx * w + driftX, cy = opy * h + driftY;
-    const r = Math.min(w, h) * orr;
-    const op = 0.062 + Math.sin(time * 0.22 + ooff) * 0.026;
-    const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    gr.addColorStop(0,   `rgba(210,218,238,${(op * 2.2).toFixed(4)})`);
-    gr.addColorStop(0.3, `rgba(178,188,215,${op.toFixed(4)})`);
-    gr.addColorStop(1,   `rgba(118,128,162,0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, w, h);
-  }
+  // Asteroid vortex — 5 rings orbiting at differential speeds (inner fastest)
+  // Rings grow from w*0.12 out to nearly full-screen so they swarm "all around"
+  const RINGS = 5;
+  const PER_RING = 16;
+  const vcx = w * 0.50, vcy = h * 0.48;
 
-  // Faint silver dust drifting downward
-  for (let p = 0; p < 25; p++) {
-    const driftSpeed = 0.018 + (p % 5) * 0.006;
-    const phase = (time * driftSpeed + p * 0.137) % 1.0;
-    const px = w * ((p * 0.071 + Math.sin(p * 2.3) * 0.09 + 0.04) % 0.93);
-    const py = phase * h * 1.1 - h * 0.05;
-    if (py < -15 || py > h + 15) continue;
-    const twinkle = Math.sin(time * 1.8 + p * 1.618);
-    const pOp = 0.11 + twinkle * 0.07;
-    if (pOp < 0.03) continue;
-    const pr = 1.5 + (p % 3) * 1.0;
-    const pg = ctx.createRadialGradient(px, py, 0, px, py, pr * 2.5);
-    pg.addColorStop(0,   `rgba(222,226,242,${pOp.toFixed(3)})`);
-    pg.addColorStop(0.5, `rgba(180,188,210,${(pOp * 0.4).toFixed(3)})`);
-    pg.addColorStop(1,   `rgba(140,148,182,0)`);
-    ctx.fillStyle = pg;
-    ctx.fillRect(px - pr * 2.5, py - pr * 2.5, pr * 5, pr * 5);
+  for (let ring = 0; ring < RINGS; ring++) {
+    const rx = (0.12 + ring * 0.080) * w;      // ellipse x radius
+    const ry = rx * 0.54;                        // squish → ellipse
+    const rotSpeed = 2.6 - ring * 0.38;         // inner spins faster
+    const dir = ring % 2 === 0 ? 1 : -1;        // alternate CW / CCW
+
+    for (let p = 0; p < PER_RING; p++) {
+      const idx = ring * PER_RING + p;
+      const baseAngle = (p / PER_RING) * Math.PI * 2 + ring * 0.42; // offset each ring
+      const angle = baseAngle + dir * time * rotSpeed;
+
+      // Slight wobble in radius so they don't look perfectly mechanical
+      const wobble = 1 + Math.sin(time * 1.6 + idx * 0.41) * 0.07;
+      const px = vcx + rx * wobble * Math.cos(angle);
+      const py = vcy + ry * wobble * Math.sin(angle);
+
+      if (px < -20 || px > w + 20 || py < -20 || py > h + 20) continue;
+
+      const size = 1.0 + ring * 0.55 + (p % 3) * 0.35;
+      const bright = 190 + ring * 8;
+      const op = 0.40 + ring * 0.08 + Math.sin(time * 2.2 + idx * 0.53) * 0.07;
+
+      // Motion trail — 3 ghost dots behind the asteroid
+      for (let tr = 1; tr <= 3; tr++) {
+        const tAngle = angle - dir * tr * 0.09;
+        const tpx = vcx + rx * wobble * Math.cos(tAngle);
+        const tpy = vcy + ry * wobble * Math.sin(tAngle);
+        const tOp = op * (1 - tr * 0.28);
+        const tSz = size * (1 - tr * 0.20);
+        const tg = ctx.createRadialGradient(tpx, tpy, 0, tpx, tpy, tSz * 2.0);
+        tg.addColorStop(0, `rgba(${bright},${bright+4},${bright+14},${tOp.toFixed(3)})`);
+        tg.addColorStop(1, `rgba(${bright},${bright+4},${bright+14},0)`);
+        ctx.fillStyle = tg;
+        ctx.fillRect(tpx - tSz*2, tpy - tSz*2, tSz*4, tSz*4);
+      }
+
+      // Main asteroid dot
+      const mg = ctx.createRadialGradient(px, py, 0, px, py, size * 2.4);
+      mg.addColorStop(0,   `rgba(225,228,242,${op.toFixed(3)})`);
+      mg.addColorStop(0.4, `rgba(${bright},${bright+4},${bright+14},${(op*0.55).toFixed(3)})`);
+      mg.addColorStop(1,   `rgba(${bright-40},${bright-35},${bright-18},0)`);
+      ctx.fillStyle = mg;
+      ctx.fillRect(px - size*2.4, py - size*2.4, size*4.8, size*4.8);
+    }
   }
 }
 
