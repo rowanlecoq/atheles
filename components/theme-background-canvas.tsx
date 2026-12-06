@@ -788,50 +788,67 @@ function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, ti
 
 function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
   // Shared palette
-  const G: [number,number,number] = [0, 255, 80];     // neon green
-  const O: [number,number,number] = [255, 130, 0];    // orange
-  const M: [number,number,number] = [255, 0, 180];    // magenta (Halloween)
+  const G: [number,number,number]  = [0, 255, 80];    // neon green
+  const O: [number,number,number]  = [255, 130, 0];   // orange
+  const P: [number,number,number]  = [140, 20, 220];  // purple (spell orbs)
+  const PR: [number,number,number] = [140, 15, 70];   // prune/plum (tiny spark dots)
 
-  // Dark vignette — lighter so colors show through more
+  // Dark vignette
   const vign = ctx.createRadialGradient(w*0.5, h*0.42, Math.min(w,h)*0.10, w*0.5, h*0.5, Math.max(w,h)*0.80);
   vign.addColorStop(0,    `rgba(0,0,0,0)`);
-  vign.addColorStop(0.35, `rgba(0,0,0,0.30)`);
-  vign.addColorStop(1,    `rgba(0,0,0,0.78)`);
+  vign.addColorStop(0.35, `rgba(0,0,0,0.32)`);
+  vign.addColorStop(1,    `rgba(0,0,0,0.80)`);
   ctx.fillStyle = vign; ctx.fillRect(0, 0, w, h);
 
-  // Full-screen green atmosphere — boosted
+  // Full-screen purple atmosphere — restored and visible
+  const atmP = ctx.createRadialGradient(w*0.5, h*0.3, 0, w*0.5, h*0.5, Math.max(w,h)*0.85);
+  atmP.addColorStop(0,   `rgba(${P[0]},${P[1]},${P[2]},0.18)`);
+  atmP.addColorStop(0.5, `rgba(${P[0]},${P[1]},${P[2]},0.09)`);
+  atmP.addColorStop(1,   `rgba(${P[0]},${P[1]},${P[2]},0)`);
+  ctx.fillStyle = atmP; ctx.fillRect(0, 0, w, h);
+
+  // Full-screen green atmosphere
   const atmG = ctx.createRadialGradient(w*0.5, h*0.5, 0, w*0.5, h*0.5, Math.max(w,h)*0.80);
-  atmG.addColorStop(0,   `rgba(${G[0]},${G[1]},${G[2]},0.10)`);
-  atmG.addColorStop(0.6, `rgba(${G[0]},${G[1]},${G[2]},0.05)`);
+  atmG.addColorStop(0,   `rgba(${G[0]},${G[1]},${G[2]},0.09)`);
+  atmG.addColorStop(0.6, `rgba(${G[0]},${G[1]},${G[2]},0.04)`);
   atmG.addColorStop(1,   `rgba(${G[0]},${G[1]},${G[2]},0)`);
   ctx.fillStyle = atmG; ctx.fillRect(0, 0, w, h);
 
-  // Full-screen orange atmosphere — boosted
+  // Full-screen orange atmosphere
   const atmO = ctx.createRadialGradient(w*0.5, h*0.5, 0, w*0.5, h*0.5, Math.max(w,h)*0.80);
-  atmO.addColorStop(0,   `rgba(${O[0]},${O[1]},${O[2]},0.075)`);
-  atmO.addColorStop(0.6, `rgba(${O[0]},${O[1]},${O[2]},0.035)`);
+  atmO.addColorStop(0,   `rgba(${O[0]},${O[1]},${O[2]},0.07)`);
+  atmO.addColorStop(0.6, `rgba(${O[0]},${O[1]},${O[2]},0.03)`);
   atmO.addColorStop(1,   `rgba(${O[0]},${O[1]},${O[2]},0)`);
   ctx.fillStyle = atmO; ctx.fillRect(0, 0, w, h);
 
-  // Green cauldron glow — brighter
-  const cauldPulse = 1 + Math.sin(time * 0.9) * 0.20;
-  const cauldOp = 0.36 + Math.sin(time * 1.1) * 0.10;
-  const cauld = ctx.createRadialGradient(w*0.5, h*1.05, 0, w*0.5, h*0.76, h*0.50*cauldPulse);
-  cauld.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(cauldOp*1.6).toFixed(4)})`);
-  cauld.addColorStop(0.3,  `rgba(${G[0]},${G[1]},${G[2]},${cauldOp.toFixed(4)})`);
-  cauld.addColorStop(0.65, `rgba(${G[0]},${G[1]},${G[2]},${(cauldOp*0.22).toFixed(4)})`);
-  cauld.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
-  ctx.fillStyle = cauld; ctx.fillRect(0, 0, w, h);
+  // Helper: draws a cauldron-style glow (green + orange layers) from any anchor point
+  function cauldronGlow(ax: number, ay: number, phase: number) {
+    const gPulse = 1 + Math.sin(time*0.9 + phase)*0.22;
+    const gOp = 0.32 + Math.sin(time*1.1 + phase)*0.10;
+    const gR = Math.min(w,h)*0.38*gPulse;
+    const gg = ctx.createRadialGradient(ax, ay, 0, ax, ay, gR);
+    gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gOp*1.6).toFixed(4)})`);
+    gg.addColorStop(0.3,  `rgba(${G[0]},${G[1]},${G[2]},${gOp.toFixed(4)})`);
+    gg.addColorStop(0.65, `rgba(${G[0]},${G[1]},${G[2]},${(gOp*0.20).toFixed(4)})`);
+    gg.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
+    ctx.fillStyle = gg; ctx.fillRect(0, 0, w, h);
 
-  // Orange cauldron fire — out of phase
-  const fireOp = 0.26 + Math.sin(time*1.3 + 1.5) * 0.10;
-  const fireR = h*0.38*(1 + Math.sin(time*1.1+0.8)*0.18);
-  const fire = ctx.createRadialGradient(w*0.5, h*1.08, 0, w*0.5, h*0.84, fireR);
-  fire.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(fireOp*1.8).toFixed(4)})`);
-  fire.addColorStop(0.35, `rgba(${O[0]},${O[1]},${O[2]},${fireOp.toFixed(4)})`);
-  fire.addColorStop(0.7,  `rgba(${O[0]},${O[1]},${O[2]},${(fireOp*0.18).toFixed(4)})`);
-  fire.addColorStop(1,    `rgba(${O[0]},${O[1]},${O[2]},0)`);
-  ctx.fillStyle = fire; ctx.fillRect(0, 0, w, h);
+    const oPulse = 1 + Math.sin(time*1.3 + phase + 1.5)*0.18;
+    const oOp = 0.22 + Math.sin(time*1.1 + phase + 0.8)*0.09;
+    const oR = Math.min(w,h)*0.28*oPulse;
+    const og = ctx.createRadialGradient(ax, ay, 0, ax, ay, oR);
+    og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oOp*1.8).toFixed(4)})`);
+    og.addColorStop(0.35, `rgba(${O[0]},${O[1]},${O[2]},${oOp.toFixed(4)})`);
+    og.addColorStop(0.7,  `rgba(${O[0]},${O[1]},${O[2]},${(oOp*0.15).toFixed(4)})`);
+    og.addColorStop(1,    `rgba(${O[0]},${O[1]},${O[2]},0)`);
+    ctx.fillStyle = og; ctx.fillRect(0, 0, w, h);
+  }
+
+  // Center cauldron at bottom
+  cauldronGlow(w*0.5, h*1.05, 0);
+  // Both bottom corners — same green+orange cauldron effect, different phase so they pulse independently
+  cauldronGlow(0,   h*1.02, 1.1);
+  cauldronGlow(w,   h*1.02, 2.3);
 
   // Green witchy wisps
   const wispXs = [0.30,0.40,0.50,0.60,0.70,0.36,0.44,0.56,0.64,0.46,0.54,0.50];
@@ -853,60 +870,39 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.fillRect(sx - r, cloudY - r, r*2, r*2);
   }
 
-  // Magenta spell orbs — floating around screen
+  // Purple spell orbs — restored, more visible
   const spellOrbs: [number,number,number,number][] = [
-    [0.15,0.35,0.090,0.0],[0.82,0.28,0.075,1.8],
-    [0.25,0.65,0.068,3.4],[0.75,0.60,0.082,5.1],[0.50,0.22,0.062,2.7],
+    [0.15,0.35,0.100,0.0],[0.82,0.28,0.085,1.8],
+    [0.25,0.65,0.078,3.4],[0.75,0.60,0.092,5.1],[0.50,0.22,0.070,2.7],
   ];
   for (let i = 0; i < spellOrbs.length; i++) {
     const [ox,oy,or_,off] = spellOrbs[i]!;
     const driftX = Math.sin(time*0.22+off)*w*0.030;
     const driftY = Math.cos(time*0.17+off)*h*0.025;
-    const r = Math.min(w,h)*or_*(1+Math.sin(time*0.7+off)*0.20);
-    const op = 0.28 + Math.sin(time*0.55+off)*0.10;
+    const r = Math.min(w,h)*or_*(1+Math.sin(time*0.7+off)*0.22);
+    const op = 0.32 + Math.sin(time*0.55+off)*0.12;
     const cx2 = ox*w+driftX, cy2 = oy*h+driftY;
     const gr = ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,r);
-    gr.addColorStop(0,    `rgba(${M[0]},${M[1]},${M[2]},${(op*2.0).toFixed(4)})`);
-    gr.addColorStop(0.35, `rgba(${M[0]},${M[1]},${M[2]},${op.toFixed(4)})`);
-    gr.addColorStop(1,    `rgba(${M[0]},${M[1]},${M[2]},0)`);
+    gr.addColorStop(0,    `rgba(${P[0]},${P[1]},${P[2]},${(op*2.2).toFixed(4)})`);
+    gr.addColorStop(0.35, `rgba(${P[0]},${P[1]},${P[2]},${op.toFixed(4)})`);
+    gr.addColorStop(1,    `rgba(${P[0]},${P[1]},${P[2]},0)`);
     ctx.fillStyle = gr;
     ctx.fillRect(cx2-r, cy2-r, r*2, r*2);
   }
 
-  // Sparks — green, orange, magenta
+  // Tiny spark dots — prune/plum colored (Halloween), plus green and orange
   for (let b = 0; b < 40; b++) {
     const bPhase = (time*1.2 + b*0.11) % 1.0;
     const bx = w*(0.28+(b%20)*0.023) + Math.sin(time*0.32+b*1.1)*w*0.030;
     const by = h*(1.02 - bPhase*0.90);
-    const br = 1.2 + (b%3)*1.4;
-    const bOp = 0.78 * (1 - bPhase);
+    const br = 0.8 + (b%2)*0.6; // tiny
+    const bOp = 0.85 * (1 - bPhase);
     if (bOp < 0.03) continue;
-    const col = b%3 === 0 ? O : b%3 === 1 ? G : M;
-    const bGr = ctx.createRadialGradient(bx,by,0,bx,by,br*3.0);
-    bGr.addColorStop(0,   `rgba(${col[0]},${col[1]},${col[2]},${bOp.toFixed(3)})`);
-    bGr.addColorStop(0.4, `rgba(${col[0]},${col[1]},${col[2]},${(bOp*0.45).toFixed(3)})`);
-    bGr.addColorStop(1,   `rgba(${col[0]},${col[1]},${col[2]},0)`);
-    ctx.fillStyle = bGr;
-    ctx.fillRect(bx-br*3, by-br*3, br*6, br*6);
-  }
-
-  // Corner glows — same style as cauldron (full-canvas fillRect, same radial fade)
-  // Bottom-left green, bottom-right orange — both use fillRect(0,0,w,h) so they fade naturally
-  const cornerDefs: [number,number,[number,number,number]][] = [
-    [0.0, 1.0, G],
-    [1.0, 1.0, O],
-  ];
-  for (let c = 0; c < cornerDefs.length; c++) {
-    const [cx3,cy3,col] = cornerDefs[c]!;
-    const r3 = Math.min(w,h) * (0.38 + Math.sin(time*0.5+c*2.1)*0.04);
-    const op3 = 0.28 + Math.sin(time*0.5+c*2.1)*0.08;
-    const gr3 = ctx.createRadialGradient(cx3*w, cy3*h, 0, cx3*w, cy3*h, r3);
-    gr3.addColorStop(0,    `rgba(${col[0]},${col[1]},${col[2]},${(op3*1.6).toFixed(4)})`);
-    gr3.addColorStop(0.3,  `rgba(${col[0]},${col[1]},${col[2]},${op3.toFixed(4)})`);
-    gr3.addColorStop(0.65, `rgba(${col[0]},${col[1]},${col[2]},${(op3*0.22).toFixed(4)})`);
-    gr3.addColorStop(1,    `rgba(${col[0]},${col[1]},${col[2]},0)`);
-    ctx.fillStyle = gr3;
-    ctx.fillRect(0, 0, w, h);
+    const col = b%3 === 0 ? O : b%3 === 1 ? G : PR;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${bOp.toFixed(3)})`;
+    ctx.fill();
   }
 }
 
