@@ -795,22 +795,44 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   atmP.addColorStop(1,   `rgba(${P[0]},${P[1]},${P[2]},0)`);
   ctx.fillStyle = atmP; ctx.fillRect(0, 0, w, h);
 
-  // Ground mist: full-width linear fade rising from bottom — green then orange on top
-  const gOp = 0.42 + Math.sin(time*1.1)*0.10;
-  const gg = ctx.createLinearGradient(0, h, 0, h * 0.28);
-  gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gOp*1.4).toFixed(4)})`);
-  gg.addColorStop(0.35, `rgba(${G[0]},${G[1]},${G[2]},${gOp.toFixed(4)})`);
-  gg.addColorStop(0.72, `rgba(${G[0]},${G[1]},${G[2]},${(gOp*0.18).toFixed(4)})`);
+  // Ground mist: full-width linear fade that breathes — two sin waves for organic pulse
+  const gBreath = 0.32 + Math.sin(time*0.60)*0.16 + Math.sin(time*1.40 + 1.1)*0.08;
+  const gg = ctx.createLinearGradient(0, h, 0, h * 0.26);
+  gg.addColorStop(0,    `rgba(${G[0]},${G[1]},${G[2]},${(gBreath*1.5).toFixed(4)})`);
+  gg.addColorStop(0.32, `rgba(${G[0]},${G[1]},${G[2]},${gBreath.toFixed(4)})`);
+  gg.addColorStop(0.70, `rgba(${G[0]},${G[1]},${G[2]},${(gBreath*0.18).toFixed(4)})`);
   gg.addColorStop(1,    `rgba(${G[0]},${G[1]},${G[2]},0)`);
-  ctx.fillStyle = gg; ctx.fillRect(0, h * 0.28, w, h * 0.72);
+  ctx.fillStyle = gg; ctx.fillRect(0, h * 0.26, w, h * 0.74);
 
-  const oOp = 0.30 + Math.sin(time*1.3 + 0.8)*0.09;
-  const og = ctx.createLinearGradient(0, h, 0, h * 0.52);
-  og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oOp*1.6).toFixed(4)})`);
-  og.addColorStop(0.4,  `rgba(${O[0]},${O[1]},${O[2]},${oOp.toFixed(4)})`);
-  og.addColorStop(0.8,  `rgba(${O[0]},${O[1]},${O[2]},${(oOp*0.10).toFixed(4)})`);
+  const oBreath = 0.24 + Math.sin(time*0.80 + 0.8)*0.14 + Math.sin(time*1.70 + 2.3)*0.07;
+  const og = ctx.createLinearGradient(0, h, 0, h * 0.50);
+  og.addColorStop(0,    `rgba(${O[0]},${O[1]},${O[2]},${(oBreath*1.6).toFixed(4)})`);
+  og.addColorStop(0.38, `rgba(${O[0]},${O[1]},${O[2]},${oBreath.toFixed(4)})`);
+  og.addColorStop(0.80, `rgba(${O[0]},${O[1]},${O[2]},${(oBreath*0.10).toFixed(4)})`);
   og.addColorStop(1,    `rgba(${O[0]},${O[1]},${O[2]},0)`);
-  ctx.fillStyle = og; ctx.fillRect(0, h * 0.52, w, h * 0.48);
+  ctx.fillStyle = og; ctx.fillRect(0, h * 0.50, w, h * 0.50);
+
+  // Glowing bubble rings rising through the mist — small radial, clipped to own box
+  for (let s = 0; s < 18; s++) {
+    const cycLen = 4.0 + s * 0.38;
+    const phase = (time / cycLen + s * 0.19) % 1.0;
+    const bY = h * (1.02 - phase * 1.10);
+    if (bY < -h * 0.10) continue;
+    const drift = Math.sin(time*0.12 + s*2.1 + phase*Math.PI*2) * w*0.040;
+    const bX = w * (0.28 + (s % 10) * 0.045) + drift;
+    const r = (6 + (s % 5) * 5) * (0.4 + phase * 0.9);   // 2–20px range
+    const op = 0.70 * (1 - phase * 0.80);
+    if (op < 0.015) continue;
+    const col = s % 2 === 0 ? G : O;
+    // Ring gradient: hollow center → bright edge → transparent
+    const gr = ctx.createRadialGradient(bX, bY, r * 0.30, bX, bY, r);
+    gr.addColorStop(0,    `rgba(${col[0]},${col[1]},${col[2]},0)`);
+    gr.addColorStop(0.55, `rgba(${col[0]},${col[1]},${col[2]},${(op*0.7).toFixed(4)})`);
+    gr.addColorStop(0.80, `rgba(${col[0]},${col[1]},${col[2]},${(op*1.4).toFixed(4)})`);
+    gr.addColorStop(1,    `rgba(${col[0]},${col[1]},${col[2]},0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(bX - r, bY - r, r * 2, r * 2);
+  }
 
   // Purple spell orbs — 3 drifting blobs
   const spellOrbs: [number,number,number,number][] = [
