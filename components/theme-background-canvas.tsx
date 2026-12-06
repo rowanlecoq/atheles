@@ -765,20 +765,18 @@ function drawRainbowArcs(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   ctx.fillStyle = origin;
   ctx.fillRect(0, 0, w, h);
 
-  for (let arc = 0; arc < 3; arc++) {
-    const startR  = h * (0.52 + arc * 0.20);
-    const opacity = 0.130 - arc * 0.030;
-    const drift   = Math.sin(time * 0.60 + arc) * w * 0.045;
-    ctx.lineWidth = 18 - arc * 3;
-    for (let ci = 0; ci < arcColors.length; ci++) {
-      const r = startR + ci * 18;
-      const [cr, cg, cb] = arcColors[ci]!;
-      const op = Math.max(0, opacity + Math.sin(time * 0.80 + ci * 0.5 + arc * 0.3) * 0.020);
-      ctx.beginPath();
-      ctx.arc(baseX + drift, baseY, r, Math.PI * 1.08, Math.PI * 1.92, false);
-      ctx.strokeStyle = `rgba(${cr},${cg},${cb},${op.toFixed(4)})`;
-      ctx.stroke();
-    }
+  // Single rainbow — 7 color bands, wide strokes, gentle breathing
+  const startR = h * 0.58;
+  const drift  = Math.sin(time * 0.40) * w * 0.025;
+  ctx.lineWidth = 22;
+  for (let ci = 0; ci < arcColors.length; ci++) {
+    const r = startR + ci * 22;
+    const [cr, cg, cb] = arcColors[ci]!;
+    const op = Math.max(0, 0.130 + Math.sin(time * 0.70 + ci * 0.5) * 0.025);
+    ctx.beginPath();
+    ctx.arc(baseX + drift, baseY, r, Math.PI * 1.08, Math.PI * 1.92, false);
+    ctx.strokeStyle = `rgba(${cr},${cg},${cb},${op.toFixed(4)})`;
+    ctx.stroke();
   }
 }
 
