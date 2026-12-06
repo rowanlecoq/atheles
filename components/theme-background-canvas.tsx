@@ -978,57 +978,58 @@ function drawCloverGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 }
 
 function drawBlackFridayDark(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // No background blobs at all — pure asteroid particles on black
+  // No background blobs — pure asteroid particles
+  const RINGS = 6;
+  const PER = 18;
+  const vcx = w * 0.50, vcy = h * 0.46;
 
-  const TOTAL = 80;
-  const vcx = w * 0.50, vcy = h * 0.48;
-
-  // Compute chaotic position for particle i at time t.
-  // Base ring gives the overall tornado shape; large angle + radius chaos makes each
-  // particle look like it's wandering randomly rather than on a fixed ring.
+  // Position for particle i at time t.
+  // Uses w/h separately so outer rings actually reach screen edges.
+  // Chaos is moderate — enough to look alive but ring arcs stay visible (tornado shape).
   function pos(i: number, t: number): [number, number] {
-    const ring = Math.floor(i / 16);
-    const p = i % 16;
-    const baseR = (0.10 + ring * 0.085) * Math.min(w, h);
-    const baseAngle = (p / 16) * Math.PI * 2 + ring * 0.55;
-    const rotSpeed = (2.8 - ring * 0.42) * (ring % 2 === 0 ? 1 : -1);
+    const ring = Math.floor(i / PER);
+    const p    = i % PER;
+    // Outer ring: rx ≈ 0.47w, ry ≈ 0.44h → nearly edge-to-edge
+    const baseRx = (0.06 + ring * 0.082) * w;
+    const baseRy = (0.06 + ring * 0.082) * h * 0.58;
+    const baseAngle = (p / PER) * Math.PI * 2 + ring * 0.44;
+    const rotSpeed  = (2.4 - ring * 0.32) * (ring % 2 === 0 ? 1 : -1);
 
-    // Large angle chaos — makes them visibly wander off the ring path
-    const aChaos = Math.sin(t * 0.38 + i * 1.37) * 1.4
-                 + Math.sin(t * 0.79 + i * 2.61) * 0.8
-                 + Math.sin(t * 1.31 + i * 0.83) * 0.45;
+    // Moderate angle chaos — arcs stay coherent, motion looks natural not random
+    const aChaos = Math.sin(t * 0.43 + i * 1.37) * 0.28
+                 + Math.sin(t * 0.81 + i * 2.61) * 0.14;
     const angle = baseAngle + t * rotSpeed + aChaos;
 
-    // Large radius chaos — expands/contracts significantly
-    const rChaos = Math.sin(t * 0.51 + i * 1.73) * baseR * 0.45
-                 + Math.sin(t * 0.97 + i * 3.07) * baseR * 0.22;
-    const r = Math.max(5, baseR + rChaos);
+    // Moderate radius chaos — 15% wobble
+    const rw = Math.sin(t * 0.52 + i * 1.73) * 0.15;
+    const rx = baseRx * (1 + rw);
+    const ry = baseRy * (1 + rw);
 
-    return [vcx + r * Math.cos(angle), vcy + r * Math.sin(angle) * 0.52];
+    return [vcx + rx * Math.cos(angle), vcy + ry * Math.sin(angle)];
   }
 
+  const TOTAL = RINGS * PER;
   for (let i = 0; i < TOTAL; i++) {
     const [px, py] = pos(i, time);
-    if (px < -4 || px > w + 4 || py < -4 || py > h + 4) continue;
+    if (px < -6 || px > w + 6 || py < -6 || py > h + 6) continue;
 
-    const ring = Math.floor(i / 16);
-    const size = 0.9 + ring * 0.45 + (i % 3) * 0.3;
-    const bright = 200 + ring * 7;
-    const op = 0.55 + ring * 0.06 + Math.sin(time * 1.8 + i * 0.7) * 0.08;
+    const ring  = Math.floor(i / PER);
+    const size  = 0.8 + ring * 0.38 + (i % 3) * 0.22;
+    const bright = 198 + ring * 7;
+    const op    = 0.52 + ring * 0.05 + Math.sin(time * 1.8 + i * 0.7) * 0.07;
 
-    // Trail — 5 sharp fading dots at past positions, NO gradients
-    for (let tr = 1; tr <= 5; tr++) {
-      const [tpx, tpy] = pos(i, time - tr * 0.045);
-      const tOp = op * (0.28 - tr * 0.048);
+    // 4-step sharp trail — crisp dots, no gradients
+    for (let tr = 1; tr <= 4; tr++) {
+      const [tpx, tpy] = pos(i, time - tr * 0.048);
+      const tOp = op * (0.26 - tr * 0.055);
       if (tOp < 0.01) continue;
-      const tSz = size * (1 - tr * 0.14);
       ctx.beginPath();
-      ctx.arc(tpx, tpy, Math.max(0.3, tSz), 0, Math.PI * 2);
+      ctx.arc(tpx, tpy, Math.max(0.3, size * (1 - tr * 0.18)), 0, Math.PI * 2);
       ctx.fillStyle = `rgba(${bright},${bright+3},${bright+14},${tOp.toFixed(3)})`;
       ctx.fill();
     }
 
-    // Main asteroid — crisp solid dot, no gradient
+    // Main asteroid — crisp solid dot
     ctx.beginPath();
     ctx.arc(px, py, size, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(232,235,252,${op.toFixed(3)})`;
