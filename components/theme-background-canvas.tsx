@@ -795,22 +795,26 @@ function drawHalloweenSmoke(ctx: CanvasRenderingContext2D, w: number, h: number,
   atmP.addColorStop(1,   `rgba(${P[0]},${P[1]},${P[2]},0)`);
   ctx.fillStyle = atmP; ctx.fillRect(0, 0, w, h);
 
-  // Ground mist: red, full-width, breathing with two overlapping sin waves
-  const R: [number,number,number] = [220, 20, 20];  // blood red
+  // Ground mist: breathes between blood red and neon green — slow color shift
+  const t01 = (Math.sin(time * 0.35) + 1) / 2;  // 0→1 over ~18s cycle
+  const mr = Math.round(220 * (1 - t01) + 0  * t01);
+  const mg_ = Math.round( 20 * (1 - t01) + 255 * t01);
+  const mb = Math.round( 20 * (1 - t01) + 80  * t01);
+
   const breath1 = 0.32 + Math.sin(time*0.60)*0.16 + Math.sin(time*1.40 + 1.1)*0.08;
   const mg = ctx.createLinearGradient(0, h, 0, h * 0.26);
-  mg.addColorStop(0,    `rgba(${R[0]},${R[1]},${R[2]},${(breath1*1.5).toFixed(4)})`);
-  mg.addColorStop(0.32, `rgba(${R[0]},${R[1]},${R[2]},${breath1.toFixed(4)})`);
-  mg.addColorStop(0.70, `rgba(${R[0]},${R[1]},${R[2]},${(breath1*0.18).toFixed(4)})`);
-  mg.addColorStop(1,    `rgba(${R[0]},${R[1]},${R[2]},0)`);
+  mg.addColorStop(0,    `rgba(${mr},${mg_},${mb},${(breath1*1.5).toFixed(4)})`);
+  mg.addColorStop(0.32, `rgba(${mr},${mg_},${mb},${breath1.toFixed(4)})`);
+  mg.addColorStop(0.70, `rgba(${mr},${mg_},${mb},${(breath1*0.18).toFixed(4)})`);
+  mg.addColorStop(1,    `rgba(${mr},${mg_},${mb},0)`);
   ctx.fillStyle = mg; ctx.fillRect(0, h * 0.26, w, h * 0.74);
 
   const breath2 = 0.22 + Math.sin(time*0.80 + 0.8)*0.14 + Math.sin(time*1.70 + 2.3)*0.07;
   const mg2 = ctx.createLinearGradient(0, h, 0, h * 0.50);
-  mg2.addColorStop(0,    `rgba(${R[0]},${R[1]},${R[2]},${(breath2*1.8).toFixed(4)})`);
-  mg2.addColorStop(0.38, `rgba(${R[0]},${R[1]},${R[2]},${breath2.toFixed(4)})`);
-  mg2.addColorStop(0.80, `rgba(${R[0]},${R[1]},${R[2]},${(breath2*0.10).toFixed(4)})`);
-  mg2.addColorStop(1,    `rgba(${R[0]},${R[1]},${R[2]},0)`);
+  mg2.addColorStop(0,    `rgba(${mr},${mg_},${mb},${(breath2*1.8).toFixed(4)})`);
+  mg2.addColorStop(0.38, `rgba(${mr},${mg_},${mb},${breath2.toFixed(4)})`);
+  mg2.addColorStop(0.80, `rgba(${mr},${mg_},${mb},${(breath2*0.10).toFixed(4)})`);
+  mg2.addColorStop(1,    `rgba(${mr},${mg_},${mb},0)`);
   ctx.fillStyle = mg2; ctx.fillRect(0, h * 0.50, w, h * 0.50);
 
   // Tiny purple spark dots rising through the mist
