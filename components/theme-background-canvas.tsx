@@ -708,38 +708,33 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 }
 
 function drawSnowAtmosphere(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Cold blue ground mist rising from below
-  const mistOp = 0.18 + Math.sin(time * 0.22) * 0.06;
-  const mist = ctx.createLinearGradient(0, h * 0.6, 0, h);
-  mist.addColorStop(0, `rgba(140,180,255,0)`);
-  mist.addColorStop(0.5, `rgba(140,180,255,${(mistOp * 0.5).toFixed(4)})`);
-  mist.addColorStop(1, `rgba(160,200,255,${mistOp.toFixed(4)})`);
+  // Wide cold haze pooling at the bottom — full-width linear so no blob edges
+  const mistOp = 0.14 + Math.sin(time * 0.22) * 0.04;
+  const mist = ctx.createLinearGradient(0, h * 0.5, 0, h);
+  mist.addColorStop(0,   `rgba(130,175,255,0)`);
+  mist.addColorStop(0.4, `rgba(135,178,255,${(mistOp * 0.3).toFixed(4)})`);
+  mist.addColorStop(1,   `rgba(150,195,255,${mistOp.toFixed(4)})`);
   ctx.fillStyle = mist;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle cold aurora shimmer at top
-  const aOp = 0.07 + Math.sin(time * 0.18 + 1.2) * 0.03;
-  const aurora = ctx.createLinearGradient(0, 0, 0, h * 0.35);
-  aurora.addColorStop(0, `rgba(180,220,255,${aOp.toFixed(4)})`);
-  aurora.addColorStop(0.5, `rgba(140,190,255,${(aOp * 0.4).toFixed(4)})`);
-  aurora.addColorStop(1, `rgba(140,190,255,0)`);
+  // Faint aurora band spanning the top — bleeds edge-to-edge so no visible boundary
+  const aOp = 0.055 + Math.sin(time * 0.17 + 1.1) * 0.025;
+  const aurora = ctx.createLinearGradient(0, 0, 0, h * 0.4);
+  aurora.addColorStop(0,   `rgba(170,215,255,${aOp.toFixed(4)})`);
+  aurora.addColorStop(0.4, `rgba(145,195,255,${(aOp * 0.5).toFixed(4)})`);
+  aurora.addColorStop(1,   `rgba(140,190,255,0)`);
   ctx.fillStyle = aurora;
   ctx.fillRect(0, 0, w, h);
 
-  // Two slow drifting cold radial glows
-  const glows = [
-    { cx: 0.25, cy: 0.78, r: 0.38, phase: 0 },
-    { cx: 0.72, cy: 0.82, r: 0.30, phase: 2.1 },
-  ];
-  for (const g of glows) {
-    const op = 0.10 + Math.sin(time * 0.26 + g.phase) * 0.04;
-    const gr = ctx.createRadialGradient(g.cx * w, g.cy * h, 0, g.cx * w, g.cy * h, g.r * Math.min(w, h));
-    gr.addColorStop(0, `rgba(160,210,255,${(op * 1.6).toFixed(4)})`);
-    gr.addColorStop(0.5, `rgba(130,180,255,${op.toFixed(4)})`);
-    gr.addColorStop(1, `rgba(100,150,230,0)`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, w, h);
-  }
+  // One wide, very soft centre glow at the bottom horizon — large radius so it
+  // fades out long before reaching the edges, no hard perimeter visible
+  const gOp = 0.07 + Math.sin(time * 0.19) * 0.025;
+  const gr = ctx.createRadialGradient(w * 0.5, h * 1.05, 0, w * 0.5, h * 0.9, w * 0.9);
+  gr.addColorStop(0,   `rgba(155,205,255,${(gOp * 1.4).toFixed(4)})`);
+  gr.addColorStop(0.45,`rgba(130,180,255,${gOp.toFixed(4)})`);
+  gr.addColorStop(1,   `rgba(110,160,240,0)`);
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, w, h);
 }
 
 function drawHeartGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
