@@ -108,6 +108,38 @@ function applyConfirmed(prev: import("lib/shopify/types").Cart | undefined, conf
   };
 }
 
+// Like applyConfirmed but for removes: explicitly skips the removed item so it
+// can never bounce back via the "keep items in prev but not in confirmed" path.
+function applyConfirmedRemove(
+  prev: import("lib/shopify/types").Cart | undefined,
+  confirmed: import("lib/shopify/types").Cart,
+  removedMerchandiseId: string,
+): import("lib/shopify/types").Cart {
+  if (!prev) return confirmed;
+  const lines: import("lib/shopify/types").CartItem[] = [];
+  for (const prevLine of prev.lines) {
+    if (prevLine.merchandise.id === removedMerchandiseId) continue; // always skip
+    const confirmedLine = confirmed.lines.find((l) => l.merchandise.id === prevLine.merchandise.id);
+    if (confirmedLine) {
+      const qa = confirmedLine.merchandise.quantityAvailable ?? prevLine.merchandise.quantityAvailable;
+      lines.push({ ...confirmedLine, quantity: prevLine.quantity, cost: prevLine.cost, merchandise: { ...confirmedLine.merchandise, quantityAvailable: qa } });
+    } else {
+      lines.push(prevLine);
+    }
+  }
+  const subtotal = lines.reduce((s, l) => s + parseFloat(l.cost.totalAmount.amount), 0);
+  const confirmedSubtotal = confirmed.lines.reduce((s, l) => s + parseFloat(l.cost.totalAmount.amount), 0);
+  const confirmedTotal = parseFloat(confirmed.cost.totalAmount.amount);
+  const total = confirmedSubtotal > 0 ? Math.max(0, subtotal * (confirmedTotal / confirmedSubtotal)) : subtotal;
+  const cc = confirmed.cost.totalAmount.currencyCode;
+  return {
+    ...confirmed,
+    lines,
+    totalQuantity: lines.reduce((s, l) => s + l.quantity, 0),
+    cost: { ...confirmed.cost, subtotalAmount: { amount: subtotal.toFixed(2), currencyCode: cc }, totalAmount: { amount: total.toFixed(2), currencyCode: cc } },
+  };
+}
+
 // ─── Cart line item ────────────────────────────────────────────────────────────
 
 function CartLineItem({ item }: { item: CartItem }) {
@@ -150,7 +182,7 @@ function CartLineItem({ item }: { item: CartItem }) {
     try {
       const result = await removeItem(null, { lineItemId: item.id, merchandiseId: item.merchandise.id });
       if (result && typeof result === "object" && "cart" in result) {
-        setCart((prev) => applyConfirmed(prev, result.cart));
+        setCart((prev) => applyConfirmedRemove(prev, result.cart, item.merchandise.id));
       }
     } catch {
       setCart(snapshot);
@@ -173,7 +205,9 @@ function CartLineItem({ item }: { item: CartItem }) {
     try {
       const result = await updateItemQuantity(null, { lineItemId: item.id, merchandiseId: item.merchandise.id, quantity: newQty });
       if (result && typeof result === "object" && "cart" in result) {
-        setCart((prev) => applyConfirmed(prev, result.cart));
+        setCart((prev) => newQty <= 0
+          ? applyConfirmedRemove(prev, result.cart, item.merchandise.id)
+          : applyConfirmed(prev, result.cart));
       }
     } catch {
       setCart(snapshot);
