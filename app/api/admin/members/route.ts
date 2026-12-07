@@ -24,6 +24,7 @@ export async function GET() {
               tags
               createdAt
               numberOfOrders
+              amountSpent { amount }
               emailMarketingConsent {
                 marketingState
               }
@@ -49,12 +50,15 @@ export async function GET() {
           tags: string[];
           createdAt: string;
           numberOfOrders: string;
+          amountSpent: { amount: string } | null;
           emailMarketingConsent: { marketingState: string } | null;
         };
         const tierTag = c.tags?.find((t) => t.startsWith("tier:"));
         const dobTag = c.tags?.find((t) => t.startsWith("dob:"));
         const overrideTag = c.tags?.find((t) => t.startsWith("tier-override:"));
         const bonusTag = c.tags?.find((t) => t.startsWith("bonus-points:"));
+        const bonusPoints = bonusTag ? parseInt(bonusTag.replace("bonus-points:", ""), 10) || 0 : 0;
+        const spendPoints = Math.floor(parseFloat(c.amountSpent?.amount || "0") * 50);
         return {
           id: c.id,
           email: c.email,
@@ -62,7 +66,8 @@ export async function GET() {
           tier: tierTag ? tierTag.replace("tier:", "") : "bronze",
           tierOverride: overrideTag ? overrideTag.replace("tier-override:", "") : null,
           dob: dobTag ? dobTag.replace("dob:", "") : null,
-          bonusPoints: bonusTag ? parseInt(bonusTag.replace("bonus-points:", ""), 10) || 0 : 0,
+          bonusPoints,
+          points: spendPoints + bonusPoints,
           createdAt: c.createdAt,
           orders: c.numberOfOrders || "0",
           tags: c.tags,

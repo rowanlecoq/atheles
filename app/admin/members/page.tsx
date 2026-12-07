@@ -11,6 +11,7 @@ type Member = {
   tierOverride: string | null;
   dob: string | null;
   bonusPoints: number;
+  points: number;
   createdAt: string;
   orders: string;
   newsletter: boolean;
@@ -107,7 +108,9 @@ export default function AdminMembersPage() {
       });
       if (res.ok) {
         setMembers((prev) =>
-          prev.map((m) => m.id === member.id ? { ...m, bonusPoints } : m),
+          prev.map((m) => m.id === member.id
+            ? { ...m, bonusPoints, points: m.points - m.bonusPoints + bonusPoints }
+            : m),
         );
         setPointsInput((prev) => ({ ...prev, [member.id]: "" }));
       }
@@ -300,9 +303,12 @@ export default function AdminMembersPage() {
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider ${TIER_COLORS[m.tier] || "text-brand-grey"} ${TIER_BG[m.tier] || ""}`}>
-                    {m.tier}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-brand-grey/60">{m.points.toLocaleString()} pts</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider ${TIER_COLORS[m.tier] || "text-brand-grey"} ${TIER_BG[m.tier] || ""}`}>
+                      {m.tier}
+                    </span>
+                  </div>
                   <select
                     value={m.tierOverride ? m.tierOverride : m.tier}
                     disabled={updating === m.id}
