@@ -98,7 +98,7 @@ export default function AdminMembersPage() {
   const givePoints = async (member: Member) => {
     const raw = pointsInput[member.id] ?? "";
     const bonusPoints = parseInt(raw, 10);
-    if (isNaN(bonusPoints) || bonusPoints < 0) return;
+    if (isNaN(bonusPoints) || bonusPoints === 0) return;
     setGivingPoints(member.id);
     try {
       const res = await fetch("/api/admin/members", {
@@ -107,9 +107,11 @@ export default function AdminMembersPage() {
         body: JSON.stringify({ customerId: member.id, bonusPoints }),
       });
       if (res.ok) {
+        const json = await res.json();
+        const newBonus = json.bonusPoints ?? Math.max(0, member.bonusPoints + bonusPoints);
         setMembers((prev) =>
           prev.map((m) => m.id === member.id
-            ? { ...m, bonusPoints, points: m.points - m.bonusPoints + bonusPoints }
+            ? { ...m, bonusPoints: newBonus, points: m.points - m.bonusPoints + newBonus }
             : m),
         );
         setPointsInput((prev) => ({ ...prev, [member.id]: "" }));
@@ -286,19 +288,18 @@ export default function AdminMembersPage() {
                   <div className="mt-2 flex items-center gap-1.5">
                     <input
                       type="number"
-                      min="0"
-                      placeholder="bonus pts (0 = remove)"
+                      placeholder="add pts (- to deduct)"
                       value={pointsInput[m.id] ?? ""}
                       onChange={(e) => setPointsInput((prev) => ({ ...prev, [m.id]: e.target.value }))}
                       className="w-36 rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-2 py-1 text-xs text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
                     />
                     <button
                       type="button"
-                      disabled={givingPoints === m.id || pointsInput[m.id] === undefined || pointsInput[m.id] === ""}
+                      disabled={givingPoints === m.id || !pointsInput[m.id] || pointsInput[m.id] === "0"}
                       onClick={() => givePoints(m)}
                       className="rounded-lg border border-brand-dark-gold/20 px-2 py-1 text-xs text-brand-grey transition-colors hover:border-brand-gold/50 hover:text-brand-gold disabled:opacity-40"
                     >
-                      {givingPoints === m.id ? "saving…" : "set bonus pts"}
+                      {givingPoints === m.id ? "saving…" : "add pts"}
                     </button>
                   </div>
                 </div>

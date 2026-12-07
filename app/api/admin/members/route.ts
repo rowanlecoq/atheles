@@ -116,8 +116,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `invalid tier. valid: ${VALID_TIERS.join(", ")}` }, { status: 400 });
   }
 
-  if (bonusPoints !== undefined && (typeof bonusPoints !== "number" || bonusPoints < 0 || !Number.isInteger(bonusPoints))) {
-    return NextResponse.json({ error: "bonusPoints must be a non-negative integer" }, { status: 400 });
+  if (bonusPoints !== undefined && (typeof bonusPoints !== "number" || !Number.isInteger(bonusPoints) || bonusPoints === 0)) {
+    return NextResponse.json({ error: "bonusPoints must be a non-zero integer" }, { status: 400 });
   }
 
   const customerData = await adminFetch(
@@ -140,10 +140,13 @@ export async function POST(request: Request) {
   }
 
   if (bonusPoints !== undefined) {
-    // Strip existing bonus-points tag
+    // Add to existing bonus points (additive, clamped at 0)
+    const existingBonusTag = currentTags.find((t: string) => t.startsWith("bonus-points:"));
+    const existingBonus = existingBonusTag ? parseInt(existingBonusTag.replace("bonus-points:", ""), 10) || 0 : 0;
+    const newBonus = Math.max(0, existingBonus + bonusPoints);
     newTags = newTags.filter((t: string) => !t.startsWith("bonus-points:"));
-    if (bonusPoints > 0) {
-      newTags = [...newTags, `bonus-points:${bonusPoints}`];
+    if (newBonus > 0) {
+      newTags = [...newTags, `bonus-points:${newBonus}`];
     }
   }
 
@@ -162,5 +165,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: errors[0].message }, { status: 400 });
   }
 
-  return NextResponse.json({ success: true, tier, bonusPoints });
+  // Compute resulting bonusPoints total for the client optimistic update
+  const existingBonusTag2 = currentTags.find((t: string) => t.startsWith("bonus-points:"));
+  const existingBonus2 = existingBonusTag2 ? parseInt(existingBonusTag2.replace("bonus-points:", ""), 10) || 0 : 0;
+  const resultingBonus = bonusPoints !== undefined ? Math.max(0, existingBonus2 + bonusPoints) : undefined;
+  return NextResponse.json({ success: true, tier, bonusPoints: resultingBonus });
 }
