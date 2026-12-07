@@ -708,31 +708,40 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
 }
 
 function drawSnowAtmosphere(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  // Wide cold haze pooling at the bottom — full-width linear so no blob edges
-  const mistOp = 0.14 + Math.sin(time * 0.22) * 0.04;
-  const mist = ctx.createLinearGradient(0, h * 0.5, 0, h);
+  // Shared breath: slow inhale/exhale cycle (~9 s), smoothed with a power curve
+  // so it lingers at the low end (barely visible) then swells and retreats —
+  // like cold air slowly fogging and clearing.
+  const rawBreath = 0.5 + 0.5 * Math.sin(time * 0.11);          // 0 → 1
+  const breath    = Math.pow(rawBreath, 1.6);                     // ease-in: linger low, peak fast
+
+  // Secondary micro-flutter layered on top — very slow, out of phase
+  const flutter = 0.5 + 0.5 * Math.sin(time * 0.07 + 2.3);
+
+  // Ground mist swells on exhale
+  const mistOp = (0.08 + 0.09 * breath) * (0.85 + 0.15 * flutter);
+  const mist = ctx.createLinearGradient(0, h * 0.48, 0, h);
   mist.addColorStop(0,   `rgba(130,175,255,0)`);
-  mist.addColorStop(0.4, `rgba(135,178,255,${(mistOp * 0.3).toFixed(4)})`);
+  mist.addColorStop(0.35,`rgba(135,178,255,${(mistOp * 0.35).toFixed(4)})`);
   mist.addColorStop(1,   `rgba(150,195,255,${mistOp.toFixed(4)})`);
   ctx.fillStyle = mist;
   ctx.fillRect(0, 0, w, h);
 
-  // Faint aurora band spanning the top — bleeds edge-to-edge so no visible boundary
-  const aOp = 0.055 + Math.sin(time * 0.17 + 1.1) * 0.025;
-  const aurora = ctx.createLinearGradient(0, 0, 0, h * 0.4);
+  // Aurora brightens as mist swells — slightly offset phase so they feel independent
+  const aBreath = Math.pow(0.5 + 0.5 * Math.sin(time * 0.11 + 0.8), 1.4);
+  const aOp = (0.03 + 0.045 * aBreath) * (0.9 + 0.1 * flutter);
+  const aurora = ctx.createLinearGradient(0, 0, 0, h * 0.42);
   aurora.addColorStop(0,   `rgba(170,215,255,${aOp.toFixed(4)})`);
-  aurora.addColorStop(0.4, `rgba(145,195,255,${(aOp * 0.5).toFixed(4)})`);
+  aurora.addColorStop(0.4, `rgba(145,195,255,${(aOp * 0.45).toFixed(4)})`);
   aurora.addColorStop(1,   `rgba(140,190,255,0)`);
   ctx.fillStyle = aurora;
   ctx.fillRect(0, 0, w, h);
 
-  // One wide, very soft centre glow at the bottom horizon — large radius so it
-  // fades out long before reaching the edges, no hard perimeter visible
-  const gOp = 0.07 + Math.sin(time * 0.19) * 0.025;
-  const gr = ctx.createRadialGradient(w * 0.5, h * 1.05, 0, w * 0.5, h * 0.9, w * 0.9);
-  gr.addColorStop(0,   `rgba(155,205,255,${(gOp * 1.4).toFixed(4)})`);
-  gr.addColorStop(0.45,`rgba(130,180,255,${gOp.toFixed(4)})`);
-  gr.addColorStop(1,   `rgba(110,160,240,0)`);
+  // Horizon glow deepens with the same breath, anchored below the frame
+  const gOp = (0.04 + 0.05 * breath) * (0.88 + 0.12 * flutter);
+  const gr = ctx.createRadialGradient(w * 0.5, h * 1.08, 0, w * 0.5, h * 0.88, w * 0.95);
+  gr.addColorStop(0,    `rgba(155,205,255,${(gOp * 1.5).toFixed(4)})`);
+  gr.addColorStop(0.4,  `rgba(130,180,255,${gOp.toFixed(4)})`);
+  gr.addColorStop(1,    `rgba(110,160,240,0)`);
   ctx.fillStyle = gr;
   ctx.fillRect(0, 0, w, h);
 }
