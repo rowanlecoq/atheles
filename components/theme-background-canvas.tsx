@@ -1246,7 +1246,11 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
         state.my += (state.targetMy - state.my) * 0.04;
-        drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time, state.mx, state.my);
+        // On mobile, skip atmospheric overlays — they get cut off at the canvas boundary.
+        // Exception: blackfriday's effects are moving particles, not atmosphere.
+        if (!isTouch || !isSeasonal || theme === "blackfriday") {
+          drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time, state.mx, state.my);
+        }
       } else {
         ctx.clearRect(0, 0, w, h);
       }
