@@ -707,6 +707,41 @@ function drawSunsetGlow(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   }
 }
 
+function drawSnowAtmosphere(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
+  // Cold blue ground mist rising from below
+  const mistOp = 0.18 + Math.sin(time * 0.22) * 0.06;
+  const mist = ctx.createLinearGradient(0, h * 0.6, 0, h);
+  mist.addColorStop(0, `rgba(140,180,255,0)`);
+  mist.addColorStop(0.5, `rgba(140,180,255,${(mistOp * 0.5).toFixed(4)})`);
+  mist.addColorStop(1, `rgba(160,200,255,${mistOp.toFixed(4)})`);
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle cold aurora shimmer at top
+  const aOp = 0.07 + Math.sin(time * 0.18 + 1.2) * 0.03;
+  const aurora = ctx.createLinearGradient(0, 0, 0, h * 0.35);
+  aurora.addColorStop(0, `rgba(180,220,255,${aOp.toFixed(4)})`);
+  aurora.addColorStop(0.5, `rgba(140,190,255,${(aOp * 0.4).toFixed(4)})`);
+  aurora.addColorStop(1, `rgba(140,190,255,0)`);
+  ctx.fillStyle = aurora;
+  ctx.fillRect(0, 0, w, h);
+
+  // Two slow drifting cold radial glows
+  const glows = [
+    { cx: 0.25, cy: 0.78, r: 0.38, phase: 0 },
+    { cx: 0.72, cy: 0.82, r: 0.30, phase: 2.1 },
+  ];
+  for (const g of glows) {
+    const op = 0.10 + Math.sin(time * 0.26 + g.phase) * 0.04;
+    const gr = ctx.createRadialGradient(g.cx * w, g.cy * h, 0, g.cx * w, g.cy * h, g.r * Math.min(w, h));
+    gr.addColorStop(0, `rgba(160,210,255,${(op * 1.6).toFixed(4)})`);
+    gr.addColorStop(0.5, `rgba(130,180,255,${op.toFixed(4)})`);
+    gr.addColorStop(1, `rgba(100,150,230,0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
 function drawHeartGlow(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
   // Warm rose atmosphere rising from below
   const atmOp = 0.16 + Math.sin(time * 0.28) * 0.05;
@@ -988,6 +1023,7 @@ function drawThemeEffects(ctx: CanvasRenderingContext2D, w: number, h: number, t
     case "tropical":    drawTropicalDapples(ctx, w, h, time); break;
     case "midnight":    drawMidnightNebula(ctx, w, h, time); break;
     case "sunset":      drawSunsetGlow(ctx, w, h, time, mx, my);     break;
+    case "snow":        drawSnowAtmosphere(ctx, w, h, time);    break;
     case "hearts":      drawHeartGlow(ctx, w, h, time);        break;
     case "rainbow":     drawRainbowArcs(ctx, w, h, time);      break;
     case "halloween":   drawHalloweenSmoke(ctx, w, h, time);   break;
