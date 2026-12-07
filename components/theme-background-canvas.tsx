@@ -1190,8 +1190,15 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
             return !!(url && url.trim());
           } catch { return false; }
         })();
-        if (!hasMedia && !isSeasonal) drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
-        else ctx.clearRect(0, 0, w, h);
+        if (!hasMedia && !isSeasonal) {
+          drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
+        } else if (isSeasonal) {
+          // Solid dark base so each seasonal theme starts clean (no CSS body bleed-through)
+          ctx.fillStyle = "#040404";
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          ctx.clearRect(0, 0, w, h);
+        }
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
         state.my += (state.targetMy - state.my) * 0.04;
