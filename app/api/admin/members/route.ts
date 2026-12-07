@@ -4,6 +4,11 @@ import { adminFetch, verifyAdmin } from "lib/admin/utils";
 const VALID_TIERS = ["bronze", "silver", "gold", "platinum", "champion", "athlete", "admin", "auto"];
 // "auto" clears the override so the user returns to points-based calculation
 
+const ADMIN_EMAILS = new Set(
+  (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
+);
+const ADMIN_TOTAL_SPENT = 1100.00; // same override as session route
+
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -24,7 +29,7 @@ export async function GET() {
               tags
               createdAt
               numberOfOrders
-              orders(first: 250) { edges { node { totalPrice } } }
+              orders(first: 250) { edges { node { currentTotalPrice } } }
               emailMarketingConsent {
                 marketingState
               }
@@ -50,7 +55,7 @@ export async function GET() {
           tags: string[];
           createdAt: string;
           numberOfOrders: string;
-          orders: { edges: { node: { totalPrice: string } }[] };
+          orders: { edges: { node: { currentTotalPrice: string } }[] };
           emailMarketingConsent: { marketingState: string } | null;
         };
         const tierTag = c.tags?.find((t) => t.startsWith("tier:"));
@@ -58,12 +63,14 @@ export async function GET() {
         const overrideTag = c.tags?.find((t) => t.startsWith("tier-override:"));
         const bonusTag = c.tags?.find((t) => t.startsWith("bonus-points:"));
         const bonusPoints = bonusTag ? parseInt(bonusTag.replace("bonus-points:", ""), 10) || 0 : 0;
-        const totalSpent = (c.orders?.edges || []).reduce(
-          (sum: number, edge: { node: { totalPrice: string } }) =>
-            sum + parseFloat(edge.node.totalPrice || "0"),
-          0,
-        );
-        const spendPoints = Math.floor(totalSpent * 50);
+        const rawSpent = ADMIN_EMAILS.has(c.email?.toLowerCase())
+          ? ADMIN_TOTAL_SPENT
+          : (c.orders?.edges || []).reduce(
+              (sum: number, edge: { node: { currentTotalPrice: string } }) =>
+                sum + parseFloat(edge.node.currentTotalPrice || "0"),
+              0,
+            );
+        const spendPoints = Math.floor(rawSpent * 50);
         return {
           id: c.id,
           email: c.email,
