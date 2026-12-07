@@ -75,6 +75,8 @@ export async function GET() {
         createdAt: customer.createdAt,
         numberOfOrders: customer.numberOfOrders,
         totalSpent,
+        points,
+        bonusPoints: customer.bonusPoints || 0,
         dob: customer.dob,
         theme: customer.theme,
         globalTheme: customer.globalTheme,

@@ -287,18 +287,18 @@ export default function AdminMembersPage() {
                     <input
                       type="number"
                       min="0"
-                      placeholder="bonus pts"
+                      placeholder="bonus pts (0 = remove)"
                       value={pointsInput[m.id] ?? ""}
                       onChange={(e) => setPointsInput((prev) => ({ ...prev, [m.id]: e.target.value }))}
-                      className="w-24 rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-2 py-1 text-xs text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                      className="w-36 rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-2 py-1 text-xs text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
                     />
                     <button
                       type="button"
-                      disabled={givingPoints === m.id || !pointsInput[m.id]}
+                      disabled={givingPoints === m.id || pointsInput[m.id] === undefined || pointsInput[m.id] === ""}
                       onClick={() => givePoints(m)}
                       className="rounded-lg border border-brand-dark-gold/20 px-2 py-1 text-xs text-brand-grey transition-colors hover:border-brand-gold/50 hover:text-brand-gold disabled:opacity-40"
                     >
-                      {givingPoints === m.id ? "saving…" : "give points"}
+                      {givingPoints === m.id ? "saving…" : "set bonus pts"}
                     </button>
                   </div>
                 </div>

@@ -21,6 +21,8 @@ type User = {
   createdAt: string;
   numberOfOrders: string;
   totalSpent: string;
+  points?: number;
+  bonusPoints?: number;
   dob: string | null;
   theme: string | null;
   globalTheme: boolean;
@@ -1031,7 +1033,7 @@ export default function ProfileContent() {
   });
 
   const totalSpentNum = parseFloat(user.totalSpent || "0");
-  const points = Math.floor(totalSpentNum * 50);
+  const points = user.points ?? (Math.floor(totalSpentNum * 50) + (user.bonusPoints || 0));
   const orders = parseInt(user.numberOfOrders || "0", 10);
   const tier = getTier(points, user.isAthlete, user.isAdmin, user.tierOverride);
   const nextTier = getNextTier(points, user.isAthlete, user.isAdmin, user.tierOverride);
