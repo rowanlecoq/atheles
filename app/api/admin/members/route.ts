@@ -29,7 +29,7 @@ export async function GET() {
               tags
               createdAt
               numberOfOrders
-              orders(first: 250) { edges { node { currentTotalPrice } } }
+              orders(first: 250) { edges { node { totalPrice } } }
               emailMarketingConsent {
                 marketingState
               }
@@ -55,7 +55,7 @@ export async function GET() {
           tags: string[];
           createdAt: string;
           numberOfOrders: string;
-          orders: { edges: { node: { currentTotalPrice: string } }[] };
+          orders: { edges: { node: { totalPrice: string } }[] };
           emailMarketingConsent: { marketingState: string } | null;
         };
         const tierTag = c.tags?.find((t) => t.startsWith("tier:"));
@@ -66,8 +66,8 @@ export async function GET() {
         const rawSpent = ADMIN_EMAILS.has(c.email?.toLowerCase())
           ? ADMIN_TOTAL_SPENT
           : (c.orders?.edges || []).reduce(
-              (sum: number, edge: { node: { currentTotalPrice: string } }) =>
-                sum + parseFloat(edge.node.currentTotalPrice || "0"),
+              (sum: number, edge: { node: { totalPrice: string } }) =>
+                sum + parseFloat(edge.node.totalPrice || "0"),
               0,
             );
         const spendPoints = Math.floor(rawSpent * 50);
