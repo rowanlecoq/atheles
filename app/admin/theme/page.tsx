@@ -610,7 +610,7 @@ export default function AdminThemePage() {
               {bgSaving && <span className="text-[10px] text-brand-grey">saving...</span>}
               {bgSaved && <span className="text-[10px] text-green-400">saved!</span>}
             </div>
-            <p className="mb-4 text-xs text-brand-grey">animated background shown site-wide for everyone. only visible on desktop.</p>
+            <p className="mb-4 text-xs text-brand-grey">animated background shown site-wide for everyone.</p>
             <div className="flex flex-wrap gap-2">
               {BG_OPTIONS.map((opt) => {
                 const active = mediaConfig.items.length === 0 && defaultBg === opt.id;

@@ -1059,7 +1059,7 @@ function drawPetal(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
 }
 
 export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
-  const isTouch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  const isTouch = false; // canvas now enabled on all devices
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef<{
     particles: Particle[];
