@@ -24,7 +24,7 @@ export async function GET() {
               tags
               createdAt
               numberOfOrders
-              orders(first: 250) { edges { node { totalPrice { amount } } } }
+              orders(first: 250) { edges { node { totalPrice } } }
               emailMarketingConsent {
                 marketingState
               }
@@ -50,7 +50,7 @@ export async function GET() {
           tags: string[];
           createdAt: string;
           numberOfOrders: string;
-          orders: { edges: { node: { totalPrice: { amount: string } } }[] };
+          orders: { edges: { node: { totalPrice: string } }[] };
           emailMarketingConsent: { marketingState: string } | null;
         };
         const tierTag = c.tags?.find((t) => t.startsWith("tier:"));
@@ -59,8 +59,8 @@ export async function GET() {
         const bonusTag = c.tags?.find((t) => t.startsWith("bonus-points:"));
         const bonusPoints = bonusTag ? parseInt(bonusTag.replace("bonus-points:", ""), 10) || 0 : 0;
         const totalSpent = (c.orders?.edges || []).reduce(
-          (sum: number, edge: { node: { totalPrice: { amount: string } } }) =>
-            sum + parseFloat(edge.node.totalPrice.amount || "0"),
+          (sum: number, edge: { node: { totalPrice: string } }) =>
+            sum + parseFloat(edge.node.totalPrice || "0"),
           0,
         );
         const spendPoints = Math.floor(totalSpent * 50);
