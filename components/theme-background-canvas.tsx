@@ -1190,8 +1190,21 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
             return !!(url && url.trim());
           } catch { return false; }
         })();
-        if (!hasMedia && !isSeasonal) drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
-        else ctx.clearRect(0, 0, w, h);
+        if (hasMedia) {
+          ctx.clearRect(0, 0, w, h);
+        } else if (!isSeasonal) {
+          drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
+        } else {
+          // Seasonal: draw only the themed base color (no radial blobs) for each theme's own look
+          const T = getLightMode() ? LIGHT_BG[theme as ThemeKey] : MOBILE_BG[theme as ThemeKey];
+          if (T.sky) {
+            const sg = ctx.createLinearGradient(0, 0, 0, h);
+            for (const [r, g, b, a, pos] of T.sky) sg.addColorStop(pos, `rgba(${r},${g},${b},${a})`);
+            ctx.fillStyle = sg; ctx.fillRect(0, 0, w, h);
+          } else {
+            ctx.fillStyle = T.base; ctx.fillRect(0, 0, w, h);
+          }
+        }
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
         state.my += (state.targetMy - state.my) * 0.04;
