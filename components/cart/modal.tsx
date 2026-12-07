@@ -118,7 +118,9 @@ function applyConfirmedRemove(
   if (!prev) return confirmed;
   const lines: import("lib/shopify/types").CartItem[] = [];
   for (const prevLine of prev.lines) {
-    if (prevLine.merchandise.id === removedMerchandiseId) continue; // always skip
+    // Skip the removed item only if it still has a server ID (original item).
+    // If id is undefined it's a fresh optimistic re-add — keep it.
+    if (prevLine.merchandise.id === removedMerchandiseId && prevLine.id !== undefined) continue;
     const confirmedLine = confirmed.lines.find((l) => l.merchandise.id === prevLine.merchandise.id);
     if (confirmedLine) {
       const qa = confirmedLine.merchandise.quantityAvailable ?? prevLine.merchandise.quantityAvailable;
