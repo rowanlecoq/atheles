@@ -92,8 +92,7 @@ export default function AdminCodesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ active: !code.active }),
       });
-      const json = await res.json();
-      if (res.ok) setCodes((prev) => prev.map((c) => c.id === code.id ? json.code : c));
+      if (res.ok) setCodes((prev) => prev.map((c) => c.id === code.id ? { ...c, active: !c.active } : c));
     } finally {
       setWorking(null);
     }
@@ -107,8 +106,13 @@ export default function AdminCodesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ athleteSlug: slug || null, athleteName: name || null }),
       });
-      const json = await res.json();
-      if (res.ok) setCodes((prev) => prev.map((c) => c.id === code.id ? json.code : c));
+      if (res.ok) {
+        setCodes((prev) => prev.map((c) =>
+          c.id === code.id
+            ? { ...c, athleteSlug: slug || undefined, athleteName: name || undefined }
+            : c,
+        ));
+      }
     } finally {
       setWorking(null);
     }

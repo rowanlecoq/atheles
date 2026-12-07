@@ -1,19 +1,16 @@
 import { NextResponse } from "next/server";
 import { adminFetch, verifyAdmin, readMetafield, writeMetafield } from "lib/admin/utils";
-import type { DiscountCode } from "../route";
 
 export const dynamic = "force-dynamic";
 
-async function readCodes(): Promise<DiscountCode[]> {
-  const raw = await readMetafield("discount-codes");
-  return Array.isArray(raw) ? raw : [];
+type CodeMeta = Record<string, { athleteSlug?: string; athleteName?: string }>;
+
+async function readMeta(): Promise<CodeMeta> {
+  const raw = await readMetafield("discount-codes-meta");
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as CodeMeta) : {};
 }
 
-async function writeCodes(codes: DiscountCode[]): Promise<void> {
-  await writeMetafield("discount-codes", codes);
-}
-
-// PATCH: toggle active/inactive or assign to athlete
+// PATCH: toggle active/inactive or assign athlete
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -21,6 +18,7 @@ export async function PATCH(
   if (!(await verifyAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const { id } = await params;
+  const shopifyId = decodeURIComponent(id);
   const body = await request.json();
   const { active, athleteSlug, athleteName } = body as {
     active?: boolean;
@@ -28,37 +26,35 @@ export async function PATCH(
     athleteName?: string | null;
   };
 
-  const codes = await readCodes();
-  const idx = codes.findIndex((c) => c.id === decodeURIComponent(id));
-  if (idx === -1) return NextResponse.json({ error: "code not found" }, { status: 404 });
-
-  // Toggle active in Shopify
   if (active !== undefined) {
     const mutation = active
-      ? `mutation activate($id: ID!) { discountCodeActivate(id: $id) { codeDiscountNode { id } userErrors { message } } }`
-      : `mutation deactivate($id: ID!) { discountCodeDeactivate(id: $id) { codeDiscountNode { id } userErrors { message } } }`;
+      ? `mutation { discountCodeActivate(id: "${shopifyId}") { codeDiscountNode { id } userErrors { message } } }`
+      : `mutation { discountCodeDeactivate(id: "${shopifyId}") { codeDiscountNode { id } userErrors { message } } }`;
 
-    const result = await adminFetch(mutation, { id: codes[idx]!.id });
-    const activateErrors = result.data?.discountCodeActivate?.userErrors
-      ?? result.data?.discountCodeDeactivate?.userErrors
-      ?? [];
-    if (activateErrors.length > 0) {
-      return NextResponse.json({ error: activateErrors[0].message }, { status: 400 });
+    const result = await adminFetch(mutation);
+    const errs =
+      result.data?.discountCodeActivate?.userErrors ??
+      result.data?.discountCodeDeactivate?.userErrors ??
+      [];
+    if (errs.length > 0) {
+      return NextResponse.json({ error: errs[0].message }, { status: 400 });
     }
-    codes[idx]!.active = active;
   }
 
-  // Assign/unassign athlete
   if ("athleteSlug" in body) {
-    codes[idx]!.athleteSlug = athleteSlug ?? undefined;
-    codes[idx]!.athleteName = athleteName ?? undefined;
+    const meta = await readMeta();
+    if (athleteSlug) {
+      meta[shopifyId] = { athleteSlug, athleteName: athleteName ?? undefined };
+    } else {
+      delete meta[shopifyId];
+    }
+    await writeMetafield("discount-codes-meta", meta);
   }
 
-  await writeCodes(codes);
-  return NextResponse.json({ code: codes[idx] });
+  return NextResponse.json({ success: true });
 }
 
-// DELETE: remove from Shopify and metafield
+// DELETE: remove from Shopify
 export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -66,11 +62,7 @@ export async function DELETE(
   if (!(await verifyAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const codes = await readCodes();
-  const idx = codes.findIndex((c) => c.id === decodeURIComponent(id));
-  if (idx === -1) return NextResponse.json({ error: "code not found" }, { status: 404 });
-
-  const shopifyId = codes[idx]!.id;
+  const shopifyId = decodeURIComponent(id);
 
   const result = await adminFetch(
     `mutation discountCodeDelete($id: ID!) {
@@ -87,7 +79,12 @@ export async function DELETE(
     return NextResponse.json({ error: errors[0].message }, { status: 400 });
   }
 
-  codes.splice(idx, 1);
-  await writeCodes(codes);
+  // Clean up athlete assignment metadata if any
+  const meta = await readMeta();
+  if (meta[shopifyId]) {
+    delete meta[shopifyId];
+    await writeMetafield("discount-codes-meta", meta);
+  }
+
   return NextResponse.json({ success: true });
 }

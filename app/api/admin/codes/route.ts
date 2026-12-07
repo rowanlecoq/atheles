@@ -7,7 +7,7 @@ export type DiscountCode = {
   id: string;
   code: string;
   title: string;
-  type: "percentage" | "fixed";
+  type: "percentage" | "fixed" | "other";
   value: number;
   athleteSlug?: string;
   athleteName?: string;
@@ -17,19 +17,98 @@ export type DiscountCode = {
   usageLimit: number | null;
 };
 
-async function readCodes(): Promise<DiscountCode[]> {
-  const raw = await readMetafield("discount-codes");
-  return Array.isArray(raw) ? raw : [];
+type CodeMeta = Record<string, { athleteSlug?: string; athleteName?: string }>;
+
+async function readMeta(): Promise<CodeMeta> {
+  const raw = await readMetafield("discount-codes-meta");
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as CodeMeta) : {};
 }
 
-async function writeCodes(codes: DiscountCode[]): Promise<string | null> {
-  return writeMetafield("discount-codes", codes);
+async function writeMeta(meta: CodeMeta): Promise<void> {
+  await writeMetafield("discount-codes-meta", meta);
 }
 
 export async function GET() {
   if (!(await verifyAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
   try {
-    const codes = await readCodes();
+    const [result, meta] = await Promise.all([
+      adminFetch(`
+        query {
+          codeDiscountNodes(first: 100, sortKey: CREATED_AT, reverse: true) {
+            nodes {
+              id
+              codeDiscount {
+                ... on DiscountCodeBasic {
+                  title
+                  status
+                  startsAt
+                  usageLimit
+                  appliesOncePerCustomer
+                  codes(first: 1) { nodes { code } }
+                  customerGets {
+                    value {
+                      ... on DiscountPercentage { percentage }
+                      ... on DiscountAmount { amount { amount } }
+                    }
+                  }
+                }
+                ... on DiscountCodeBxgy {
+                  title
+                  status
+                  codes(first: 1) { nodes { code } }
+                }
+                ... on DiscountCodeFreeShipping {
+                  title
+                  status
+                  codes(first: 1) { nodes { code } }
+                }
+              }
+            }
+          }
+        }
+      `),
+      readMeta(),
+    ]);
+
+    const nodes = result.data?.codeDiscountNodes?.nodes ?? [];
+    const codes: DiscountCode[] = nodes
+      .map((node: { id: string; codeDiscount: Record<string, unknown> | null }) => {
+        const d = node.codeDiscount;
+        if (!d) return null;
+        const code = (d.codes as { nodes: { code: string }[] } | undefined)?.nodes?.[0]?.code;
+        if (!code) return null;
+
+        let type: DiscountCode["type"] = "other";
+        let value = 0;
+        const v = (d.customerGets as { value: Record<string, unknown> } | undefined)?.value;
+        if (v) {
+          if (typeof v.percentage === "number") {
+            type = "percentage";
+            value = Math.round(v.percentage * 100);
+          } else if (v.amount && typeof (v.amount as { amount: string }).amount === "string") {
+            type = "fixed";
+            value = parseFloat((v.amount as { amount: string }).amount);
+          }
+        }
+
+        const nodeMeta = meta[node.id] ?? {};
+        return {
+          id: node.id,
+          code,
+          title: (d.title as string) || code,
+          type,
+          value,
+          active: d.status === "ACTIVE",
+          createdAt: (d.startsAt as string) || new Date().toISOString(),
+          oncePer: (d.appliesOncePerCustomer as boolean) || false,
+          usageLimit: (d.usageLimit as number | null) ?? null,
+          athleteSlug: nodeMeta.athleteSlug,
+          athleteName: nodeMeta.athleteName,
+        } satisfies DiscountCode;
+      })
+      .filter(Boolean) as DiscountCode[];
+
     return NextResponse.json({ codes });
   } catch (err) {
     console.error("[admin/codes] GET error:", err);
@@ -109,10 +188,6 @@ export async function POST(request: Request) {
     oncePer: oncePer ?? false,
     usageLimit: usageLimit ?? null,
   };
-
-  const codes = await readCodes();
-  const writeErr = await writeCodes([...codes, newCode]);
-  if (writeErr) console.warn("[admin/codes] metafield write warning:", writeErr);
 
   return NextResponse.json({ code: newCode });
 }
