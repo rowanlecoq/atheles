@@ -1133,12 +1133,19 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     if (!ctx) return;
     const state = stateRef.current;
 
-    const getTheme = () => (
-      document.body.getAttribute("data-bg") ||
-      document.body.getAttribute("data-seasonal-bg") ||
-      defaultBg ||
-      null
-    ) as ThemeKey | null;
+    const getTheme = (): ThemeKey | null => {
+      if (isTouch) {
+        // Mobile: ignore profile themes (data-bg); only seasonal/admin themes
+        const s = document.body.getAttribute("data-seasonal-bg") || defaultBg || null;
+        return (s && SEASONAL_THEMES[s as ThemeKey] ? s : null) as ThemeKey | null;
+      }
+      return (
+        document.body.getAttribute("data-bg") ||
+        document.body.getAttribute("data-seasonal-bg") ||
+        defaultBg ||
+        null
+      ) as ThemeKey | null;
+    };
     const getLightMode = () => document.documentElement.getAttribute("data-color-mode") === "light";
 
     canvas.style.willChange = "transform";
@@ -1162,11 +1169,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     window.addEventListener("resize", resize);
 
     const renderFrame = () => {
-      const rawTheme = getTheme();
-      // On touch/mobile, only seasonal themes show — profile bg themes are desktop-only
-      const theme = isTouch && rawTheme && !SEASONAL_THEMES[rawTheme as ThemeKey]
-        ? null
-        : rawTheme;
+      const theme = getTheme();
 
       if (theme !== state.theme) {
         state.theme = theme;
