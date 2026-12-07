@@ -58,7 +58,7 @@ function getEmbedUrl(url: string): { type: "youtube" | "instagram" | "tiktok" | 
   return { type: "image", embedUrl: url };
 }
 
-type AthleteWithSocials = Omit<AthleteData, "socials"> & { socials: Social[] };
+type AthleteWithSocials = Omit<AthleteData, "socials"> & { socials: Social[]; promoCode?: string; promoValue?: string };
 
 function PromoCodeBox({ code, value }: { code: string; value?: string }) {
   const [copied, setCopied] = useState(false);
@@ -300,11 +300,8 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
                 </div>
               )}
 
-              {(athlete as AthleteWithSocials & { promoCode?: string; promoValue?: string }).promoCode && (
-                <PromoCodeBox
-                  code={(athlete as AthleteWithSocials & { promoCode?: string; promoValue?: string }).promoCode!}
-                  value={(athlete as AthleteWithSocials & { promoCode?: string; promoValue?: string }).promoValue}
-                />
+              {athlete.promoCode && (
+                <PromoCodeBox code={athlete.promoCode} value={athlete.promoValue} />
               )}
             </div>
           </FadeIn>
