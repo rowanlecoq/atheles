@@ -1126,7 +1126,12 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     if (!ctx) return;
     const state = stateRef.current;
 
-    const getTheme = () => (document.body.getAttribute("data-bg") || defaultBg || null) as ThemeKey | null;
+    const getTheme = () => (
+      document.body.getAttribute("data-seasonal-bg") ||
+      document.body.getAttribute("data-bg") ||
+      defaultBg ||
+      null
+    ) as ThemeKey | null;
     const getLightMode = () => document.documentElement.getAttribute("data-color-mode") === "light";
 
     canvas.style.willChange = "transform";
@@ -1293,6 +1298,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       renderFrame();
     };
     window.addEventListener("atheles-bg-change", onBgChange);
+    window.addEventListener("atheles-seasonal-bg-change", onBgChange);
 
     const onColorModeChange = () => { renderFrame(); };
     window.addEventListener("atheles-color-mode-change", onColorModeChange);
@@ -1308,6 +1314,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener("resize", resize);
       window.removeEventListener("atheles-bg-change", onBgChange);
+      window.removeEventListener("atheles-seasonal-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
       window.removeEventListener("mousemove", onMouseMove);
       canvas.style.willChange = "auto";

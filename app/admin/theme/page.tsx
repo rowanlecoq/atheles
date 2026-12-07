@@ -129,8 +129,10 @@ export default function AdminThemePage() {
     setDefaultBg(id);
     setBgSaving(true);
     setBgSaved(false);
-    document.body.setAttribute("data-bg", id || "");
-    window.dispatchEvent(new CustomEvent("atheles-bg-change"));
+    // Use data-seasonal-bg so ProfileBackgroundApplier (which listens to
+    // atheles-bg-change and clears data-bg) doesn't fight this live preview
+    document.body.setAttribute("data-seasonal-bg", id || "");
+    window.dispatchEvent(new CustomEvent("atheles-seasonal-bg-change"));
     try {
       await fetch("/api/admin/default-bg", {
         method: "POST",
