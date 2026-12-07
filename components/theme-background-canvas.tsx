@@ -274,6 +274,13 @@ const LIGHT_BG: Record<ThemeKey, { base: string; radial: RLayer[]; linear?: LSto
   blackfriday: { base: "#050505", radial: [] },
 };
 
+// Seasonal themes render particles only — no solid base fill or radial blobs.
+// The site's CSS dark background shows through the transparent canvas.
+const SEASONAL_THEMES: Partial<Record<ThemeKey, true>> = {
+  snow: true, hearts: true, halloween: true,
+  stpatricks: true, blackfriday: true, rain: true, rainbow: true,
+};
+
 function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, theme: ThemeKey, lightMode: boolean) {
   const T = lightMode ? LIGHT_BG[theme] : MOBILE_BG[theme];
   if (T.sky) {
@@ -1167,6 +1174,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       const w = canvas.width, h = canvas.height;
 
       if (theme && theme in THEMES) {
+        const isSeasonal = (theme as ThemeKey) in SEASONAL_THEMES;
         const hasMedia = (() => {
           try {
             const raw = localStorage.getItem("atheles-bg-media");
@@ -1175,7 +1183,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
             return !!(url && url.trim());
           } catch { return false; }
         })();
-        if (!hasMedia) drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
+        if (!hasMedia && !isSeasonal) drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
         else ctx.clearRect(0, 0, w, h);
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
