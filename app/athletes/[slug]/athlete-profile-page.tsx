@@ -60,6 +60,31 @@ function getEmbedUrl(url: string): { type: "youtube" | "instagram" | "tiktok" | 
 
 type AthleteWithSocials = Omit<AthleteData, "socials"> & { socials: Social[] };
 
+function PromoCodeBox({ code, value }: { code: string; value?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(code).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <div className="mt-6 rounded-xl border border-brand-gold/20 bg-brand-gold/5 p-4">
+      <p className="mb-2 text-[10px] uppercase tracking-wider text-brand-dark-gold">exclusive discount</p>
+      <div className="flex items-center gap-3">
+        <span className="font-mono text-lg font-medium tracking-widest text-brand-gold">{code}</span>
+        <button
+          type="button"
+          onClick={copy}
+          className="rounded-lg border border-brand-gold/30 px-2.5 py-1 text-[10px] text-brand-gold transition-colors hover:bg-brand-gold/10"
+        >
+          {copied ? "copied!" : "copy"}
+        </button>
+      </div>
+      {value && <p className="mt-1.5 text-xs text-brand-grey">{value} off your order at checkout</p>}
+    </div>
+  );
+}
+
 export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSocials }) {
   const allImages = [athlete.image, ...(athlete.images || [])].filter(Boolean) as string[];
   const [imageIndex, setImageIndex] = useState(0);
@@ -273,6 +298,13 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
                     ))}
                   </div>
                 </div>
+              )}
+
+              {(athlete as AthleteWithSocials & { promoCode?: string; promoValue?: string }).promoCode && (
+                <PromoCodeBox
+                  code={(athlete as AthleteWithSocials & { promoCode?: string; promoValue?: string }).promoCode!}
+                  value={(athlete as AthleteWithSocials & { promoCode?: string; promoValue?: string }).promoValue}
+                />
               )}
             </div>
           </FadeIn>

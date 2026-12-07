@@ -15,6 +15,7 @@ import {
   ArrowTopRightOnSquareIcon,
   ArrowRightIcon,
   HomeIcon,
+  TagIcon,
 } from "@heroicons/react/24/outline";
 
 const CARDS = [
@@ -53,6 +54,12 @@ const CARDS = [
     description: "edit athlete bios, photos, and social links.",
     href: "/admin/athletes",
     Icon: TrophyIcon,
+  },
+  {
+    title: "discount codes",
+    description: "create and manage shopify discount codes, link them to athlete pages.",
+    href: "/admin/codes",
+    Icon: TagIcon,
   },
   {
     title: "manage quotes",
