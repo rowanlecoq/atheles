@@ -1127,8 +1127,8 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     const state = stateRef.current;
 
     const getTheme = () => (
-      document.body.getAttribute("data-seasonal-bg") ||
       document.body.getAttribute("data-bg") ||
+      document.body.getAttribute("data-seasonal-bg") ||
       defaultBg ||
       null
     ) as ThemeKey | null;

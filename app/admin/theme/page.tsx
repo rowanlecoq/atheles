@@ -130,7 +130,9 @@ export default function AdminThemePage() {
     setBgSaving(true);
     setBgSaved(false);
     // Use data-seasonal-bg so ProfileBackgroundApplier (which listens to
-    // atheles-bg-change and clears data-bg) doesn't fight this live preview
+    // atheles-bg-change and clears data-bg) doesn't fight this live preview.
+    // Also temporarily clear data-bg so a profile theme doesn't block the preview.
+    document.body.removeAttribute("data-bg");
     document.body.setAttribute("data-seasonal-bg", id || "");
     window.dispatchEvent(new CustomEvent("atheles-seasonal-bg-change"));
     try {
