@@ -176,7 +176,6 @@ function CartLineItem({ item }: { item: CartItem }) {
   };
 
   const handleRemove = async () => {
-    const snapshot = cart;
     // Optimistic: remove immediately so favorites carousel updates instantly.
     setCart((prev) => prev ? applyLines(prev, prev.lines.filter(l => l.merchandise.id !== item.merchandise.id)) : prev);
     try {
@@ -185,7 +184,13 @@ function CartLineItem({ item }: { item: CartItem }) {
         setCart((prev) => applyConfirmedRemove(prev, result.cart, item.merchandise.id));
       }
     } catch {
-      setCart(snapshot);
+      // Restore only this item into the current state — using a full snapshot here
+      // would wipe any concurrent adds that happened after the button was clicked.
+      setCart((prev) => {
+        if (!prev) return undefined;
+        if (prev.lines.some(l => l.merchandise.id === item.merchandise.id)) return prev;
+        return applyLines(prev, [...prev.lines, item]);
+      });
     }
   };
 
@@ -210,7 +215,23 @@ function CartLineItem({ item }: { item: CartItem }) {
           : applyConfirmed(prev, result.cart));
       }
     } catch {
-      setCart(snapshot);
+      // Restore only this item's original state — not a full snapshot which could
+      // wipe concurrent adds/removes that happened after the button was clicked.
+      setCart((prev) => {
+        if (!prev) return undefined;
+        if (newQty <= 0) {
+          // Was a remove — restore the item if it's gone
+          if (!prev.lines.some(l => l.merchandise.id === item.merchandise.id)) {
+            return applyLines(prev, [...prev.lines, item]);
+          }
+          return prev;
+        }
+        // Was a qty change — restore this item's original quantity
+        const lines = prev.lines.map(l =>
+          l.merchandise.id === item.merchandise.id ? item : l
+        );
+        return applyLines(prev, lines);
+      });
     }
   };
 
