@@ -1066,7 +1066,7 @@ function drawPetal(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
 }
 
 export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
-  const isTouch = false; // canvas now enabled on all devices
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef<{
     particles: Particle[];
@@ -1126,7 +1126,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (prefersReducedMotion || isTouch) return;
+    if (prefersReducedMotion) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -1162,7 +1162,11 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     window.addEventListener("resize", resize);
 
     const renderFrame = () => {
-      const theme = getTheme();
+      const rawTheme = getTheme();
+      // On touch/mobile, only seasonal themes show — profile bg themes are desktop-only
+      const theme = isTouch && rawTheme && !SEASONAL_THEMES[rawTheme as ThemeKey]
+        ? null
+        : rawTheme;
 
       if (theme !== state.theme) {
         state.theme = theme;
@@ -1327,9 +1331,9 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       window.removeEventListener("mousemove", onMouseMove);
       canvas.style.willChange = "auto";
     };
-  }, [prefersReducedMotion, isTouch, buildParticles]);
+  }, [prefersReducedMotion, buildParticles]);
 
-  if (prefersReducedMotion || isTouch) return null;
+  if (prefersReducedMotion) return null;
 
   return (
     <canvas
