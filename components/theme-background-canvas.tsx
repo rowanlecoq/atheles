@@ -1215,8 +1215,9 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
         state.my += (state.targetMy - state.my) * 0.04;
-        // On mobile, seasonal themes are particles-only — no atmospheric overlays
-        if (!isTouch || !isSeasonal) {
+        // On mobile, seasonal themes skip atmospheric overlays (hearts glow, halloween smoke, etc.)
+        // Exception: blackfriday's drawThemeEffects IS the main moving content, not just atmosphere
+        if (!isTouch || !isSeasonal || theme === "blackfriday") {
           drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time, state.mx, state.my);
         }
       } else {

@@ -695,6 +695,7 @@ export async function getCustomerByToken(accessToken: string): Promise<{
   tierOverride: string | null;
   discordId: string | null;
   discordUsername: string | null;
+  bonusPoints: number;
 } | null> {
   if (!endpoint) return null;
 
@@ -743,6 +744,7 @@ export async function getCustomerByToken(accessToken: string): Promise<{
   let tierOverride: string | null = null;
   let discordId: string | null = null;
   let discordUsername: string | null = null;
+  let bonusPoints = 0;
   if (adminEndpoint && adminToken) {
     try {
       const adminCustomer = await shopifyAdminFetch<{
@@ -769,6 +771,8 @@ export async function getCustomerByToken(accessToken: string): Promise<{
       discordId = discordTag ? discordTag.replace("discord:", "") : null;
       const discordUsernameTag = tags.find((t) => t.startsWith("discord_username:"));
       discordUsername = discordUsernameTag ? discordUsernameTag.replace("discord_username:", "") : null;
+      const bonusTag = tags.find((t) => t.startsWith("bonus-points:"));
+      bonusPoints = bonusTag ? parseInt(bonusTag.replace("bonus-points:", ""), 10) || 0 : 0;
     } catch {
       // Tags not available
     }
@@ -793,6 +797,7 @@ export async function getCustomerByToken(accessToken: string): Promise<{
     tierOverride,
     discordId,
     discordUsername,
+    bonusPoints,
   };
 }
 

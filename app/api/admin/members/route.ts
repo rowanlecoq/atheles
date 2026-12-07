@@ -54,6 +54,7 @@ export async function GET() {
         const tierTag = c.tags?.find((t) => t.startsWith("tier:"));
         const dobTag = c.tags?.find((t) => t.startsWith("dob:"));
         const overrideTag = c.tags?.find((t) => t.startsWith("tier-override:"));
+        const bonusTag = c.tags?.find((t) => t.startsWith("bonus-points:"));
         return {
           id: c.id,
           email: c.email,
@@ -61,6 +62,7 @@ export async function GET() {
           tier: tierTag ? tierTag.replace("tier:", "") : "bronze",
           tierOverride: overrideTag ? overrideTag.replace("tier-override:", "") : null,
           dob: dobTag ? dobTag.replace("dob:", "") : null,
+          bonusPoints: bonusTag ? parseInt(bonusTag.replace("bonus-points:", ""), 10) || 0 : 0,
           createdAt: c.createdAt,
           orders: c.numberOfOrders || "0",
           tags: c.tags,
@@ -81,14 +83,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const { customerId, tier } = await request.json();
+  const body = await request.json();
+  const { customerId, tier, bonusPoints } = body;
 
-  if (!customerId || !tier) {
-    return NextResponse.json({ error: "customerId and tier required" }, { status: 400 });
+  if (!customerId) {
+    return NextResponse.json({ error: "customerId required" }, { status: 400 });
   }
 
-  if (!VALID_TIERS.includes(tier)) {
+  // Must provide tier or bonusPoints (or both)
+  if (tier === undefined && bonusPoints === undefined) {
+    return NextResponse.json({ error: "tier or bonusPoints required" }, { status: 400 });
+  }
+
+  if (tier !== undefined && !VALID_TIERS.includes(tier)) {
     return NextResponse.json({ error: `invalid tier. valid: ${VALID_TIERS.join(", ")}` }, { status: 400 });
+  }
+
+  if (bonusPoints !== undefined && (typeof bonusPoints !== "number" || bonusPoints < 0 || !Number.isInteger(bonusPoints))) {
+    return NextResponse.json({ error: "bonusPoints must be a non-negative integer" }, { status: 400 });
   }
 
   const customerData = await adminFetch(
@@ -97,18 +109,25 @@ export async function POST(request: Request) {
   );
 
   const currentTags: string[] = customerData.data?.node?.tags || [];
-  // Strip existing tier and override tags
-  const baseTags = currentTags.filter(
-    (t: string) => !t.startsWith("tier:") && !t.startsWith("tier-override:"),
-  );
+  let newTags = currentTags;
 
-  let newTags: string[];
-  if (tier === "auto") {
-    // Remove override — user returns to points-based tier on next login
-    newTags = baseTags;
-  } else {
-    // Set tier tag + override tag so session route won't auto-overwrite
-    newTags = [...baseTags, `tier:${tier}`, `tier-override:${tier}`];
+  if (tier !== undefined) {
+    // Strip existing tier and override tags
+    newTags = newTags.filter(
+      (t: string) => !t.startsWith("tier:") && !t.startsWith("tier-override:"),
+    );
+    if (tier !== "auto") {
+      // Set tier tag + override tag so session route won't auto-overwrite
+      newTags = [...newTags, `tier:${tier}`, `tier-override:${tier}`];
+    }
+  }
+
+  if (bonusPoints !== undefined) {
+    // Strip existing bonus-points tag
+    newTags = newTags.filter((t: string) => !t.startsWith("bonus-points:"));
+    if (bonusPoints > 0) {
+      newTags = [...newTags, `bonus-points:${bonusPoints}`];
+    }
   }
 
   const updateData = await adminFetch(
@@ -126,5 +145,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: errors[0].message }, { status: 400 });
   }
 
-  return NextResponse.json({ success: true, tier });
+  return NextResponse.json({ success: true, tier, bonusPoints });
 }

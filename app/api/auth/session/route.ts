@@ -46,7 +46,7 @@ export async function GET() {
       : customer.totalSpent;
 
     // Auto-tag customer with their tier (non-blocking) — skip if athlete, admin, or manually overridden
-    const points = Math.floor(parseFloat(totalSpent) * 50);
+    const points = Math.floor(parseFloat(totalSpent) * 50) + (customer.bonusPoints || 0);
     const tierName = getTierName(points);
     const effectiveTier = customer.isAdmin ? "admin"
       : customer.isAthlete ? "athlete"

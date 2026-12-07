@@ -10,6 +10,7 @@ type Member = {
   tier: string;
   tierOverride: string | null;
   dob: string | null;
+  bonusPoints: number;
   createdAt: string;
   orders: string;
   newsletter: boolean;
@@ -46,6 +47,8 @@ export default function AdminMembersPage() {
   const [search, setSearch] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [adminConfirm, setAdminConfirm] = useState<{ member: Member; pendingTier: string } | null>(null);
+  const [givingPoints, setGivingPoints] = useState<string | null>(null);
+  const [pointsInput, setPointsInput] = useState<Record<string, string>>({});
 
   const loadMembers = () => {
     setLoading(true);
@@ -89,6 +92,27 @@ export default function AdminMembersPage() {
       return;
     }
     updateTier(member.id, tier);
+  };
+
+  const givePoints = async (member: Member) => {
+    const raw = pointsInput[member.id] ?? "";
+    const bonusPoints = parseInt(raw, 10);
+    if (isNaN(bonusPoints) || bonusPoints < 0) return;
+    setGivingPoints(member.id);
+    try {
+      const res = await fetch("/api/admin/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId: member.id, bonusPoints }),
+      });
+      if (res.ok) {
+        setMembers((prev) =>
+          prev.map((m) => m.id === member.id ? { ...m, bonusPoints } : m),
+        );
+        setPointsInput((prev) => ({ ...prev, [member.id]: "" }));
+      }
+    } catch {}
+    setGivingPoints(null);
   };
 
   const copyEmail = (email: string) => {
@@ -246,12 +270,33 @@ export default function AdminMembersPage() {
                   <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[10px] text-brand-grey/50">
                     <span>joined {new Date(m.createdAt).toLocaleDateString()}</span>
                     {m.dob && <span>dob: {m.dob}</span>}
+                    {m.bonusPoints > 0 && (
+                      <span className="text-brand-gold/70">+{m.bonusPoints.toLocaleString()} bonus pts</span>
+                    )}
                     {m.newsletter && (
                       <span className="flex items-center gap-1 text-brand-gold/60">
                         <EnvelopeIcon className="h-3 w-3" />
                         subscribed
                       </span>
                     )}
+                  </div>
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="bonus pts"
+                      value={pointsInput[m.id] ?? ""}
+                      onChange={(e) => setPointsInput((prev) => ({ ...prev, [m.id]: e.target.value }))}
+                      className="w-24 rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-2 py-1 text-xs text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={givingPoints === m.id || !pointsInput[m.id]}
+                      onClick={() => givePoints(m)}
+                      className="rounded-lg border border-brand-dark-gold/20 px-2 py-1 text-xs text-brand-grey transition-colors hover:border-brand-gold/50 hover:text-brand-gold disabled:opacity-40"
+                    >
+                      {givingPoints === m.id ? "saving…" : "give points"}
+                    </button>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
