@@ -1176,6 +1176,13 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         state.particles = theme && theme in THEMES
           ? buildParticles(theme as ThemeKey, canvas.width, canvas.height)
           : [];
+        // Keep body bg in sync so scroll areas beyond the canvas match the theme
+        if (theme && SEASONAL_THEMES[theme as ThemeKey]) {
+          const T = getLightMode() ? LIGHT_BG[theme as ThemeKey] : MOBILE_BG[theme as ThemeKey];
+          document.body.style.backgroundColor = T.base;
+        } else {
+          document.body.style.backgroundColor = "";
+        }
       }
 
       const w = canvas.width, h = canvas.height;
@@ -1349,6 +1356,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
       window.removeEventListener("mousemove", onMouseMove);
       canvas.style.willChange = "auto";
+      document.body.style.backgroundColor = "";
     };
   }, [prefersReducedMotion, buildParticles]);
 
