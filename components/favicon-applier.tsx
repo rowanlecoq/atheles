@@ -45,18 +45,24 @@ export function FaviconApplier() {
     document.addEventListener("visibilitychange", onVisible);
 
     // Next.js App Router resets <head> on every soft navigation.
-    // Watch for any change to icon link elements and immediately re-apply.
+    // Debounce so many rapid head mutations (title, scripts, styles) collapse into one check.
+    // Only watch childList — attribute changes are ones we ourselves make, so ignore them.
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     const observer = new MutationObserver(() => {
-      const url = getUrl();
-      if (!url) return;
-      const links = document.querySelectorAll<HTMLLinkElement>(
-        'link[rel="icon"], link[rel="shortcut icon"]'
-      );
-      let needsUpdate = false;
-      links.forEach((l) => { if (l.href !== url) needsUpdate = true; });
-      if (needsUpdate) apply();
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        const url = getUrl();
+        if (!url) return;
+        const links = document.querySelectorAll<HTMLLinkElement>(
+          'link[rel="icon"], link[rel="shortcut icon"]'
+        );
+        let needsUpdate = false;
+        links.forEach((l) => { if (l.href !== url) needsUpdate = true; });
+        if (needsUpdate) apply();
+      }, 100);
     });
-    observer.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    observer.observe(document.head, { childList: true, subtree: true });
 
     return () => {
       window.removeEventListener("atheles-theme-updated", apply);
