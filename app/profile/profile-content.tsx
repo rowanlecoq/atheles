@@ -951,6 +951,19 @@ export default function ProfileContent() {
     } else {
       effective = mode;
     }
+    // Clear light-mode inline CSS variables BEFORE the attribute change so there
+    // is no frame where the attribute says "dark" but inline vars still say "light".
+    if (effective !== "light") {
+      const root = document.documentElement;
+      root.style.removeProperty("--color-brand-dark");
+      root.style.removeProperty("--color-brand-gold");
+      root.style.removeProperty("--color-brand-dark-gold");
+      root.style.removeProperty("--color-brand-pale-gold");
+      root.style.removeProperty("--color-brand-light-gold");
+      root.style.removeProperty("--color-brand-grey");
+      root.style.removeProperty("--color-brand-medium-grey");
+      root.style.removeProperty("--color-brand-gold-wash");
+    }
     document.documentElement.setAttribute("data-color-mode", effective);
     document.documentElement.style.colorScheme = effective;
     window.dispatchEvent(new Event("atheles-color-mode-change"));
