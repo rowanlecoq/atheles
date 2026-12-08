@@ -1189,6 +1189,11 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
 
     canvas.style.willChange = "transform";
 
+    // On iOS, window.innerHeight tracks the layout viewport and may not match the
+    // visual viewport when the address bar hides. visualViewport.height is exact.
+    const getVW = () => window.visualViewport?.width ?? window.innerWidth;
+    const getVH = () => window.visualViewport?.height ?? window.innerHeight;
+
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const applySize = (w: number, h: number) => {
       if (!w || !h || (w === canvas.width && h === canvas.height)) return;
@@ -1201,16 +1206,14 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         }
       }, 250);
     };
-    // window.innerWidth/Height are always reliable at any point in the lifecycle.
-    // Debounce resize so address-bar animation (many rapid events) settles before
-    // we update pixel dimensions; orientation changes fire once after settling.
-    applySize(window.innerWidth, window.innerHeight);
+    applySize(getVW(), getVH());
     let roTimer: ReturnType<typeof setTimeout> | null = null;
     const resize = () => {
       if (roTimer) clearTimeout(roTimer);
-      roTimer = setTimeout(() => applySize(window.innerWidth, window.innerHeight), 300);
+      roTimer = setTimeout(() => applySize(getVW(), getVH()), 300);
     };
     window.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("resize", resize);
 
     const renderFrame = () => {
       const theme = getTheme();
@@ -1397,6 +1400,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       if (resizeTimer) clearTimeout(resizeTimer);
       if (roTimer) clearTimeout(roTimer);
       window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
       window.removeEventListener("atheles-bg-change", onBgChange);
       window.removeEventListener("atheles-seasonal-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
@@ -1412,8 +1416,8 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 animate-canvas-reveal"
-      style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
+      className="pointer-events-none fixed inset-x-0 top-0 animate-canvas-reveal"
+      style={{ zIndex: 0, height: "100dvh", transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
 }
