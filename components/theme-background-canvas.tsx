@@ -1411,7 +1411,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       ref={canvasRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 animate-canvas-reveal"
-      style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
+      style={{ zIndex: 2, mixBlendMode: "screen", transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
 }
