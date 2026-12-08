@@ -43,7 +43,8 @@ export default function SearchPageHeader() {
     let raf1 = 0, raf2 = 0;
     raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
-        el.style.transition = "transform 0.7s cubic-bezier(0.22,1,0.36,1)";
+        const dur = window.matchMedia("(pointer: coarse)").matches ? "0.45s" : "0.7s";
+        el.style.transition = `transform ${dur} cubic-bezier(0.22,1,0.36,1)`;
         el.style.transform = "translateY(0)";
         el.addEventListener("transitionend", () => {
           el.style.transform = "";
