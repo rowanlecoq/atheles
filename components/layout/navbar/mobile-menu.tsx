@@ -122,6 +122,7 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
   const searchParams = useSearchParams();
   const routeKey = `${pathname}?${searchParams?.toString() ?? ""}`;
   const [isOpen, setIsOpen] = useState(false);
+  const [logoAlign, setLogoAlign] = useState<"extra-left" | "left" | "center" | "right" | "extra-right">("left");
   const [loggedIn, setLoggedIn] = useState(false);
   const [userName, setUserName] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -130,6 +131,21 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
 
   const openMobileMenu = () => setIsOpen(true);
   const closeMobileMenu = () => setIsOpen(false);
+
+  useEffect(() => {
+    const readAlign = () => {
+      try {
+        const cached = localStorage.getItem("atheles-site-theme");
+        if (cached) {
+          const t = JSON.parse(cached);
+          if (t.logoSmallAlign) setLogoAlign(t.logoSmallAlign);
+        }
+      } catch {}
+    };
+    readAlign();
+    window.addEventListener("atheles-theme-updated", readAlign);
+    return () => window.removeEventListener("atheles-theme-updated", readAlign);
+  }, []);
 
   // Show cached avatar instantly before session loads
   useEffect(() => {
@@ -270,7 +286,12 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
             <Dialog.Panel className="fixed bottom-0 left-0 right-0 top-0 flex h-full w-full flex-col overflow-y-auto bg-brand-dark pb-6">
               <div className="p-4 pb-0">
                 <div className="mb-6 flex items-center justify-between">
-                  <LogoSquare size="sm" />
+                  <div style={{
+                    marginLeft: logoAlign === "extra-left" ? "-16px" : logoAlign === "right" || logoAlign === "extra-right" ? "auto" : undefined,
+                    marginRight: logoAlign === "extra-right" ? "-16px" : undefined,
+                  }}>
+                    <LogoSquare size="sm" />
+                  </div>
                   <button
                     type="button"
                     className="flex h-11 w-11 items-center justify-center text-brand-grey transition-colors hover:text-brand-gold"
