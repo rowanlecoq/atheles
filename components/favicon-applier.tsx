@@ -6,42 +6,62 @@ export function FaviconApplier() {
   const lastUrl = useRef<string | null>(null);
 
   useEffect(() => {
-    const apply = () => {
+    const getUrl = (): string | null => {
       try {
         const cached = localStorage.getItem("atheles-site-theme");
-        if (!cached) return;
+        if (!cached) return null;
         const t = JSON.parse(cached);
         const faviconUrl = t.favicon as string | null;
-        if (!faviconUrl) return;
-        // Cache-bust using the saved theme timestamp so the browser fetches
-        // a fresh copy when the favicon changes but not on every render.
+        if (!faviconUrl) return null;
         const ts = localStorage.getItem("atheles-site-theme-ts") || "1";
-        const url = `${faviconUrl}${faviconUrl.includes("?") ? "&" : "?"}_cb=${ts}`;
-        if (url === lastUrl.current) return;
-        lastUrl.current = url;
-        // Update ALL existing icon links so the browser picks up the change.
-        const links = document.querySelectorAll<HTMLLinkElement>(
-          'link[rel="icon"], link[rel="shortcut icon"]'
-        );
-        if (links.length > 0) {
-          links.forEach((l) => { l.href = url; });
-        } else {
-          const l = document.createElement("link");
-          l.rel = "icon";
-          l.href = url;
-          document.head.insertBefore(l, document.head.firstChild);
-        }
-        const apple = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
-        if (apple) apple.href = url;
-      } catch {}
+        return `${faviconUrl}${faviconUrl.includes("?") ? "&" : "?"}_cb=${ts}`;
+      } catch { return null; }
     };
-    const onVisible = () => { if (document.visibilityState === "visible") apply(); };
+
+    const apply = () => {
+      const url = getUrl();
+      if (!url) return;
+      // Always force-apply on navigation — don't skip even if url matches,
+      // because Next.js may have reset the link href back to the default.
+      lastUrl.current = url;
+      const links = document.querySelectorAll<HTMLLinkElement>(
+        'link[rel="icon"], link[rel="shortcut icon"]'
+      );
+      if (links.length > 0) {
+        links.forEach((l) => { l.href = url; });
+      } else {
+        const l = document.createElement("link");
+        l.rel = "icon";
+        l.href = url;
+        document.head.insertBefore(l, document.head.firstChild);
+      }
+      const apple = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+      if (apple) apple.href = url;
+    };
+
     apply();
     window.addEventListener("atheles-theme-updated", apply);
+    const onVisible = () => { if (document.visibilityState === "visible") apply(); };
     document.addEventListener("visibilitychange", onVisible);
+
+    // Next.js App Router resets <head> on every soft navigation.
+    // Watch for any change to icon link elements and immediately re-apply.
+    const observer = new MutationObserver(() => {
+      const url = getUrl();
+      if (!url) return;
+      const links = document.querySelectorAll<HTMLLinkElement>(
+        'link[rel="icon"], link[rel="shortcut icon"]'
+      );
+      let needsUpdate = false;
+      links.forEach((l) => { if (l.href !== url) needsUpdate = true; });
+      if (needsUpdate) apply();
+    });
+    observer.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+
     return () => {
       window.removeEventListener("atheles-theme-updated", apply);
       document.removeEventListener("visibilitychange", onVisible);
+      observer.disconnect();
     };
   }, []);
   return null;
