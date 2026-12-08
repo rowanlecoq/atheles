@@ -18,7 +18,6 @@ import type { Menu } from "lib/shopify/types";
 type CategoryLink = {
   title: string;
   path: string;
-  comingSoon?: boolean;
   subcategories?: { title: string; path: string }[];
 };
 
@@ -32,16 +31,6 @@ const categoryLinks: CategoryLink[] = [
       { title: "sweatpants", path: "/search/sweatpants" },
       { title: "beaters", path: "/search/beaters" },
     ],
-  },
-  {
-    title: "womens",
-    path: "/search/womens",
-    comingSoon: true,
-  },
-  {
-    title: "accessories",
-    path: "/search/accessories",
-    comingSoon: true,
   },
 ];
 
@@ -60,22 +49,13 @@ function CategoryItem({
   return (
     <li className={isLast ? "" : "border-b border-brand-dark-gold/10"}>
       <div className="flex items-center">
-        {item.comingSoon ? (
-          <span className="tap-target flex min-h-[52px] flex-1 cursor-default items-center py-4 text-xl uppercase tracking-[0.12em] text-brand-grey/40">
-            {item.title}
-            <span className="ml-2 text-xs italic tracking-wide text-brand-dark-gold/60">
-              Soon
-            </span>
-          </span>
-        ) : (
-          <Link
-            href={item.path}
-            onClick={onNavigate}
-            className="tap-target flex min-h-[52px] flex-1 items-center py-4 text-xl uppercase tracking-[0.12em] text-brand-grey transition-colors hover:text-brand-gold"
-          >
-            {item.title}
-          </Link>
-        )}
+        <Link
+          href={item.path}
+          onClick={onNavigate}
+          className="tap-target flex min-h-[52px] flex-1 items-center py-4 text-xl uppercase tracking-[0.12em] text-brand-grey transition-colors hover:text-brand-gold"
+        >
+          {item.title}
+        </Link>
         {hasSubs && (
           <button
             type="button"
