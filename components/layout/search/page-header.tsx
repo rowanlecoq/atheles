@@ -2,6 +2,7 @@
 
 import { useAnimateInView } from "lib/hooks/use-animate-in-view";
 import { SlideshowMedia } from "components/slideshow-media";
+import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 const collectionTitles: Record<string, string> = {
@@ -34,8 +35,27 @@ export default function SearchPageHeader() {
   const collection = segments.length > 1 ? segments[segments.length - 1]! : null;
   const title = collection ? collectionTitles[collection] || collection : "store";
 
+  const bannerRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = bannerRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.style.transform = "translateY(20px)";
+    let raf1 = 0, raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        el.style.transition = "transform 0.7s cubic-bezier(0.22,1,0.36,1)";
+        el.style.transform = "translateY(0)";
+        el.addEventListener("transitionend", () => {
+          el.style.transform = "";
+          el.style.transition = "";
+        }, { once: true });
+      });
+    });
+    return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); };
+  }, []);
+
   return (
-    <div className="relative overflow-hidden border-b border-brand-dark-gold/20" style={{ position: "relative", overflow: "hidden" }}>
+    <div ref={bannerRef} className="relative flex min-h-[220px] flex-col justify-end overflow-hidden border-b border-brand-dark-gold/20 sm:min-h-[280px]">
       {/* Hero background image — slideshow */}
       <SlideshowMedia
         slotKey="store_header"
@@ -44,9 +64,9 @@ export default function SearchPageHeader() {
         priority
       />
       <div className="search-header-overlay absolute inset-0 bg-gradient-to-b from-brand-dark/30 via-brand-dark/50 to-brand-dark/70" />
-      {/* Content */}
-      <div className="relative px-4 pb-8 pt-10 sm:pb-10 sm:pt-14" style={{ position: "relative", paddingTop: 40, paddingBottom: 32 }}>
-        <div className="mx-auto max-w-(--breakpoint-2xl) text-center" style={{ textAlign: "center" }}>
+      {/* Content — anchored to bottom */}
+      <div className="relative px-4 pb-8 pt-6">
+        <div className="mx-auto max-w-(--breakpoint-2xl) text-center">
           <HeaderTitle key={title} title={title} />
         </div>
       </div>
