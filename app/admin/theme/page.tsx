@@ -18,7 +18,7 @@ type SiteTheme = {
   logoSmall: string | null;
   favicon: string | null;
   logoSmallWidth: number;
-  logoSmallAlign: "left" | "center" | "right";
+  logoSmallAlign: "extra-left" | "left" | "center" | "right" | "extra-right";
   lightAccent: string;
   lightBackground: string;
   lightText: string;
@@ -530,7 +530,7 @@ export default function AdminThemePage() {
                   <span className="text-[10px] text-brand-grey">{theme.logoSmallWidth}px</span>
                 </div>
                 <input
-                  type="range" min={40} max={180} step={2}
+                  type="range" min={20} max={400} step={2}
                   value={theme.logoSmallWidth}
                   onChange={(e) => {
                     const updated = { ...theme, logoSmallWidth: Number(e.target.value) };
@@ -551,7 +551,7 @@ export default function AdminThemePage() {
               <div>
                 <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">position in footer</label>
                 <div className="flex gap-2">
-                  {(["left", "center", "right"] as const).map((a) => (
+                  {(["extra-left", "left", "center", "right", "extra-right"] as const).map((a) => (
                     <button
                       key={a}
                       type="button"

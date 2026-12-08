@@ -15,7 +15,7 @@ export type SiteTheme = {
   logoSmall: string | null;
   favicon: string | null;
   logoSmallWidth: number;
-  logoSmallAlign: "left" | "center" | "right";
+  logoSmallAlign: "extra-left" | "left" | "center" | "right" | "extra-right";
   lightAccent: string;
   lightBackground: string;
   lightText: string;
