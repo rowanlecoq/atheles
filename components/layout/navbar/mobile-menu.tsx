@@ -5,15 +5,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState } from "react";
 
-import {
-  Bars3Icon,
-  ChevronDownIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import LogoSquare from "components/logo-square";
 import { fetchSession } from "lib/session-cache";
 import type { Menu } from "lib/shopify/types";
-
 
 type CategoryLink = {
   title: string;
@@ -44,77 +39,6 @@ const categoryLinks: CategoryLink[] = [
     comingSoon: true,
   },
 ];
-
-function CategoryItem({
-  item,
-  onNavigate,
-  isLast,
-}: {
-  item: CategoryLink;
-  onNavigate: () => void;
-  isLast?: boolean;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const hasSubs = item.subcategories && item.subcategories.length > 0;
-
-  return (
-    <li className={isLast ? "" : "border-b border-brand-dark-gold/10"}>
-      <div className="flex items-center">
-        {item.comingSoon ? (
-          <span className="tap-target flex min-h-[52px] flex-1 cursor-default items-center py-4 text-xl uppercase tracking-[0.12em] text-brand-grey/40">
-            {item.title}
-            <span className="ml-2 text-xs italic tracking-wide text-brand-dark-gold/60">
-              Soon
-            </span>
-          </span>
-        ) : (
-          <Link
-            href={item.path}
-            onClick={onNavigate}
-            className="tap-target flex min-h-[52px] flex-1 items-center py-4 text-xl uppercase tracking-[0.12em] text-brand-grey transition-colors hover:text-brand-gold"
-          >
-            {item.title}
-          </Link>
-        )}
-        {hasSubs && (
-          <button
-            type="button"
-            onClick={() => setExpanded((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center text-brand-dark-gold transition-colors hover:text-brand-gold"
-            aria-label={
-              expanded ? "Collapse subcategories" : "Expand subcategories"
-            }
-          >
-            <ChevronDownIcon
-              className={`h-4 w-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-            />
-          </button>
-        )}
-      </div>
-      {hasSubs && (
-        <div
-          className={`overflow-hidden transition-all duration-300 ease-out ${
-            expanded ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
-          }`}
-        >
-          <ul className="pb-2 pl-4">
-            {item.subcategories!.map((sub) => (
-              <li key={sub.title}>
-                <Link
-                  href={sub.path}
-                  onClick={onNavigate}
-                  className="tap-target flex min-h-[44px] items-center py-2 text-sm uppercase tracking-[0.12em] text-brand-dark-gold transition-colors hover:text-brand-gold"
-                >
-                  {sub.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </li>
-  );
-}
 
 export default function MobileMenu({ menu }: { menu: Menu[] }) {
   const pathname = usePathname();
@@ -274,138 +198,181 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
       </button>
       <Transition show={isOpen}>
         <Dialog onClose={closeMobileMenu} className="relative z-50">
+          {/* Backdrop */}
           <Transition.Child
             as={Fragment}
-            enter="transition-all ease-in-out duration-300"
-            enterFrom="translate-x-[-100%]"
-            enterTo="translate-x-0"
-            leave="transition-all ease-in-out duration-200"
-            leaveFrom="translate-x-0"
-            leaveTo="translate-x-[-100%]"
+            enter="transition-opacity ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="transition-opacity ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
           >
-            <Dialog.Panel className="fixed bottom-0 left-0 right-0 top-0 flex h-full w-full flex-col overflow-y-auto bg-brand-dark pb-6">
-              <div className="p-4 pb-0">
-                <div className="mb-6 flex items-center justify-between">
-                  <div style={{
-                    marginLeft: logoAlign === "extra-left" ? "-16px" : logoAlign === "right" || logoAlign === "extra-right" ? "auto" : undefined,
-                    marginRight: logoAlign === "extra-right" ? "-16px" : undefined,
-                  }}>
-                    <LogoSquare size="sm" />
-                  </div>
-                  <button
-                    type="button"
-                    className="flex h-11 w-11 items-center justify-center text-brand-grey transition-colors hover:text-brand-gold"
-                    onClick={closeMobileMenu}
-                    aria-label="Close mobile menu"
-                  >
-                    <XMarkIcon className="h-6" />
-                  </button>
-                </div>
+            <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
+          </Transition.Child>
 
-                {/* Account at top */}
-                <div className="mb-3 border-b border-brand-dark-gold/20 pb-3">
-                  <Link
-                    href={loggedIn ? "/profile" : "/login"}
-                    onClick={closeMobileMenu}
-                    className="tap-target flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-brand-dark-gold/10"
-                  >
-                    {avatar ? (
-                      <div className="relative h-11 w-11 flex-none overflow-hidden rounded-full">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={avatar} alt="Profile" width={44} height={44} className="absolute inset-0 h-full w-full scale-[1.02] object-cover" />
-                      </div>
-                    ) : loggedIn && initials ? (
-                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-brand-dark-gold/20 text-sm font-bold text-brand-gold">
-                        {initials}
-                      </span>
-                    ) : (
-                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-brand-dark-gold/30 bg-brand-dark-gold/10">
-                        <span className="flex items-center justify-center text-xl leading-none opacity-40" aria-hidden="true">🔱</span>
-                      </span>
-                    )}
-                    <div>
-                      {loggedIn ? (
-                        <>
-                          {tierLabel && (
-                            <p className={`tier-grad-${tierLabel.toLowerCase()} w-fit bg-clip-text text-[10px] uppercase tracking-[0.18em] text-transparent`}>
-                              {tierLabel}
-                            </p>
-                          )}
-                          <p className="text-base font-medium text-white">
-                            {userName}
-                          </p>
-                          <p className="text-xs uppercase tracking-wider text-brand-dark-gold">
-                            view profile
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="text-base font-medium text-brand-pale-gold">
-                            sign in
-                          </p>
-                          <p className="text-xs uppercase tracking-wider text-brand-dark-gold">
-                            or create account
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  </Link>
+          <Transition.Child
+            as={Fragment}
+            enter="transition-all ease-out duration-300"
+            enterFrom="translate-x-full"
+            enterTo="translate-x-0"
+            leave="transition-all ease-in duration-200"
+            leaveFrom="translate-x-0"
+            leaveTo="translate-x-full"
+          >
+            <Dialog.Panel className="fixed bottom-0 right-0 top-0 flex h-full w-[85vw] max-w-sm flex-col bg-[#0d0d0d]">
+              {/* Header */}
+              <div className="flex items-center justify-between px-6 py-5">
+                <div style={{
+                  marginLeft: logoAlign === "extra-left" ? "-8px" : logoAlign === "right" || logoAlign === "extra-right" ? "auto" : undefined,
+                }}>
+                  <LogoSquare size="sm" />
                 </div>
-
-                {/* Unified nav list — Shopify menu items + categories together */}
-                <ul className="flex w-full flex-col">
-                  {menu.map((item: Menu, idx: number) => (
-                    <li className={idx < menu.length - 1 ? "border-b border-brand-dark-gold/10" : ""} key={item.title}>
-                      <Link
-                        href={item.path}
-                        prefetch={true}
-                        onClick={closeMobileMenu}
-                        className="tap-target flex min-h-[52px] items-center py-4 text-xl uppercase tracking-[0.12em] text-brand-pale-gold transition-colors hover:text-brand-gold"
-                      >
-                        {item.title}
-                      </Link>
-                    </li>
-                  ))}
-                  <li aria-hidden="true" className="py-2">
-                    <div className="h-px w-full bg-brand-dark-gold/20" />
-                  </li>
-                  {categoryLinks.map((item, idx, arr) => (
-                    <CategoryItem
-                      key={item.title}
-                      item={item}
-                      onNavigate={closeMobileMenu}
-                      isLast={idx === arr.length - 1}
-                    />
-                  ))}
-                </ul>
+                <button
+                  type="button"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-brand-grey/60 transition-colors hover:text-brand-gold"
+                  onClick={closeMobileMenu}
+                  aria-label="Close mobile menu"
+                >
+                  <XMarkIcon className="h-5 w-5" />
+                </button>
               </div>
 
-              {/* Socials */}
-              <div className="px-4 pb-4 pt-3">
-                <div className="border-t border-brand-dark-gold/20 pt-3">
+              {/* Scrollable content */}
+              <div className="flex flex-1 flex-col overflow-y-auto px-6 pb-8">
+
+                {/* Account */}
+                <Link
+                  href={loggedIn ? "/profile" : "/login"}
+                  onClick={closeMobileMenu}
+                  className="mb-8 flex items-center gap-3.5"
+                >
+                  {avatar ? (
+                    <div className="relative h-11 w-11 flex-none overflow-hidden rounded-full">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={avatar} alt="Profile" width={44} height={44} className="absolute inset-0 h-full w-full scale-[1.02] object-cover" />
+                    </div>
+                  ) : loggedIn && initials ? (
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-brand-dark-gold/20 text-sm font-bold text-brand-gold">
+                      {initials}
+                    </span>
+                  ) : (
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-brand-dark-gold/30 bg-brand-dark-gold/10">
+                      <span className="flex items-center justify-center text-xl leading-none opacity-40" aria-hidden="true">🔱</span>
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    {loggedIn ? (
+                      <>
+                        {tierLabel && (
+                          <p className={`tier-grad-${tierLabel.toLowerCase()} w-fit bg-clip-text text-[10px] uppercase tracking-[0.18em] text-transparent`}>
+                            {tierLabel}
+                          </p>
+                        )}
+                        <p className="truncate text-sm font-medium text-white">{userName}</p>
+                        <p className="text-xs uppercase tracking-widest text-brand-dark-gold/70">view profile</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm font-medium text-brand-pale-gold">sign in</p>
+                        <p className="text-xs uppercase tracking-widest text-brand-dark-gold/70">or create account</p>
+                      </>
+                    )}
+                  </div>
+                </Link>
+
+                {/* Primary nav */}
+                {menu.length > 0 && (
+                  <nav className="mb-8">
+                    <p className="mb-3 text-[10px] uppercase tracking-[0.2em] text-brand-dark-gold/50">Menu</p>
+                    <ul className="flex flex-col gap-1">
+                      {menu.map((item: Menu) => (
+                        <li key={item.title}>
+                          <Link
+                            href={item.path}
+                            prefetch={true}
+                            onClick={closeMobileMenu}
+                            className="block py-2.5 text-2xl font-light uppercase tracking-widest text-brand-pale-gold/90 transition-colors hover:text-brand-gold"
+                          >
+                            {item.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                )}
+
+                {/* Shop / Categories */}
+                <nav className="mb-8">
+                  <p className="mb-3 text-[10px] uppercase tracking-[0.2em] text-brand-dark-gold/50">Shop</p>
+                  <ul className="flex flex-col gap-1">
+                    {categoryLinks.map((item) => (
+                      <li key={item.title}>
+                        {item.comingSoon ? (
+                          <span className="flex items-center gap-2.5 py-2.5">
+                            <span className="text-2xl font-light uppercase tracking-widest text-brand-grey/25">
+                              {item.title}
+                            </span>
+                            <span className="rounded-sm bg-brand-dark-gold/15 px-1.5 py-0.5 text-[9px] uppercase tracking-widest text-brand-dark-gold/50">
+                              soon
+                            </span>
+                          </span>
+                        ) : (
+                          <>
+                            <Link
+                              href={item.path}
+                              onClick={closeMobileMenu}
+                              className="block py-2.5 text-2xl font-light uppercase tracking-widest text-brand-pale-gold/90 transition-colors hover:text-brand-gold"
+                            >
+                              {item.title}
+                            </Link>
+                            {item.subcategories && (
+                              <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 pl-0.5">
+                                {item.subcategories.map((sub) => (
+                                  <li key={sub.title}>
+                                    <Link
+                                      href={sub.path}
+                                      onClick={closeMobileMenu}
+                                      className="text-xs uppercase tracking-widest text-brand-dark-gold/60 transition-colors hover:text-brand-gold"
+                                    >
+                                      {sub.title}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+
+                {/* Socials */}
+                <div className="mt-auto flex items-center gap-5 pt-4">
                   <a
                     href="https://www.instagram.com/atheles.co/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tap-target flex min-h-[44px] items-center gap-3 py-2 text-sm tracking-wider text-brand-grey transition-colors hover:text-brand-gold"
+                    aria-label="Instagram"
+                    className="text-brand-grey/40 transition-colors hover:text-brand-gold"
                   >
                     <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
                       <rect x="2" y="2" width="20" height="20" rx="5" />
                       <circle cx="12" cy="12" r="5" />
                       <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                     </svg>
-                    @ATHELES.CO
                   </a>
                   <a
                     href="https://www.tiktok.com/@atheles.co"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tap-target flex min-h-[44px] items-center gap-3 py-2 text-sm tracking-wider text-brand-grey transition-colors hover:text-brand-gold"
+                    aria-label="TikTok"
+                    className="text-brand-grey/40 transition-colors hover:text-brand-gold"
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
                       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.12a8.16 8.16 0 0 0 4.83 1.55V7.22a4.85 4.85 0 0 1-1.06-.53z" />
                     </svg>
-                    @ATHELES.CO
                   </a>
                 </div>
               </div>
