@@ -1198,8 +1198,6 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       // Orientation changes are 200px+, so they still trigger.
       if (Math.abs(newW - lastW) < 30 && Math.abs(newH - lastH) < 100) return;
       canvas.width = newW; canvas.height = newH;
-      // Keep CSS size in sync so there's never a pixel↔display mismatch.
-      canvas.style.height = `${newH}px`;
       lastW = newW; lastH = newH;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
