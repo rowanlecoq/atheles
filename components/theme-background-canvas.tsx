@@ -1190,15 +1190,15 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     canvas.style.willChange = "transform";
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-    let lastW = 0, lastH = 0;
-    const resize = () => {
-      const newW = document.documentElement.clientWidth;
-      const newH = window.innerHeight;
-      // Ignore small height changes (address bar show/hide is ~56px).
-      // Orientation changes are 200px+, so they still trigger.
-      if (Math.abs(newW - lastW) < 30 && Math.abs(newH - lastH) < 100) return;
-      canvas.width = newW; canvas.height = newH;
-      lastW = newW; lastH = newH;
+    // Sync canvas pixel dimensions to its CSS-rendered size (from position:fixed inset-0).
+    // getBoundingClientRect gives the exact display size so there's never a mismatch.
+    const syncSize = () => {
+      const { width, height } = canvas.getBoundingClientRect();
+      const newW = Math.round(width);
+      const newH = Math.round(height);
+      if (!newW || !newH || (newW === canvas.width && newH === canvas.height)) return;
+      canvas.width = newW;
+      canvas.height = newH;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (state.theme && state.theme in THEMES) {
@@ -1206,8 +1206,16 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         }
       }, 250);
     };
-    resize();
-    window.addEventListener("resize", resize);
+    // ResizeObserver fires whenever the canvas CSS size changes (viewport resize,
+    // address bar animation, orientation change). Debounce 300ms so we don't
+    // redraw on every scroll frame while the address bar is animating.
+    let roTimer: ReturnType<typeof setTimeout> | null = null;
+    const ro = new ResizeObserver(() => {
+      if (roTimer) clearTimeout(roTimer);
+      roTimer = setTimeout(syncSize, 300);
+    });
+    ro.observe(canvas);
+    syncSize();
 
     const renderFrame = () => {
       const theme = getTheme();
@@ -1386,7 +1394,8 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     return () => {
       cancelAnimationFrame(state.animId);
       if (resizeTimer) clearTimeout(resizeTimer);
-      window.removeEventListener("resize", resize);
+      if (roTimer) clearTimeout(roTimer);
+      ro.disconnect();
       window.removeEventListener("atheles-bg-change", onBgChange);
       window.removeEventListener("atheles-seasonal-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
