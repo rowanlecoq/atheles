@@ -1191,10 +1191,13 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let lastW = 0, lastH = 0;
+    const getViewportH = () =>
+      (window.visualViewport ? window.visualViewport.height : null) ??
+      window.innerHeight;
     const resize = () => {
       const newW = document.documentElement.clientWidth;
-      const newH = canvas.offsetHeight || window.innerHeight;
-      if (Math.abs(newW - lastW) < 30 && Math.abs(newH - lastH) < 150) return;
+      const newH = Math.round(getViewportH());
+      if (Math.abs(newW - lastW) < 30 && Math.abs(newH - lastH) < 10) return;
       canvas.width = newW; canvas.height = newH;
       lastW = newW; lastH = newH;
       if (resizeTimer) clearTimeout(resizeTimer);
@@ -1206,6 +1209,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     };
     resize();
     window.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("resize", resize);
 
     const renderFrame = () => {
       const theme = getTheme();
@@ -1391,6 +1395,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       cancelAnimationFrame(state.animId);
       if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
       window.removeEventListener("atheles-bg-change", onBgChange);
       window.removeEventListener("atheles-seasonal-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
@@ -1407,7 +1412,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       ref={canvasRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 animate-canvas-reveal"
-      style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden", height: "100svh" }}
+      style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
 }
