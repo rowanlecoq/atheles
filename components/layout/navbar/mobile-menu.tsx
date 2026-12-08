@@ -13,6 +13,7 @@ import type { Menu } from "lib/shopify/types";
 type CategoryLink = {
   title: string;
   path: string;
+  comingSoon?: boolean;
   subcategories?: { title: string; path: string }[];
 };
 
@@ -26,6 +27,16 @@ const categoryLinks: CategoryLink[] = [
       { title: "sweatpants", path: "/search/sweatpants" },
       { title: "beaters", path: "/search/beaters" },
     ],
+  },
+  {
+    title: "womens",
+    path: "/search/womens",
+    comingSoon: true,
+  },
+  {
+    title: "accessories",
+    path: "/search/accessories",
+    comingSoon: true,
   },
 ];
 
@@ -297,27 +308,40 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
                   <ul className="flex flex-col gap-1">
                     {categoryLinks.map((item) => (
                       <li key={item.title}>
-                        <Link
-                          href={item.path}
-                          onClick={closeMobileMenu}
-                          className="block py-2.5 text-2xl font-light uppercase tracking-widest text-brand-pale-gold/90 transition-colors hover:text-brand-gold"
-                        >
-                          {item.title}
-                        </Link>
-                        {item.subcategories && (
-                          <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 pl-0.5">
-                            {item.subcategories.map((sub) => (
-                              <li key={sub.title}>
-                                <Link
-                                  href={sub.path}
-                                  onClick={closeMobileMenu}
-                                  className="text-xs uppercase tracking-widest text-brand-dark-gold/60 transition-colors hover:text-brand-gold"
-                                >
-                                  {sub.title}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
+                        {item.comingSoon ? (
+                          <span className="flex items-center gap-2.5 py-2.5">
+                            <span className="text-2xl font-light uppercase tracking-widest text-brand-grey/25">
+                              {item.title}
+                            </span>
+                            <span className="rounded-sm bg-brand-dark-gold/15 px-1.5 py-0.5 text-[9px] uppercase tracking-widest text-brand-dark-gold/50">
+                              soon
+                            </span>
+                          </span>
+                        ) : (
+                          <>
+                            <Link
+                              href={item.path}
+                              onClick={closeMobileMenu}
+                              className="block py-2.5 text-2xl font-light uppercase tracking-widest text-brand-pale-gold/90 transition-colors hover:text-brand-gold"
+                            >
+                              {item.title}
+                            </Link>
+                            {item.subcategories && (
+                              <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 pl-0.5">
+                                {item.subcategories.map((sub) => (
+                                  <li key={sub.title}>
+                                    <Link
+                                      href={sub.path}
+                                      onClick={closeMobileMenu}
+                                      className="text-xs uppercase tracking-widest text-brand-dark-gold/60 transition-colors hover:text-brand-gold"
+                                    >
+                                      {sub.title}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </>
                         )}
                       </li>
                     ))}
