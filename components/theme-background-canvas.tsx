@@ -1189,13 +1189,15 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
 
     canvas.style.willChange = "transform";
 
-    // Read actual CSS pixel dimensions so the pixel buffer always matches
-    // what the browser has painted. On iOS, inset-0 on a fixed element tracks
-    // the visual viewport exactly — clientWidth/Height are always correct.
+    // visualViewport gives the exact visible area on iOS (excludes address bar).
+    // fixed inset-0 makes the canvas CSS size match that same area via bottom:0,
+    // so the pixel buffer and the CSS display size are always in sync — no stretch.
+    const getVW = () => window.visualViewport?.width ?? window.innerWidth;
+    const getVH = () => window.visualViewport?.height ?? window.innerHeight;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const applySize = () => {
-      const w = canvas.clientWidth || window.innerWidth;
-      const h = canvas.clientHeight || window.innerHeight;
+      const w = getVW();
+      const h = getVH();
       if (!w || !h || (w === canvas.width && h === canvas.height)) return;
       canvas.width = w;
       canvas.height = h;
@@ -1210,7 +1212,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     let roTimer: ReturnType<typeof setTimeout> | null = null;
     const resize = () => {
       if (roTimer) clearTimeout(roTimer);
-      roTimer = setTimeout(() => applySize(), 150);
+      roTimer = setTimeout(() => applySize(), 200);
     };
     window.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("resize", resize);
