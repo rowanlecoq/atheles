@@ -1,6 +1,5 @@
 "use client";
 
-import { UserIcon } from "@heroicons/react/24/outline";
 import { fetchSession, invalidateSessionCache } from "lib/session-cache";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -138,7 +137,8 @@ export function AccountIcon() {
           {initials}
         </span>
       ) : (
-        <UserIcon className="h-5 w-5" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-icon.png" alt="atheles" width={20} height={20} className="h-5 w-5 object-contain opacity-50" />
       )}
     </Link>
   );
