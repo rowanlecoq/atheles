@@ -1209,9 +1209,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       if (!w || !h || (w === canvas.width && h === canvas.height)) return;
       canvas.width = w;
       canvas.height = h;
-      // Sync CSS display size to pixel buffer — prevents browser scaling the canvas
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
+      // CSS inset-0 controls the display size — no need to set canvas.style dimensions.
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (state.theme && state.theme in THEMES) {
@@ -1436,7 +1434,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 animate-canvas-reveal"
+      className="pointer-events-none fixed inset-0 animate-canvas-reveal"
       style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
