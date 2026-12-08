@@ -1189,13 +1189,13 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
 
     canvas.style.willChange = "transform";
 
-    // On iOS, window.innerHeight tracks the layout viewport and may not match the
-    // visual viewport when the address bar hides. visualViewport.height is exact.
-    const getVW = () => window.visualViewport?.width ?? window.innerWidth;
-    const getVH = () => window.visualViewport?.height ?? window.innerHeight;
-
+    // Read actual CSS pixel dimensions so the pixel buffer always matches
+    // what the browser has painted. On iOS, inset-0 on a fixed element tracks
+    // the visual viewport exactly — clientWidth/Height are always correct.
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-    const applySize = (w: number, h: number) => {
+    const applySize = () => {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
       if (!w || !h || (w === canvas.width && h === canvas.height)) return;
       canvas.width = w;
       canvas.height = h;
@@ -1206,11 +1206,11 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         }
       }, 250);
     };
-    applySize(getVW(), getVH());
+    applySize();
     let roTimer: ReturnType<typeof setTimeout> | null = null;
     const resize = () => {
       if (roTimer) clearTimeout(roTimer);
-      roTimer = setTimeout(() => applySize(getVW(), getVH()), 300);
+      roTimer = setTimeout(() => applySize(), 150);
     };
     window.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("resize", resize);
@@ -1416,8 +1416,8 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 animate-canvas-reveal"
-      style={{ zIndex: 0, height: "100dvh", transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
+      className="pointer-events-none fixed inset-0 animate-canvas-reveal"
+      style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
 }
