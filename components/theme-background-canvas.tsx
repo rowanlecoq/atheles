@@ -1191,14 +1191,15 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let lastW = 0, lastH = 0;
-    const getViewportH = () =>
-      (window.visualViewport ? window.visualViewport.height : null) ??
-      window.innerHeight;
     const resize = () => {
       const newW = document.documentElement.clientWidth;
-      const newH = Math.round(getViewportH());
-      if (Math.abs(newW - lastW) < 30 && Math.abs(newH - lastH) < 10) return;
+      const newH = window.innerHeight;
+      // Ignore small height changes (address bar show/hide is ~56px).
+      // Orientation changes are 200px+, so they still trigger.
+      if (Math.abs(newW - lastW) < 30 && Math.abs(newH - lastH) < 100) return;
       canvas.width = newW; canvas.height = newH;
+      // Keep CSS size in sync so there's never a pixel↔display mismatch.
+      canvas.style.height = `${newH}px`;
       lastW = newW; lastH = newH;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
@@ -1209,7 +1210,6 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     };
     resize();
     window.addEventListener("resize", resize);
-    window.visualViewport?.addEventListener("resize", resize);
 
     const renderFrame = () => {
       const theme = getTheme();
@@ -1395,7 +1395,6 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       cancelAnimationFrame(state.animId);
       if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener("resize", resize);
-      window.visualViewport?.removeEventListener("resize", resize);
       window.removeEventListener("atheles-bg-change", onBgChange);
       window.removeEventListener("atheles-seasonal-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
