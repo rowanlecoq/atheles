@@ -1034,6 +1034,9 @@ export default function ProfileContent() {
 
   const totalSpentNum = parseFloat(user.totalSpent || "0");
   const points = user.points ?? (Math.floor(totalSpentNum * 50) + (user.bonusPoints || 0));
+  // Show the greater of actual spend or the monetary worth of all points earned.
+  // This ensures bonus-added points still reflect a meaningful "total spent" value.
+  const displaySpent = Math.max(totalSpentNum, points / 50);
   const orders = parseInt(user.numberOfOrders || "0", 10);
   const tier = getTier(points, user.isAthlete, user.isAdmin, user.tierOverride);
   const nextTier = getNextTier(points, user.isAthlete, user.isAdmin, user.tierOverride);
@@ -1378,7 +1381,7 @@ export default function ProfileContent() {
                   currency,
                   currencyDisplay: "narrowSymbol",
                   maximumFractionDigits: 0,
-                }).format(parseFloat(convert(totalSpentNum.toString())))}
+                }).format(parseFloat(convert(displaySpent.toString())))}
               </p>
               <p className="text-sm uppercase tracking-wider text-brand-grey sm:text-xs">
                 total spent
