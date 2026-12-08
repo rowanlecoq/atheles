@@ -1189,18 +1189,29 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
 
     canvas.style.willChange = "transform";
 
-    // visualViewport gives the exact visible area on iOS (excludes address bar).
-    // fixed inset-0 makes the canvas CSS size match that same area via bottom:0,
-    // so the pixel buffer and the CSS display size are always in sync — no stretch.
+    // On mobile (touch), iOS fires visualViewport.resize hundreds of times as the
+    // address bar slides in/out during scroll. Each fire clears and redraws the
+    // canvas, causing visible glitches. Instead we set the canvas once to the full
+    // screen height (window.screen.height) so it always covers the visible area,
+    // and we also set the CSS display size explicitly — this prevents the browser
+    // from stretching the pixel buffer when the CSS display area changes.
+    // On desktop we still track visualViewport for accurate sizing.
     const getVW = () => window.visualViewport?.width ?? window.innerWidth;
     const getVH = () => window.visualViewport?.height ?? window.innerHeight;
+    const getStableH = () => isTouch
+      ? Math.min(window.screen?.height ?? getVH(), getVH() + 200)
+      : getVH();
+
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const applySize = () => {
       const w = getVW();
-      const h = getVH();
+      const h = getStableH();
       if (!w || !h || (w === canvas.width && h === canvas.height)) return;
       canvas.width = w;
       canvas.height = h;
+      // Sync CSS display size to pixel buffer — prevents browser scaling the canvas
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (state.theme && state.theme in THEMES) {
@@ -1215,7 +1226,12 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       roTimer = setTimeout(() => applySize(), 200);
     };
     window.addEventListener("resize", resize);
-    window.visualViewport?.addEventListener("resize", resize);
+    // Skip visualViewport listener on touch: address-bar transitions cause constant
+    // resize events that glitch the animation. window.resize handles real changes
+    // (orientation, keyboard) without triggering on every scroll.
+    if (!isTouch) {
+      window.visualViewport?.addEventListener("resize", resize);
+    }
 
     const renderFrame = () => {
       const theme = getTheme();
@@ -1402,7 +1418,9 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       if (resizeTimer) clearTimeout(resizeTimer);
       if (roTimer) clearTimeout(roTimer);
       window.removeEventListener("resize", resize);
-      window.visualViewport?.removeEventListener("resize", resize);
+      if (!isTouch) {
+        window.visualViewport?.removeEventListener("resize", resize);
+      }
       window.removeEventListener("atheles-bg-change", onBgChange);
       window.removeEventListener("atheles-seasonal-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
@@ -1418,7 +1436,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 animate-canvas-reveal"
+      className="pointer-events-none fixed top-0 left-0 animate-canvas-reveal"
       style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
