@@ -1,6 +1,6 @@
 "use client";
 
-import { SplitText } from "components/animations/split-text";
+import { useAnimateInView } from "lib/hooks/use-animate-in-view";
 import { SlideshowMedia } from "components/slideshow-media";
 import { usePathname } from "next/navigation";
 
@@ -15,6 +15,18 @@ const collectionTitles: Record<string, string> = {
   beaters: "beaters",
   "og-series": "og series",
 };
+
+function HeaderTitle({ title }: { title: string }) {
+  const ref = useAnimateInView<HTMLHeadingElement>("fi-up 0.25s cubic-bezier(0.22,1,0.36,1) 0s both");
+  return (
+    <h1
+      ref={ref}
+      className="fi-anim mb-2 font-heading text-3xl tracking-[0.08em] text-brand-gold sm:text-4xl md:text-5xl"
+    >
+      {title}
+    </h1>
+  );
+}
 
 export default function SearchPageHeader() {
   const pathname = usePathname();
@@ -35,15 +47,7 @@ export default function SearchPageHeader() {
       {/* Content */}
       <div className="relative px-4 pb-8 pt-10 sm:pb-10 sm:pt-14" style={{ position: "relative", paddingTop: 40, paddingBottom: 32 }}>
         <div className="mx-auto max-w-(--breakpoint-2xl) text-center" style={{ textAlign: "center" }}>
-          <SplitText
-            key={title}
-            text={title}
-            as="h1"
-            className="mb-2 font-heading text-3xl tracking-[0.08em] text-brand-gold sm:text-4xl md:text-5xl"
-            duration={0.25}
-            stagger={0.02}
-            margin="0px"
-          />
+          <HeaderTitle key={title} title={title} />
         </div>
       </div>
     </div>
