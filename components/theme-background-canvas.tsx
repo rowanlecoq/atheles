@@ -1198,18 +1198,29 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     // On desktop we still track visualViewport for accurate sizing.
     const getVW = () => window.visualViewport?.width ?? window.innerWidth;
     const getVH = () => window.visualViewport?.height ?? window.innerHeight;
-    const getStableH = () => isTouch
-      ? Math.min(window.screen?.height ?? getVH(), getVH() + 200)
-      : getVH();
 
+    // On mobile: extend the canvas 300px beyond the viewport on every side so that
+    // address-bar transitions, pinch-zoom, and any other viewport changes stay within
+    // the safety margin and never expose an un-rendered edge.
+    const OVERSHOOT = isTouch ? 300 : 0;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+
     const applySize = () => {
-      const w = getVW();
-      const h = getStableH();
+      const vw = getVW();
+      // Use the largest possible height we can determine so the canvas always reaches
+      // the bottom regardless of which phase of the address-bar animation we're in.
+      const baseH = isTouch
+        ? Math.max(window.screen?.height ?? 0, window.innerHeight, getVH())
+        : getVH();
+      const w = vw + OVERSHOOT * 2;
+      const h = baseH + OVERSHOOT * 2;
       if (!w || !h || (w === canvas.width && h === canvas.height)) return;
       canvas.width = w;
       canvas.height = h;
-      // CSS inset-0 controls the display size — no need to set canvas.style dimensions.
+      canvas.style.top = `-${OVERSHOOT}px`;
+      canvas.style.left = `-${OVERSHOOT}px`;
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (state.theme && state.theme in THEMES) {
@@ -1434,7 +1445,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 animate-canvas-reveal"
+      className="pointer-events-none fixed animate-canvas-reveal"
       style={{ zIndex: 0, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
