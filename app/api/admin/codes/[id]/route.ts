@@ -19,21 +19,13 @@ export async function PATCH(
 
   const { id } = await params;
   const shopifyId = decodeURIComponent(id);
-  const body = await request.json();
-  const { active, athleteSlug, athleteName, title, type, value, oncePer, usageLimit, endsAt, newCode, codeNodeId, allowedTiers } = body as {
-    active?: boolean;
-    athleteSlug?: string | null;
-    athleteName?: string | null;
-    title?: string;
-    type?: "percentage" | "fixed";
-    value?: number;
-    oncePer?: boolean;
-    usageLimit?: number | null;
-    endsAt?: string | null;
-    newCode?: string;
-    codeNodeId?: string;
-    allowedTiers?: string[] | null;
-  };
+  let body: { active?: boolean; athleteSlug?: string | null; athleteName?: string | null; title?: string; type?: "percentage" | "fixed"; value?: number; oncePer?: boolean; usageLimit?: number | null; endsAt?: string | null; newCode?: string; codeNodeId?: string; allowedTiers?: string[] | null };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
+  }
+  const { active, athleteSlug, athleteName, title, type, value, oncePer, usageLimit, endsAt, newCode, codeNodeId, allowedTiers } = body;
 
   if (active !== undefined) {
     const mutation = active

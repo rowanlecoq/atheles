@@ -115,7 +115,8 @@ export async function POST(request: Request) {
   // Reset slot to default
   if (key && !file) {
     delete stored[key];
-    await writeMetafield("site_images", stored);
+    const resetErr = await writeMetafield("site_images", stored);
+    if (resetErr) return NextResponse.json({ error: resetErr }, { status: 500 });
     purgeCache();
     return NextResponse.json({ success: true, url: DEFAULT_IMAGES[key] || null });
   }

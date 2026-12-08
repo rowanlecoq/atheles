@@ -34,6 +34,8 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${profileUrl}?discord=error`);
   }
 
+  try {
+
   // Decode email from state
   const email = Buffer.from(state, "base64url").toString();
 
@@ -120,4 +122,7 @@ export async function GET(request: Request) {
   const res = NextResponse.redirect(`${profileUrl}?discord=linked`);
   res.cookies.delete("discord-oauth-state");
   return res;
+  } catch {
+    return NextResponse.redirect(`${profileUrl}?discord=error`);
+  }
 }

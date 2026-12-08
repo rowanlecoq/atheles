@@ -29,6 +29,8 @@ export async function POST() {
   const customer = await getCustomerByToken(token);
   if (!customer) return NextResponse.json({ error: "not logged in" }, { status: 401 });
 
+  try {
+
   const searchData = await adminFetch(
     `query customers($q: String!) {
       customers(first: 1, query: $q) {
@@ -60,4 +62,7 @@ export async function POST() {
   if (discordId) await assignDiscordRole(discordId, "__none__").catch(() => {});
 
   return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "internal server error" }, { status: 500 });
+  }
 }

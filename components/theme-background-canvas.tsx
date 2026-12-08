@@ -1199,26 +1199,25 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
     const getVW = () => window.visualViewport?.width ?? window.innerWidth;
     const getVH = () => window.visualViewport?.height ?? window.innerHeight;
 
-    // On mobile: extend the canvas 300px beyond the viewport on every side so that
-    // address-bar transitions, pinch-zoom, and any other viewport changes stay within
-    // the safety margin and never expose an un-rendered edge.
-    const OVERSHOOT = isTouch ? 300 : 0;
+    // On mobile: extend the canvas 200px below the screen bottom so address-bar
+    // transitions never expose an unrendered edge. Width stays exact (no horizontal
+    // extension) so iOS Safari cannot create a horizontal scroll area.
+    const EXTRA_H = isTouch ? 200 : 0;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 
     const applySize = () => {
       const vw = getVW();
-      // Use the largest possible height we can determine so the canvas always reaches
-      // the bottom regardless of which phase of the address-bar animation we're in.
+      // Pick the tallest height we can determine, then pad below.
       const baseH = isTouch
         ? Math.max(window.screen?.height ?? 0, window.innerHeight, getVH())
         : getVH();
-      const w = vw + OVERSHOOT * 2;
-      const h = baseH + OVERSHOOT * 2;
+      const w = vw;
+      const h = baseH + EXTRA_H;
       if (!w || !h || (w === canvas.width && h === canvas.height)) return;
       canvas.width = w;
       canvas.height = h;
-      canvas.style.top = `-${OVERSHOOT}px`;
-      canvas.style.left = `-${OVERSHOOT}px`;
+      canvas.style.top = "0px";
+      canvas.style.left = "0px";
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       if (resizeTimer) clearTimeout(resizeTimer);
