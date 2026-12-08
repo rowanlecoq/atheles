@@ -1240,27 +1240,21 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
             return !!(url && url.trim());
           } catch { return false; }
         })();
-        if (hasMedia) {
+        if (hasMedia || isSeasonal) {
+          // Seasonal (and media) themes: canvas is a transparent overlay at z-2.
+          // Body background provides the dark sky color; only particles are drawn
+          // so there's no fill that tints page content.
           ctx.clearRect(0, 0, w, h);
-        } else if (!isSeasonal) {
-          drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
         } else {
-          // Seasonal: draw only the themed base color (no radial blobs) for each theme's own look
-          const T = getLightMode() ? LIGHT_BG[theme as ThemeKey] : MOBILE_BG[theme as ThemeKey];
-          if (T.sky) {
-            const sg = ctx.createLinearGradient(0, 0, 0, h);
-            for (const [r, g, b, a, pos] of T.sky) sg.addColorStop(pos, `rgba(${r},${g},${b},${a})`);
-            ctx.fillStyle = sg; ctx.fillRect(0, 0, w, h);
-          } else {
-            ctx.fillStyle = T.base; ctx.fillRect(0, 0, w, h);
-          }
+          drawGradientBg(ctx, w, h, theme as ThemeKey, getLightMode());
         }
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
         state.my += (state.targetMy - state.my) * 0.04;
-        // On mobile, skip atmospheric overlays — they get cut off at the canvas boundary.
+        // Skip atmospheric overlays for seasonal themes — canvas is transparent, so
+        // aurora/mist would appear as colored layers on top of page sections.
         // Exception: blackfriday's effects are moving particles, not atmosphere.
-        if (!isTouch || !isSeasonal || theme === "blackfriday") {
+        if (!isSeasonal && (!isTouch || theme === "blackfriday")) {
           drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time, state.mx, state.my);
         }
       } else {
@@ -1411,7 +1405,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       ref={canvasRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 animate-canvas-reveal"
-      style={{ zIndex: 2, mixBlendMode: "screen", transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
+      style={{ zIndex: 2, transform: "translateZ(0)", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}
     />
   );
 }
