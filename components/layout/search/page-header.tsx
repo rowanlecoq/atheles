@@ -42,6 +42,7 @@ export default function SearchPageHeader() {
             className="mb-2 font-heading text-3xl tracking-[0.08em] text-brand-gold sm:text-4xl md:text-5xl"
             duration={0.25}
             stagger={0.02}
+            margin="0px"
           />
         </div>
       </div>

@@ -11,8 +11,8 @@ import {
 } from "lib/animation-config";
 import { useMobileViewport } from "lib/hooks/use-mobile-viewport";
 import { useReducedMotion } from "lib/hooks/use-reduced-motion";
-import { motion, useInView } from "motion/react";
-import { useRef, type ElementType } from "react";
+import { motion, useInView, type UseInViewOptions } from "motion/react";
+import { useLayoutEffect, useRef, useState, type ElementType } from "react";
 
 type SplitMode = "chars" | "words";
 
@@ -25,6 +25,8 @@ type SplitTextProps = {
   stagger?: number;
   once?: boolean;
   mode?: SplitMode;
+  /** Override the intersection margin. Use "0px" for elements visible at page top. */
+  margin?: UseInViewOptions["margin"];
   /** When true, characters start visible (blur only, no opacity:0) — prevents
    *  a flash when the component remounts on key change (e.g. collection nav). */
   blurOnly?: boolean;
@@ -39,17 +41,27 @@ export function SplitText({
   stagger = animationStaggers.tight,
   once = true,
   mode = "chars",
+  margin: marginProp,
   blurOnly = false,
 }: SplitTextProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const isMobileViewport = useMobileViewport();
   const prefersReducedMotion = useReducedMotion();
-  const isInView = useInView(ref, {
-    once,
-    margin: isMobileViewport
-      ? animationViewportMarginsMobile.normal
-      : animationViewportMargins.normal,
-  });
+  // Synchronous check: if the element is already in the viewport at mount time,
+  // trigger immediately (mirrors useAnimateInView). This prevents text staying
+  // invisible when the IntersectionObserver doesn't fire for top-of-page elements.
+  const [preVisible, setPreVisible] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const { top, bottom } = el.getBoundingClientRect();
+    if (top < window.innerHeight && bottom > 0) setPreVisible(true);
+  }, []);
+  const resolvedMargin: UseInViewOptions["margin"] = marginProp ?? (isMobileViewport
+    ? animationViewportMarginsMobile.normal
+    : animationViewportMargins.normal);
+  const isInView = useInView(ref, { once, margin: resolvedMargin });
+  const shouldAnimate = preVisible || isInView;
   const hiddenY = prefersReducedMotion ? 0 : isMobileViewport ? 16 : 24;
   // Apply blur on all devices. Don't gate on isMobileViewport:
   // that hook starts false on SSR then flips true after hydration, leaving characters
@@ -93,7 +105,7 @@ export function SplitText({
         className="inline"
         style={{ overflow: "visible" }}
         initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
+        animate={shouldAnimate ? "visible" : "hidden"}
         variants={{
           hidden: {},
           visible: {
