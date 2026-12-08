@@ -29,6 +29,18 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
         purpose: "maskable",
       },
+      {
+        src: "/icon-192.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any maskable",
+      },
     ],
+    shortcuts: [
+      { name: "shop", short_name: "shop", url: "/search", description: "browse all products" },
+      { name: "my profile", short_name: "profile", url: "/profile", description: "view your tier and points" },
+    ],
+    scope: "/",
+    prefer_related_applications: false,
   };
 }
