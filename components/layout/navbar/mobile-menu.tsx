@@ -320,7 +320,7 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
                       </span>
                     ) : (
                       <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-brand-dark-gold/30 bg-brand-dark-gold/10">
-                        <span className="text-xl opacity-40" aria-hidden="true">🔱</span>
+                        <span className="flex items-center justify-center text-xl leading-none opacity-40" aria-hidden="true">🔱</span>
                       </span>
                     )}
                     <div>
