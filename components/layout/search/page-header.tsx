@@ -55,7 +55,7 @@ export default function SearchPageHeader() {
   }, []);
 
   return (
-    <div ref={bannerRef} className="relative flex min-h-[220px] flex-col justify-end overflow-hidden border-b border-brand-dark-gold/20 sm:min-h-[280px]">
+    <div ref={bannerRef} className="relative overflow-hidden border-b border-brand-dark-gold/20">
       {/* Hero background image — slideshow */}
       <SlideshowMedia
         slotKey="store_header"
@@ -64,8 +64,8 @@ export default function SearchPageHeader() {
         priority
       />
       <div className="search-header-overlay absolute inset-0 bg-gradient-to-b from-brand-dark/30 via-brand-dark/50 to-brand-dark/70" />
-      {/* Content — anchored to bottom */}
-      <div className="relative px-4 pb-8 pt-6">
+      {/* Content */}
+      <div className="relative px-4 pb-8 pt-10 sm:pb-10 sm:pt-14">
         <div className="mx-auto max-w-(--breakpoint-2xl) text-center">
           <HeaderTitle key={title} title={title} />
         </div>
