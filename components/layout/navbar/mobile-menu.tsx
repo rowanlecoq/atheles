@@ -32,6 +32,14 @@ const categoryLinks: CategoryLink[] = [
       { title: "beaters", path: "/search/beaters" },
     ],
   },
+  {
+    title: "womens",
+    path: "/search/womens",
+  },
+  {
+    title: "accessories",
+    path: "/search/accessories",
+  },
 ];
 
 function CategoryItem({
