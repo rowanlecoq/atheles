@@ -94,7 +94,8 @@ export function AccountIcon() {
 
   useEffect(() => {
     refreshSession();
-  }, [pathname, refreshSession]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Listen for avatar changes from the profile page
   useEffect(() => {

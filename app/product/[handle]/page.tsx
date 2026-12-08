@@ -131,7 +131,9 @@ export default async function ProductPage(props: {
           </div>
         </FadeIn>
         <ReviewSection productHandle={product.handle} />
-        <RelatedProducts id={product.id} />
+        <Suspense fallback={null}>
+          <RelatedProducts id={product.id} />
+        </Suspense>
         <Suspense fallback={null}>
           <RecentlyViewedProducts currentHandle={product.handle} />
         </Suspense>

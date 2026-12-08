@@ -245,8 +245,8 @@ function CartLineItem({ item }: { item: CartItem }) {
       {/* Thumbnail */}
       <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-white/5">
         <Image
-          src={item.merchandise.product.featuredImage.url}
-          alt={item.merchandise.product.featuredImage.altText || item.merchandise.product.title}
+          src={item.merchandise.product.featuredImage?.url ?? ""}
+          alt={item.merchandise.product.featuredImage?.altText || item.merchandise.product.title}
           fill
           sizes="80px"
           className="object-cover"

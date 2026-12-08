@@ -8,7 +8,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import Price from "components/price";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export function RecentlyViewedTracker({
   product,
@@ -16,10 +16,14 @@ export function RecentlyViewedTracker({
   product: RecentlyViewedItem;
 }) {
   const { addItem } = useRecentlyViewed();
+  const addedRef = useRef(false);
 
   useEffect(() => {
+    if (addedRef.current) return;
+    addedRef.current = true;
     addItem(product);
-  }, [product, addItem]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return null;
 }

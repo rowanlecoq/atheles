@@ -170,8 +170,8 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
           setLoggedIn(true);
           setUserName(user.name || user.firstName || "");
           const pts = Math.floor(parseFloat(user.totalSpent || "0") * 50);
-          const isAdmin = user.isAdmin === "true" || user.isAdmin === true as unknown as string;
-          const isAthlete = user.isAthlete === "true" || user.isAthlete === true as unknown as string;
+          const isAdmin = user.isAdmin === "true" || (user.isAdmin as unknown) === true;
+          const isAthlete = user.isAthlete === "true" || (user.isAthlete as unknown) === true;
           const override = user.tierOverride as string | null | undefined;
           const label = isAdmin ? "ADMIN"
             : isAthlete ? "ATHLETE"
@@ -211,7 +211,8 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
 
   useEffect(() => {
     refreshSession();
-  }, [pathname, refreshSession]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const handleAvatarChange = () => {
