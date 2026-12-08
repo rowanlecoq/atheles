@@ -281,15 +281,20 @@ const SEASONAL_THEMES: Partial<Record<ThemeKey, true>> = {
   stpatricks: true, blackfriday: true, rain: true, rainbow: true,
 };
 
+function getLightModeBase(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--color-brand-dark").trim() || "";
+}
+
 function drawGradientBg(ctx: CanvasRenderingContext2D, w: number, h: number, theme: ThemeKey, lightMode: boolean) {
   const T = lightMode ? LIGHT_BG[theme] : MOBILE_BG[theme];
-  if (T.sky) {
+  const base = lightMode ? (getLightModeBase() || T.base) : T.base;
+  if (T.sky && !lightMode) {
     const sg = ctx.createLinearGradient(0, 0, 0, h);
     for (const [r, g, b, a, pos] of T.sky) sg.addColorStop(pos, `rgba(${r},${g},${b},${a})`);
     ctx.fillStyle = sg;
     ctx.fillRect(0, 0, w, h);
   } else {
-    ctx.fillStyle = T.base;
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
   }
   for (const [cx, cy, rx, ry, r, g, b, a, fade] of T.radial) {
@@ -1252,7 +1257,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         // Keep body bg in sync so scroll areas beyond the canvas match the theme
         if (theme && SEASONAL_THEMES[theme as ThemeKey]) {
           const T = getLightMode() ? LIGHT_BG[theme as ThemeKey] : MOBILE_BG[theme as ThemeKey];
-          document.body.style.backgroundColor = T.base;
+          document.body.style.backgroundColor = getLightMode() ? (getLightModeBase() || T.base) : T.base;
         } else {
           document.body.style.backgroundColor = "";
         }
@@ -1277,12 +1282,14 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         } else {
           // Seasonal: draw sky gradient as background (canvas is behind all content).
           const T = getLightMode() ? LIGHT_BG[theme as ThemeKey] : MOBILE_BG[theme as ThemeKey];
-          if (T.sky) {
+          const isLight = getLightMode();
+          const seasonalBase = isLight ? (getLightModeBase() || T.base) : T.base;
+          if (T.sky && !isLight) {
             const sg = ctx.createLinearGradient(0, 0, 0, h);
             for (const [r, g, b, a, pos] of T.sky) sg.addColorStop(pos, `rgba(${r},${g},${b},${a})`);
             ctx.fillStyle = sg; ctx.fillRect(0, 0, w, h);
           } else {
-            ctx.fillStyle = T.base; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = seasonalBase; ctx.fillRect(0, 0, w, h);
           }
         }
         state.time += 0.018;
