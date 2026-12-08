@@ -2,12 +2,33 @@
 
 import { GoldParticles } from "components/gold-particles";
 import { SlideshowMedia } from "components/slideshow-media";
+import { useLayoutEffect, useRef } from "react";
 import { HeroCategoryNav } from "./hero-category-nav";
 import { HeroCenter } from "./hero-center";
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const el = sectionRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.style.transform = "translateY(20px)";
+    let raf1 = 0, raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        el.style.transition = "transform 0.7s cubic-bezier(0.22,1,0.36,1)";
+        el.style.transform = "translateY(0)";
+        el.addEventListener("transitionend", () => {
+          el.style.transform = "";
+          el.style.transition = "";
+        }, { once: true });
+      });
+    });
+    return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); };
+  }, []);
+
   return (
-    <section className="theme-section animate-hero-section-enter relative overflow-hidden">
+    <section ref={sectionRef} className="theme-section relative overflow-hidden">
       {/* Background — slideshow with crossfade */}
       <SlideshowMedia
         slotKey="hero_bg"

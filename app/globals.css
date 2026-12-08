@@ -575,13 +575,11 @@ body[data-bg="sunset"] {
   }
   /* Content animations disabled on mobile — any CSS animation with a non-default
      start state (opacity or transform) causes a flash: SSR paints content at
-     its natural state, then CSS hydration snaps to the "from" keyframe.
-     JS-gated animations (added after mount) would solve this but add complexity. */
+     its natural state, then CSS hydration snaps to the "from" keyframe. */
   .animate-fade-in,
   .animate-slide-up,
   .animate-slide-up-delay,
-  .animate-footer-enter,
-  .animate-hero-section-enter {
+  .animate-footer-enter {
     animation: none;
     opacity: 1;
     transform: none;
