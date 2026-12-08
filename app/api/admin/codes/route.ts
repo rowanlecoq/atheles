@@ -5,19 +5,23 @@ export const dynamic = "force-dynamic";
 
 export type DiscountCode = {
   id: string;
+  codeNodeId?: string;
   code: string;
   title: string;
   type: "percentage" | "fixed" | "other";
   value: number;
   athleteSlug?: string;
   athleteName?: string;
+  allowedTiers?: string[];
   active: boolean;
   createdAt: string;
+  endsAt: string | null;
   oncePer: boolean;
   usageLimit: number | null;
+  usageCount: number;
 };
 
-type CodeMeta = Record<string, { athleteSlug?: string; athleteName?: string }>;
+type CodeMeta = Record<string, { athleteSlug?: string; athleteName?: string; allowedTiers?: string[] }>;
 
 async function readMeta(): Promise<CodeMeta> {
   const raw = await readMetafield("discount-codes-meta");
@@ -43,9 +47,11 @@ export async function GET() {
                   title
                   status
                   startsAt
+                  endsAt
                   usageLimit
+                  asyncUsageCount
                   appliesOncePerCustomer
-                  codes(first: 1) { nodes { code } }
+                  codes(first: 1) { nodes { id code } }
                   customerGets {
                     value {
                       ... on DiscountPercentage { percentage }
@@ -76,7 +82,8 @@ export async function GET() {
       .map((node: { id: string; codeDiscount: Record<string, unknown> | null }) => {
         const d = node.codeDiscount;
         if (!d) return null;
-        const code = (d.codes as { nodes: { code: string }[] } | undefined)?.nodes?.[0]?.code;
+        const codeNode = (d.codes as { nodes: { id: string; code: string }[] } | undefined)?.nodes?.[0];
+        const code = codeNode?.code;
         if (!code) return null;
 
         let type: DiscountCode["type"] = "other";
@@ -95,16 +102,20 @@ export async function GET() {
         const nodeMeta = meta[node.id] ?? {};
         return {
           id: node.id,
+          codeNodeId: codeNode?.id,
           code,
           title: (d.title as string) || code,
           type,
           value,
           active: d.status === "ACTIVE",
           createdAt: (d.startsAt as string) || new Date().toISOString(),
+          endsAt: (d.endsAt as string | null) ?? null,
           oncePer: (d.appliesOncePerCustomer as boolean) || false,
           usageLimit: (d.usageLimit as number | null) ?? null,
+          usageCount: (d.asyncUsageCount as number) || 0,
           athleteSlug: nodeMeta.athleteSlug,
           athleteName: nodeMeta.athleteName,
+          allowedTiers: nodeMeta.allowedTiers,
         } satisfies DiscountCode;
       })
       .filter(Boolean) as DiscountCode[];
@@ -185,8 +196,10 @@ export async function POST(request: Request) {
     value,
     active: true,
     createdAt: new Date().toISOString(),
+    endsAt: null,
     oncePer: oncePer ?? false,
     usageLimit: usageLimit ?? null,
+    usageCount: 0,
   };
 
   return NextResponse.json({ code: newCode });

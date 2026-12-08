@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PlusIcon, TrashIcon, CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { PlusIcon, TrashIcon, XMarkIcon, PencilIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/24/solid";
 import type { DiscountCode } from "app/api/admin/codes/route";
 
 type Athlete = { name: string; slug: string };
+
+const TIERS = ["BRONZE", "SILVER", "GOLD", "PLATINUM", "CHAMPION", "ATHLETE", "ADMIN"] as const;
 
 export default function AdminCodesPage() {
   const [codes, setCodes] = useState<DiscountCode[]>([]);
@@ -15,6 +18,8 @@ export default function AdminCodesPage() {
   const [working, setWorking] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     code: "",
@@ -25,6 +30,18 @@ export default function AdminCodesPage() {
     usageLimit: "",
   });
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [editDraft, setEditDraft] = useState<{
+    code: string;
+    title: string;
+    type: "percentage" | "fixed" | "other";
+    value: string;
+    oncePer: boolean;
+    usageLimit: string;
+    allowedTiers: string[];
+  }>({ code: "", title: "", type: "percentage", value: "", oncePer: false, usageLimit: "", allowedTiers: [] });
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -52,6 +69,82 @@ export default function AdminCodesPage() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const openEdit = (c: DiscountCode) => {
+    setEditId(c.id);
+    setEditError(null);
+    setEditDraft({
+      code: c.code,
+      title: c.title,
+      type: c.type === "other" ? "percentage" : c.type,
+      value: String(c.value),
+      oncePer: c.oncePer,
+      usageLimit: c.usageLimit != null ? String(c.usageLimit) : "",
+      allowedTiers: c.allowedTiers ?? [],
+    });
+  };
+
+  const saveEdit = async (c: DiscountCode) => {
+    setEditError(null);
+    const payload: Record<string, unknown> = {};
+
+    if (editDraft.code !== c.code) {
+      if (!/^[A-Z0-9_-]{3,30}$/.test(editDraft.code.toUpperCase())) {
+        setEditError("code must be 3–30 characters (letters, numbers, - _)");
+        return;
+      }
+      payload.newCode = editDraft.code.toUpperCase();
+      payload.codeNodeId = c.codeNodeId;
+    }
+    if (editDraft.title !== c.title) payload.title = editDraft.title;
+    const newValue = parseFloat(editDraft.value);
+    if (!isNaN(newValue) && (newValue !== c.value || editDraft.type !== c.type)) {
+      payload.value = newValue;
+      payload.type = editDraft.type;
+    }
+    if (editDraft.oncePer !== c.oncePer) payload.oncePer = editDraft.oncePer;
+    const newLimit = editDraft.usageLimit ? parseInt(editDraft.usageLimit, 10) : null;
+    if (newLimit !== c.usageLimit) payload.usageLimit = newLimit;
+
+    const tiersChanged =
+      JSON.stringify([...editDraft.allowedTiers].sort()) !==
+      JSON.stringify([...(c.allowedTiers ?? [])].sort());
+    if (tiersChanged) payload.allowedTiers = editDraft.allowedTiers;
+
+    if (Object.keys(payload).length === 0) {
+      setEditId(null);
+      return;
+    }
+
+    setEditSaving(true);
+    try {
+      const res = await fetch(`/api/admin/codes/${encodeURIComponent(c.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok) { setEditError(json.error ?? "failed to save"); return; }
+
+      setCodes((prev) => prev.map((x) =>
+        x.id === c.id
+          ? {
+              ...x,
+              code: payload.newCode ? String(payload.newCode) : x.code,
+              title: payload.title !== undefined ? String(payload.title) : x.title,
+              value: payload.value !== undefined ? (payload.value as number) : x.value,
+              type: payload.type !== undefined ? (payload.type as DiscountCode["type"]) : x.type,
+              oncePer: payload.oncePer !== undefined ? (payload.oncePer as boolean) : x.oncePer,
+              usageLimit: "usageLimit" in payload ? (payload.usageLimit as number | null) : x.usageLimit,
+              allowedTiers: payload.allowedTiers !== undefined ? (payload.allowedTiers as string[]) : x.allowedTiers,
+            }
+          : x,
+      ));
+      setEditId(null);
+    } finally {
+      setEditSaving(false);
+    }
+  };
 
   const createCode = async () => {
     setFormError(null);
@@ -129,6 +222,22 @@ export default function AdminCodesPage() {
     } finally {
       setWorking(null);
     }
+  };
+
+  const copyCode = (code: string) => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(code);
+      setTimeout(() => setCopied(null), 1500);
+    });
+  };
+
+  const toggleTier = (tier: string) => {
+    setEditDraft((d) => ({
+      ...d,
+      allowedTiers: d.allowedTiers.includes(tier)
+        ? d.allowedTiers.filter((t) => t !== tier)
+        : [...d.allowedTiers, tier],
+    }));
   };
 
   return (
@@ -259,9 +368,9 @@ export default function AdminCodesPage() {
       ) : (
         <div className="space-y-2">
           {codes.map((c) => (
-            <div key={c.id} className="rounded-xl border border-brand-dark-gold/15 bg-brand-dark p-4">
+            <div key={c.id} className="rounded-xl border border-brand-dark-gold/15 bg-brand-dark">
               {confirmDelete === c.id ? (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 p-4">
                   <p className="flex-1 text-sm text-brand-grey">
                     delete <span className="font-mono text-white">{c.code}</span> from shopify? this cannot be undone.
                   </p>
@@ -282,76 +391,233 @@ export default function AdminCodesPage() {
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-start gap-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-medium text-white">{c.code}</span>
-                      <span className="rounded-full bg-brand-gold/10 px-2 py-0.5 text-[10px] text-brand-gold">
-                        {c.type === "percentage" ? `${c.value}% off` : `$${c.value} off`}
-                      </span>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] ${c.active ? "bg-green-500/10 text-green-400" : "bg-white/5 text-brand-grey/50"}`}>
-                        {c.active ? "active" : "inactive"}
-                      </span>
-                      {c.oncePer && <span className="text-[10px] text-brand-grey/50">once/customer</span>}
-                      {c.usageLimit && <span className="text-[10px] text-brand-grey/50">limit: {c.usageLimit}</span>}
-                    </div>
-                    <p className="mt-0.5 text-xs text-brand-grey/60">{c.title}</p>
-                    <p className="mt-0.5 text-[10px] text-brand-grey/40">
-                      created {new Date(c.createdAt).toLocaleDateString()}
-                    </p>
-
-                    {/* Athlete assignment */}
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="text-[10px] text-brand-grey/50">athlete page:</span>
-                      <select
-                        value={c.athleteSlug ?? ""}
-                        disabled={working === c.id + "-assign"}
-                        onChange={(e) => {
-                          const opt = athletes.find((a) => a.slug === e.target.value);
-                          assignAthlete(c, e.target.value, opt?.name ?? "");
-                        }}
-                        className="rounded border border-brand-dark-gold/20 bg-brand-dark px-2 py-0.5 text-[10px] text-white focus:border-brand-gold focus:outline-none disabled:opacity-50"
-                      >
-                        <option value="">— none —</option>
-                        {athletes.map((a) => (
-                          <option key={a.slug} value={a.slug}>{a.name}</option>
-                        ))}
-                      </select>
-                      {c.athleteSlug && (
-                        <a
-                          href={`/athletes/${c.athleteSlug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[10px] text-brand-gold/60 hover:text-brand-gold"
+                <>
+                  <div className="flex flex-wrap items-start gap-4 p-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-medium text-white">{c.code}</span>
+                        <button
+                          type="button"
+                          onClick={() => copyCode(c.code)}
+                          title="copy code"
+                          className="text-brand-grey/40 transition-colors hover:text-brand-gold"
                         >
-                          view page ↗
-                        </a>
-                      )}
+                          {copied === c.code
+                            ? <CheckIcon className="h-3.5 w-3.5 text-green-400" />
+                            : <ClipboardDocumentIcon className="h-3.5 w-3.5" />
+                          }
+                        </button>
+                        <span className="rounded-full bg-brand-gold/10 px-2 py-0.5 text-[10px] text-brand-gold">
+                          {c.type === "percentage" ? `${c.value}% off` : `$${c.value} off`}
+                        </span>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] ${c.active ? "bg-green-500/10 text-green-400" : "bg-white/5 text-brand-grey/50"}`}>
+                          {c.active ? "active" : "inactive"}
+                        </span>
+                        {c.oncePer && <span className="text-[10px] text-brand-grey/50">once/customer</span>}
+                        {c.usageLimit != null && <span className="text-[10px] text-brand-grey/50">limit: {c.usageLimit}</span>}
+                        <span className="text-[10px] text-brand-grey/40">used: {c.usageCount}</span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-brand-grey/60">{c.title}</p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <p className="text-[10px] text-brand-grey/40">
+                          created {new Date(c.createdAt).toLocaleDateString()}
+                        </p>
+                        {c.allowedTiers && c.allowedTiers.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {c.allowedTiers.map((t) => (
+                              <span key={t} className="rounded-full bg-brand-gold/5 px-1.5 py-0 text-[9px] text-brand-gold/60">
+                                {t.toLowerCase()}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Athlete assignment */}
+                      <div className="mt-2 flex items-center gap-2">
+                        <span className="text-[10px] text-brand-grey/50">athlete page:</span>
+                        <select
+                          value={c.athleteSlug ?? ""}
+                          disabled={working === c.id + "-assign"}
+                          onChange={(e) => {
+                            const opt = athletes.find((a) => a.slug === e.target.value);
+                            assignAthlete(c, e.target.value, opt?.name ?? "");
+                          }}
+                          className="rounded border border-brand-dark-gold/20 bg-brand-dark px-2 py-0.5 text-[10px] text-white focus:border-brand-gold focus:outline-none disabled:opacity-50"
+                        >
+                          <option value="">— none —</option>
+                          {athletes.map((a) => (
+                            <option key={a.slug} value={a.slug}>{a.name}</option>
+                          ))}
+                        </select>
+                        {c.athleteSlug && (
+                          <a
+                            href={`/athletes/${c.athleteSlug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] text-brand-gold/60 hover:text-brand-gold"
+                          >
+                            view page ↗
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => editId === c.id ? setEditId(null) : openEdit(c)}
+                        className={`rounded-lg border p-1.5 transition-colors ${
+                          editId === c.id
+                            ? "border-brand-gold/40 text-brand-gold"
+                            : "border-brand-dark-gold/20 text-brand-grey/40 hover:border-brand-gold/30 hover:text-brand-gold"
+                        }`}
+                        title="edit"
+                      >
+                        <PencilIcon className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={working === c.id}
+                        onClick={() => toggleActive(c)}
+                        className={`rounded-lg border px-2.5 py-1.5 text-[10px] transition-colors disabled:opacity-50 ${
+                          c.active
+                            ? "border-brand-dark-gold/20 text-brand-grey hover:border-red-500/30 hover:text-red-400"
+                            : "border-green-500/20 text-green-400/60 hover:border-green-500/40 hover:text-green-400"
+                        }`}
+                      >
+                        {working === c.id ? "…" : c.active ? "deactivate" : "activate"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(c.id)}
+                        className="rounded-lg border border-brand-dark-gold/20 p-1.5 text-brand-grey/40 transition-colors hover:border-red-500/30 hover:text-red-400"
+                      >
+                        <TrashIcon className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={working === c.id}
-                      onClick={() => toggleActive(c)}
-                      className={`rounded-lg border px-2.5 py-1.5 text-[10px] transition-colors disabled:opacity-50 ${
-                        c.active
-                          ? "border-brand-dark-gold/20 text-brand-grey hover:border-red-500/30 hover:text-red-400"
-                          : "border-green-500/20 text-green-400/60 hover:border-green-500/40 hover:text-green-400"
-                      }`}
-                    >
-                      {working === c.id ? "…" : c.active ? "deactivate" : "activate"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDelete(c.id)}
-                      className="rounded-lg border border-brand-dark-gold/20 p-1.5 text-brand-grey/40 transition-colors hover:border-red-500/30 hover:text-red-400"
-                    >
-                      <TrashIcon className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
+                  {/* Inline edit panel */}
+                  {editId === c.id && (
+                    <div className="border-t border-brand-dark-gold/15 px-4 pb-4 pt-3">
+                      <p className="mb-3 text-[10px] uppercase tracking-wider text-brand-grey/40">edit code</p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey/60">code string</label>
+                          <input
+                            type="text"
+                            value={editDraft.code}
+                            onChange={(e) => setEditDraft((d) => ({ ...d, code: e.target.value.toUpperCase() }))}
+                            className="w-full rounded-lg border border-brand-dark-gold/20 bg-black/30 px-3 py-2 text-sm font-mono text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey/60">label (internal)</label>
+                          <input
+                            type="text"
+                            value={editDraft.title}
+                            onChange={(e) => setEditDraft((d) => ({ ...d, title: e.target.value }))}
+                            className="w-full rounded-lg border border-brand-dark-gold/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey/60">type</label>
+                          <select
+                            value={editDraft.type}
+                            onChange={(e) => setEditDraft((d) => ({ ...d, type: e.target.value as "percentage" | "fixed" }))}
+                            className="w-full rounded-lg border border-brand-dark-gold/20 bg-black/30 px-3 py-2 text-sm text-white focus:border-brand-gold focus:outline-none"
+                          >
+                            <option value="percentage">percentage off (%)</option>
+                            <option value="fixed">fixed amount off ($)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey/60">
+                            {editDraft.type === "percentage" ? "percentage (1–50)" : "amount ($)"}
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={editDraft.type === "percentage" ? 50 : undefined}
+                            value={editDraft.value}
+                            onChange={(e) => setEditDraft((d) => ({ ...d, value: e.target.value }))}
+                            className="w-full rounded-lg border border-brand-dark-gold/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey/60">usage limit (blank = unlimited)</label>
+                          <input
+                            type="number"
+                            min={1}
+                            placeholder="unlimited"
+                            value={editDraft.usageLimit}
+                            onChange={(e) => setEditDraft((d) => ({ ...d, usageLimit: e.target.value }))}
+                            className="w-full rounded-lg border border-brand-dark-gold/20 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-brand-grey/30 focus:border-brand-gold focus:outline-none"
+                          />
+                        </div>
+                        <div className="flex items-end">
+                          <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-grey">
+                            <input
+                              type="checkbox"
+                              checked={editDraft.oncePer}
+                              onChange={(e) => setEditDraft((d) => ({ ...d, oncePer: e.target.checked }))}
+                              className="rounded border-brand-dark-gold/40 bg-black/30 accent-brand-gold"
+                            />
+                            one use per customer
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="mt-3">
+                        <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey/60">
+                          restrict to tiers (blank = all tiers)
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {TIERS.map((tier) => {
+                            const on = editDraft.allowedTiers.includes(tier);
+                            return (
+                              <button
+                                key={tier}
+                                type="button"
+                                onClick={() => toggleTier(tier)}
+                                className={`rounded-full border px-2.5 py-1 text-[10px] transition-colors ${
+                                  on
+                                    ? "border-brand-gold/50 bg-brand-gold/10 text-brand-gold"
+                                    : "border-brand-dark-gold/20 text-brand-grey/50 hover:border-brand-gold/30 hover:text-brand-grey"
+                                }`}
+                              >
+                                {tier.toLowerCase()}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {editDraft.allowedTiers.length === 0 && (
+                          <p className="mt-1 text-[10px] text-brand-grey/30">all tiers can use this code</p>
+                        )}
+                      </div>
+
+                      {editError && <p className="mt-2 text-xs text-red-400">{editError}</p>}
+                      <div className="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => saveEdit(c)}
+                          disabled={editSaving}
+                          className="rounded-lg bg-brand-gold/10 px-4 py-2 text-xs text-brand-gold transition-colors hover:bg-brand-gold/20 disabled:opacity-50"
+                        >
+                          {editSaving ? "saving…" : "save changes"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditId(null)}
+                          className="rounded-lg border border-brand-dark-gold/20 px-4 py-2 text-xs text-brand-grey transition-colors hover:text-white"
+                        >
+                          cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           ))}
