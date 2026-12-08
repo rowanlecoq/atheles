@@ -137,7 +137,9 @@ export function AccountIcon() {
           {initials}
         </span>
       ) : (
-        <span className="flex items-center justify-center text-lg leading-none opacity-40" aria-hidden="true">🔱</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-dark-gold/30 bg-brand-dark-gold/10 transition-transform duration-200 hover:scale-110">
+          <span className="flex items-center justify-center text-lg leading-none opacity-40" aria-hidden="true">🔱</span>
+        </span>
       )}
     </Link>
   );
