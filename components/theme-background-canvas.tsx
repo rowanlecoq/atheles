@@ -1201,31 +1201,16 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         }
       }, 250);
     };
-    // Initial sizing: getBoundingClientRect may return 0 before first paint,
-    // so fall back to window dimensions which are always reliable.
-    const initSize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.round(rect.width) || window.innerWidth;
-      const h = Math.round(rect.height) || window.innerHeight;
-      applySize(w, h);
-    };
-    initSize();
-    // After first paint, re-confirm dimensions are correct.
-    requestAnimationFrame(initSize);
-    // ResizeObserver fires whenever the canvas CSS size changes (viewport resize,
-    // address bar animation, orientation change). Debounce 300ms so we don't
-    // redraw on every scroll frame while the address bar is animating.
+    // window.innerWidth/Height are always reliable at any point in the lifecycle.
+    // Debounce resize so address-bar animation (many rapid events) settles before
+    // we update pixel dimensions; orientation changes fire once after settling.
+    applySize(window.innerWidth, window.innerHeight);
     let roTimer: ReturnType<typeof setTimeout> | null = null;
-    const ro = new ResizeObserver(() => {
+    const resize = () => {
       if (roTimer) clearTimeout(roTimer);
-      roTimer = setTimeout(() => {
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.round(rect.width) || window.innerWidth;
-        const h = Math.round(rect.height) || window.innerHeight;
-        applySize(w, h);
-      }, 300);
-    });
-    ro.observe(canvas);
+      roTimer = setTimeout(() => applySize(window.innerWidth, window.innerHeight), 300);
+    };
+    window.addEventListener("resize", resize);
 
     const renderFrame = () => {
       const theme = getTheme();
@@ -1267,10 +1252,9 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
         state.time += 0.018;
         state.mx += (state.targetMx - state.mx) * 0.04;
         state.my += (state.targetMy - state.my) * 0.04;
-        // Skip atmospheric overlays for seasonal themes — canvas is transparent, so
-        // aurora/mist would appear as colored layers on top of page sections.
-        // Exception: blackfriday's effects are moving particles, not atmosphere.
-        if (!isSeasonal && (!isTouch || theme === "blackfriday")) {
+        // On mobile, skip atmospheric overlays for seasonal themes (address-bar
+        // changes make them jump). On desktop draw them for all themes.
+        if (!isTouch || !isSeasonal || theme === "blackfriday") {
           drawThemeEffects(ctx, w, h, theme as ThemeKey, state.time, state.mx, state.my);
         }
       } else {
@@ -1405,7 +1389,7 @@ export function ThemeBackgroundCanvas({ defaultBg }: { defaultBg?: string }) {
       cancelAnimationFrame(state.animId);
       if (resizeTimer) clearTimeout(resizeTimer);
       if (roTimer) clearTimeout(roTimer);
-      ro.disconnect();
+      window.removeEventListener("resize", resize);
       window.removeEventListener("atheles-bg-change", onBgChange);
       window.removeEventListener("atheles-seasonal-bg-change", onBgChange);
       window.removeEventListener("atheles-color-mode-change", onColorModeChange);
