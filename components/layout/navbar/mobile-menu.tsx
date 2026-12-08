@@ -319,9 +319,8 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
                         {initials}
                       </span>
                     ) : (
-                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-brand-dark-gold/30 bg-brand-dark-gold/10 overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/logo-icon.png" alt="atheles" width={28} height={28} className="h-7 w-7 object-contain opacity-50" />
+                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-brand-dark-gold/30 bg-brand-dark-gold/10">
+                        <span className="text-xl opacity-40" aria-hidden="true">🔱</span>
                       </span>
                     )}
                     <div>

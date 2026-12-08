@@ -137,8 +137,7 @@ export function AccountIcon() {
           {initials}
         </span>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/logo-icon.png" alt="atheles" width={20} height={20} className="h-5 w-5 object-contain opacity-50" />
+        <span className="text-lg opacity-40" aria-hidden="true">🔱</span>
       )}
     </Link>
   );

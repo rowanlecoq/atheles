@@ -1,7 +1,6 @@
 "use client";
 
 import { FadeIn } from "components/animations";
-import Image from "next/image";
 
 export function HeroInstagramPanel() {
   return (
@@ -24,13 +23,6 @@ export function HeroInstagramPanel() {
 
         {/* Image */}
         <div className="relative flex-1 overflow-hidden">
-          <Image
-            src="/statues/doryphoros.jpg"
-            alt="atheles instagram"
-            fill
-            className="object-cover opacity-50 grayscale transition-all duration-700 group-hover:opacity-70 group-hover:grayscale-0"
-            sizes="(min-width: 768px) 25vw, 0px"
-          />
           <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/80 via-brand-dark/20 to-transparent" />
 
           {/* Instagram icon + handle */}
