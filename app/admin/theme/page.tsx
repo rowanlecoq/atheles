@@ -403,7 +403,7 @@ export default function AdminThemePage() {
                     }}
                     className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors ${active ? "bg-white/10 text-white" : "border border-brand-dark-gold/20 text-brand-grey hover:text-white"}`}
                   >
-                    <span className="inline-block h-2.5 w-5 rounded-full" style={{ background: `linear-gradient(90deg, ${p.from} 0%, ${p.to} 60%, ${p.dark} 100%)` }} />
+                    <span className="inline-block h-2.5 w-5 rounded-full" style={{ background: `linear-gradient(90deg, ${p.from} 0%, ${p.from} 50%, ${p.to} 50%, ${p.to} 100%)` }} />
                     {p.name}
                   </button>
                 );
