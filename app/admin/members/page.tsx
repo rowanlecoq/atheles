@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MagnifyingGlassIcon, ClipboardDocumentIcon, CheckIcon, EnvelopeIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, ClipboardDocumentIcon, CheckIcon, EnvelopeIcon, ExclamationTriangleIcon, TrashIcon } from "@heroicons/react/24/outline";
 
 type Member = {
   id: string;
@@ -48,6 +48,8 @@ export default function AdminMembersPage() {
   const [search, setSearch] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [adminConfirm, setAdminConfirm] = useState<{ member: Member; pendingTier: string } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<Member | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [givingPoints, setGivingPoints] = useState<string | null>(null);
   const [pointsInput, setPointsInput] = useState<Record<string, string>>({});
 
@@ -120,6 +122,22 @@ export default function AdminMembersPage() {
     setGivingPoints(null);
   };
 
+  const deleteCustomer = async (member: Member) => {
+    setDeleting(member.id);
+    try {
+      const res = await fetch("/api/admin/members", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId: member.id }),
+      });
+      if (res.ok) {
+        setMembers((prev) => prev.filter((m) => m.id !== member.id));
+      }
+    } catch {}
+    setDeleting(null);
+    setDeleteConfirm(null);
+  };
+
   const copyEmail = (email: string) => {
     navigator.clipboard.writeText(email).catch(() => {});
     setCopied(email);
@@ -175,6 +193,42 @@ export default function AdminMembersPage() {
                 className="flex-1 rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-400 transition-colors hover:bg-red-500/30 disabled:opacity-50"
               >
                 confirm admin
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete confirm modal */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setDeleteConfirm(null)} />
+          <div className="relative z-10 w-full max-w-sm rounded-xl border border-red-500/30 bg-brand-dark p-6 shadow-2xl">
+            <div className="mb-4 flex items-center gap-3">
+              <TrashIcon className="h-5 w-5 flex-none text-red-400" />
+              <h3 className="font-heading text-base text-red-400">Delete Account</h3>
+            </div>
+            <p className="mb-1 text-sm text-brand-grey">Permanently delete:</p>
+            <p className="mb-1 text-sm font-medium text-white">{deleteConfirm.name}</p>
+            <p className="mb-5 text-xs text-brand-grey/70">{deleteConfirm.email}</p>
+            <p className="mb-5 text-xs text-red-400/80">
+              This will permanently remove their account from Shopify. This cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirm(null)}
+                className="flex-1 rounded-lg border border-brand-dark-gold/30 px-4 py-2 text-sm text-brand-grey transition-colors hover:border-brand-gold/50 hover:text-brand-gold"
+              >
+                cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting === deleteConfirm.id}
+                onClick={() => deleteCustomer(deleteConfirm)}
+                className="flex-1 rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-400 transition-colors hover:bg-red-500/30 disabled:opacity-50"
+              >
+                {deleting === deleteConfirm.id ? "deleting…" : "delete account"}
               </button>
             </div>
           </div>
@@ -320,6 +374,14 @@ export default function AdminMembersPage() {
                       <option key={t} value={t}>{t}</option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteConfirm(m)}
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-brand-grey/30 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                    title="delete account"
+                  >
+                    <TrashIcon className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             </div>

@@ -171,3 +171,33 @@ export async function POST(request: Request) {
   const resultingBonus = bonusPoints !== undefined ? Math.max(0, existingBonus2 + bonusPoints) : undefined;
   return NextResponse.json({ success: true, tier, bonusPoints: resultingBonus });
 }
+
+export async function DELETE(request: Request) {
+  if (!(await verifyAdmin())) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const body = await request.json();
+  const { customerId } = body;
+
+  if (!customerId) {
+    return NextResponse.json({ error: "customerId required" }, { status: 400 });
+  }
+
+  const result = await adminFetch(
+    `mutation customerDelete($input: CustomerDeleteInput!) {
+      customerDelete(input: $input) {
+        deletedCustomerId
+        userErrors { field message }
+      }
+    }`,
+    { input: { id: customerId } },
+  );
+
+  const errors = result.data?.customerDelete?.userErrors || [];
+  if (errors.length > 0) {
+    return NextResponse.json({ error: errors[0].message }, { status: 400 });
+  }
+
+  return NextResponse.json({ success: true, deletedCustomerId: customerId });
+}
