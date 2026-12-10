@@ -214,9 +214,11 @@ export default function ComingSoonPage() {
         {/* Password */}
         <div className="space-y-3">
           <p className="text-xs uppercase tracking-[0.2em] text-brand-dark-gold">have access?</p>
-          <form onSubmit={enterWithPassword} className="flex flex-col gap-2 sm:flex-row">
+          <form onSubmit={enterWithPassword} autoComplete="off" className="flex flex-col gap-2 sm:flex-row">
             <input
               type="password"
+              name="site-access-code"
+              autoComplete="off"
               value={password}
               onChange={(e) => { setPassword(e.target.value); setPassState("idle"); }}
               placeholder="enter password"
