@@ -41,7 +41,7 @@ export function FooterLogoBlock() {
         <LogoSquare size="sm" />
       </Link>
       <p className="text-xs uppercase tracking-[0.14em] text-brand-pale-gold sm:tracking-[0.2em]">
-        AUTHENTIC SUPERIORITY.
+        TO ASCEND.
       </p>
     </div>
   );
