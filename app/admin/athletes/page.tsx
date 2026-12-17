@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { UserCircleIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 type Social = { platform: string; url: string };
+type KitItem = { handle: string; label: string };
+type TrainingSplitItem = { day: string; focus: string };
 
 const SOCIAL_PLATFORMS = [
   "tiktok", "instagram", "youtube", "linkedin",
@@ -17,11 +19,18 @@ type Athlete = {
   role: string;
   description: string;
   image: string | null;
+  banner: string | null;
   images: string[];
   socials: Social[];
   hobbies: string[];
   slug?: string;
   linkedEmail?: string;
+  sport: string;
+  hometown: string;
+  yearsTraining: number;
+  kit: KitItem[];
+  trainingSplit: TrainingSplitItem[];
+  showPromoCode: boolean;
 };
 
 function getYouTubeId(url: string) {
@@ -76,6 +85,7 @@ export default function AdminAthletesPage() {
             role: a.role || "",
             description: a.description || "",
             image: a.image || null,
+            banner: a.banner || null,
             images: Array.isArray(a.images) ? a.images : [],
             socials: Array.isArray(a.socials)
               ? a.socials
@@ -85,6 +95,12 @@ export default function AdminAthletesPage() {
             hobbies: Array.isArray(a.hobbies) ? a.hobbies : [],
             slug: a.slug as string | undefined,
             linkedEmail: a.linkedEmail as string | undefined,
+            sport: a.sport || "",
+            hometown: a.hometown || "",
+            yearsTraining: a.yearsTraining || 0,
+            kit: Array.isArray(a.kit) ? a.kit : [],
+            trainingSplit: Array.isArray(a.trainingSplit) ? a.trainingSplit : [],
+            showPromoCode: a.showPromoCode === true,
           })));
         }
       })
@@ -159,6 +175,28 @@ export default function AdminAthletesPage() {
     setUploading(null);
   };
 
+  const uploadBanner = async (athleteIdx: number, file: File) => {
+    if (file.size > 20 * 1024 * 1024) {
+      setUploadError("banner must be under 20mb.");
+      setTimeout(() => setUploadError(""), 4000);
+      return;
+    }
+    setUploading(`banner-${athleteIdx}`);
+    setUploadError("");
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const blob = await upload(`athlete-banner-${Date.now()}.${ext}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/athletes/upload",
+      });
+      update(athleteIdx, "banner", blob.url);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "upload failed.");
+      setTimeout(() => setUploadError(""), 4000);
+    }
+    setUploading(null);
+  };
+
   const uploadGalleryFile = async (athleteIdx: number, file: File) => {
     const vid = file.type.startsWith("video/");
     const maxSize = vid ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
@@ -226,6 +264,36 @@ export default function AdminAthletesPage() {
       idx === i ? { ...a, hobbies: a.hobbies.filter((_, k) => k !== j) } : a,
     ));
 
+  const addKitItem = (i: number) =>
+    setAthletes((prev) => prev.map((a, idx) =>
+      idx === i ? { ...a, kit: [...(a.kit || []), { handle: "", label: "" }] } : a,
+    ));
+
+  const updateKitItem = (i: number, j: number, field: "handle" | "label", value: string) =>
+    setAthletes((prev) => prev.map((a, idx) =>
+      idx === i ? { ...a, kit: (a.kit || []).map((k, l) => l === j ? { ...k, [field]: value } : k) } : a,
+    ));
+
+  const removeKitItem = (i: number, j: number) =>
+    setAthletes((prev) => prev.map((a, idx) =>
+      idx === i ? { ...a, kit: (a.kit || []).filter((_, l) => l !== j) } : a,
+    ));
+
+  const addSplitItem = (i: number) =>
+    setAthletes((prev) => prev.map((a, idx) =>
+      idx === i ? { ...a, trainingSplit: [...(a.trainingSplit || []), { day: "", focus: "" }] } : a,
+    ));
+
+  const updateSplitItem = (i: number, j: number, field: "day" | "focus", value: string) =>
+    setAthletes((prev) => prev.map((a, idx) =>
+      idx === i ? { ...a, trainingSplit: (a.trainingSplit || []).map((s, k) => k === j ? { ...s, [field]: value } : s) } : a,
+    ));
+
+  const removeSplitItem = (i: number, j: number) =>
+    setAthletes((prev) => prev.map((a, idx) =>
+      idx === i ? { ...a, trainingSplit: (a.trainingSplit || []).filter((_, k) => k !== j) } : a,
+    ));
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <div className="mb-8">
@@ -256,7 +324,7 @@ export default function AdminAthletesPage() {
                   <button type="button" onClick={() => setAthletes((prev) => prev.filter((_, idx) => idx !== i))} className="text-xs text-brand-grey hover:text-red-400">remove</button>
                 </div>
 
-                {/* Photo */}
+                {/* Profile photo */}
                 <div className="mb-4 flex items-center gap-4">
                   <div className="relative h-16 w-16 flex-none overflow-hidden rounded-lg bg-white/5">
                     {a.image
@@ -271,6 +339,30 @@ export default function AdminAthletesPage() {
                     </label>
                     {a.image && <button type="button" onClick={() => update(i, "image", null)} className="block text-xs text-brand-grey hover:text-red-400">remove photo</button>}
                   </div>
+                </div>
+
+                {/* Banner image */}
+                <div className="mb-4">
+                  <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">banner image</label>
+                  {a.banner ? (
+                    <div className="relative overflow-hidden rounded-lg" style={{ aspectRatio: "16/5" }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={a.banner} alt="" className="h-full w-full object-cover" />
+                      <div className="absolute inset-0 flex items-end gap-2 bg-gradient-to-t from-black/50 to-transparent p-3">
+                        <label className={`cursor-pointer rounded-full bg-black/60 px-3 py-1 text-[10px] text-white backdrop-blur-sm hover:bg-black/80 ${uploading === `banner-${i}` ? "opacity-50" : ""}`}>
+                          {uploading === `banner-${i}` ? "uploading..." : "change"}
+                          <input type="file" accept="image/png,image/jpeg,image/webp" disabled={!!uploading} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBanner(i, f); e.target.value = ""; }} className="hidden" />
+                        </label>
+                        <button type="button" onClick={() => update(i, "banner", null)} className="rounded-full bg-black/60 px-3 py-1 text-[10px] text-white backdrop-blur-sm hover:bg-red-900/60">remove</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <label className={`flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-brand-dark-gold/30 py-6 text-xs text-brand-gold hover:border-brand-gold/60 ${uploading === `banner-${i}` ? "opacity-50" : ""}`}>
+                      {uploading === `banner-${i}` ? "uploading..." : "+ upload banner (cinematic header)"}
+                      <input type="file" accept="image/png,image/jpeg,image/webp" disabled={!!uploading} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBanner(i, f); e.target.value = ""; }} className="hidden" />
+                    </label>
+                  )}
+                  <p className="mt-1 text-[10px] text-brand-grey/50">recommended: 1600×600px or wider. max 20mb.</p>
                 </div>
 
                 {/* Name, Role, Age */}
@@ -292,10 +384,26 @@ export default function AdminAthletesPage() {
                   ))}
                 </div>
 
+                {/* Sport, Hometown, Years Training */}
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">sport</label>
+                    <input type="text" value={a.sport} onChange={(e) => update(i, "sport", e.target.value)} placeholder="e.g. hockey" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">hometown</label>
+                    <input type="text" value={a.hometown} onChange={(e) => update(i, "hometown", e.target.value)} placeholder="e.g. toronto" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">years training</label>
+                    <input type="number" value={a.yearsTraining || ""} onChange={(e) => update(i, "yearsTraining", parseInt(e.target.value) || 0)} placeholder="0" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  </div>
+                </div>
+
                 {/* Description */}
                 <div className="mt-3">
-                  <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">bio</label>
-                  <textarea value={a.description} onChange={(e) => update(i, "description", e.target.value)} placeholder="short bio..." rows={3} className="w-full resize-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">bio / quote</label>
+                  <textarea value={a.description} onChange={(e) => update(i, "description", e.target.value)} placeholder="short quote or bio..." rows={3} className="w-full resize-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
                 </div>
 
                 {/* Link account */}
@@ -340,6 +448,36 @@ export default function AdminAthletesPage() {
                     </div>
                   )}
                   <p className="mt-1 text-[10px] text-brand-grey/50">when linked, age auto-updates from their birthday.</p>
+                </div>
+
+                {/* Their kit */}
+                <div className="mt-3">
+                  <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">their kit</label>
+                  <div className="space-y-2">
+                    {(a.kit || []).map((item, j) => (
+                      <div key={j} className="flex gap-2">
+                        <input type="text" value={item.handle} onChange={(e) => updateKitItem(i, j, "handle", e.target.value)} placeholder="product handle (e.g. compression-shorts)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                        <input type="text" value={item.label} onChange={(e) => updateKitItem(i, j, "label", e.target.value)} placeholder="display label (e.g. Performance Shorts)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                        <button type="button" onClick={() => removeKitItem(i, j)} className="flex-none p-1 text-brand-grey/40 transition-colors hover:text-red-400"><XMarkIcon className="h-3.5 w-3.5" /></button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => addKitItem(i)} className="mt-2 flex items-center gap-1.5 text-xs text-brand-gold hover:text-brand-pale-gold"><PlusIcon className="h-3.5 w-3.5" />add kit item</button>
+                </div>
+
+                {/* Training split */}
+                <div className="mt-3">
+                  <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">training split</label>
+                  <div className="space-y-2">
+                    {(a.trainingSplit || []).map((item, j) => (
+                      <div key={j} className="flex gap-2">
+                        <input type="text" value={item.day} onChange={(e) => updateSplitItem(i, j, "day", e.target.value)} placeholder="day (e.g. monday)" className="w-28 flex-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                        <input type="text" value={item.focus} onChange={(e) => updateSplitItem(i, j, "focus", e.target.value)} placeholder="focus (e.g. upper body push)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                        <button type="button" onClick={() => removeSplitItem(i, j)} className="flex-none p-1 text-brand-grey/40 transition-colors hover:text-red-400"><XMarkIcon className="h-3.5 w-3.5" /></button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => addSplitItem(i)} className="mt-2 flex items-center gap-1.5 text-xs text-brand-gold hover:text-brand-pale-gold"><PlusIcon className="h-3.5 w-3.5" />add day</button>
                 </div>
 
                 {/* Interests */}
@@ -401,11 +539,32 @@ export default function AdminAthletesPage() {
                   </div>
                   <button type="button" onClick={() => addSocial(i)} className="mt-2 flex items-center gap-1.5 text-xs text-brand-gold hover:text-brand-pale-gold"><PlusIcon className="h-3.5 w-3.5" />add social</button>
                 </div>
+
+                {/* Show promo code toggle */}
+                <div className="mt-4 flex items-center justify-between rounded-lg border border-brand-dark-gold/10 bg-white/[0.02] px-4 py-3">
+                  <div>
+                    <p className="text-xs text-white">show discount code on profile page</p>
+                    <p className="text-[10px] text-brand-grey">athlete&apos;s linked code will appear as a tap-to-reveal on their public page</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => update(i, "showPromoCode", !a.showPromoCode)}
+                    className={`relative h-5 w-9 rounded-full transition-colors ${a.showPromoCode ? "bg-brand-gold" : "bg-brand-dark-gold/20"}`}
+                  >
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${a.showPromoCode ? "translate-x-4" : "translate-x-0.5"}`} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
 
-          <button type="button" onClick={() => setAthletes((prev) => [...prev, { name: "", age: 18, role: "athlete", description: "", image: null, images: [], socials: [], hobbies: [], linkedEmail: undefined }])} className="mt-4 flex items-center gap-1.5 text-xs text-brand-gold hover:text-brand-pale-gold"><PlusIcon className="h-3.5 w-3.5" />add athlete</button>
+          <button
+            type="button"
+            onClick={() => setAthletes((prev) => [...prev, { name: "", age: 18, role: "athlete", description: "", image: null, banner: null, images: [], socials: [], hobbies: [], linkedEmail: undefined, sport: "", hometown: "", yearsTraining: 0, kit: [], trainingSplit: [], showPromoCode: false }])}
+            className="mt-4 flex items-center gap-1.5 text-xs text-brand-gold hover:text-brand-pale-gold"
+          >
+            <PlusIcon className="h-3.5 w-3.5" />add athlete
+          </button>
 
           <div className="mt-6 flex items-center gap-3">
             <button type="button" onClick={save} disabled={saving} className="rounded-full bg-brand-gold px-6 py-2.5 text-sm uppercase tracking-wider text-brand-dark transition-opacity hover:opacity-90 disabled:opacity-50">

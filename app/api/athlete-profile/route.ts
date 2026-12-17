@@ -72,7 +72,7 @@ export async function PATCH(request: Request) {
   }
 
   const body = await request.json();
-  const { description, image, images, socials, hobbies } = body;
+  const { description, image, images, socials, hobbies, showPromoCode } = body;
 
   const athletes: AthleteData[] = athletes0;
   const idx = athletes.findIndex((a) => {
@@ -100,6 +100,7 @@ export async function PATCH(request: Request) {
       hobbies: hobbies ?? [],
       slug: nameToSlug(displayName),
       linkedEmail: email ?? undefined,
+      ...(showPromoCode !== undefined && { showPromoCode }),
     };
     athletes.push(newAthlete);
     const err0 = await writeMetafield("athletes", athletes);
@@ -124,6 +125,7 @@ export async function PATCH(request: Request) {
     ...(images !== undefined && { images }),
     ...(socials !== undefined && { socials }),
     ...(hobbies !== undefined && { hobbies }),
+    ...(showPromoCode !== undefined && { showPromoCode }),
   };
 
   const err = await writeMetafield("athletes", athletes);

@@ -9,6 +9,13 @@ export type AthleteData = {
   hobbies: string[];
   slug?: string;
   linkedEmail?: string;
+  banner?: string;
+  sport?: string;
+  hometown?: string;
+  yearsTraining?: number;
+  kit?: { handle: string; label: string }[];
+  trainingSplit?: { day: string; focus: string }[];
+  showPromoCode?: boolean;
 };
 
 export function nameToSlug(name: string): string {

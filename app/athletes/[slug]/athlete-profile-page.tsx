@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { FadeIn } from "components/animations";
 import { type AthleteData } from "lib/athletes";
 
 type Social = { platform: string; url: string };
@@ -17,7 +16,7 @@ function socialUrl(s: Social): string {
 }
 
 function SocialIcon({ platform }: { platform: string }) {
-  const cls = "h-5 w-5";
+  const cls = "h-4 w-4";
   switch (platform.toLowerCase()) {
     case "tiktok":
       return <svg viewBox="0 0 24 24" fill="currentColor" className={cls}><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.12a8.16 8.16 0 0 0 4.83 1.55V7.22a4.85 4.85 0 0 1-1.06-.53z" /></svg>;
@@ -58,74 +57,98 @@ function getEmbedUrl(url: string): { type: "youtube" | "instagram" | "tiktok" | 
   return { type: "image", embedUrl: url };
 }
 
+function useCountUp(target: number, duration = 1400) {
+  const [count, setCount] = useState(0);
+  const rafRef = useRef<number | null>(null);
+  const startedRef = useRef(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!target || startedRef.current) return;
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting && !startedRef.current) {
+          startedRef.current = true;
+          observer.disconnect();
+          const startTime = Date.now();
+          const tick = () => {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - (1 - progress) ** 3;
+            setCount(Math.round(eased * target));
+            if (progress < 1) rafRef.current = requestAnimationFrame(tick);
+          };
+          rafRef.current = requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [target, duration]);
+
+  return { count, ref };
+}
+
 type AthleteWithSocials = Omit<AthleteData, "socials"> & { socials: Social[]; promoCode?: string; promoValue?: string };
 
-function PromoCodeBox({ code, value }: { code: string; value?: string }) {
+function PromoCodeReveal({ code, value }: { code: string; value?: string }) {
+  const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
+
   const copy = () => {
     navigator.clipboard.writeText(code).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
-  return (
-    <div className="mt-6 rounded-xl border border-brand-gold/20 bg-brand-gold/5 p-4">
-      <p className="mb-2 text-[10px] uppercase tracking-wider text-brand-dark-gold">exclusive discount</p>
-      <div className="flex items-center gap-3">
-        <span className="font-mono text-lg font-medium tracking-widest text-brand-gold">{code}</span>
-        <button
-          type="button"
-          onClick={copy}
-          className="rounded-lg border border-brand-gold/30 px-2.5 py-1 text-[10px] text-brand-gold transition-colors hover:bg-brand-gold/10"
-        >
-          {copied ? "copied!" : "copy"}
-        </button>
+
+  if (revealed) {
+    return (
+      <div>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-lg font-medium tracking-widest text-brand-gold">{code}</span>
+          <button type="button" onClick={copy} className="rounded-lg border border-brand-gold/30 px-2.5 py-1 text-[10px] text-brand-gold transition-colors hover:bg-brand-gold/10">
+            {copied ? "copied!" : "copy"}
+          </button>
+        </div>
+        {value && <p className="mt-1.5 text-xs text-brand-grey">{value} off your order at checkout</p>}
       </div>
-      {value && <p className="mt-1.5 text-xs text-brand-grey">{value} off your order at checkout</p>}
-    </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setRevealed(true)}
+      className="relative w-full overflow-hidden rounded-xl px-4 py-3.5 font-heading text-sm uppercase tracking-wider text-brand-dark"
+      style={{ background: "linear-gradient(135deg, #b8860b 0%, #d4af37 40%, #f5e6a3 60%, #d4af37 80%, #b8860b 100%)" }}
+    >
+      <div
+        className="absolute inset-0 opacity-80"
+        style={{
+          background: "linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.25) 48%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.25) 52%, transparent 70%)",
+          animation: "promoShimmer 2s ease-in-out infinite",
+        }}
+      />
+      <span className="relative z-10">tap to reveal your code</span>
+      <style>{`@keyframes promoShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }`}</style>
+    </button>
   );
 }
 
 export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSocials }) {
-  const allImages = [athlete.image, ...(athlete.images || [])].filter(Boolean) as string[];
-  const [imageIndex, setImageIndex] = useState(0);
+  const galleryImages = [athlete.image, ...(athlete.images || [])].filter(Boolean) as string[];
   const [lightbox, setLightbox] = useState<{ items: string[]; index: number } | null>(null);
   const [embedLoading, setEmbedLoading] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isProgScrollRef = useRef(false);
-  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const scrollToIndex = useCallback((idx: number) => {
-    if (!scrollRef.current) return;
-    const el = scrollRef.current;
-    const child = el.children[idx] as HTMLElement;
-    if (child) {
-      isProgScrollRef.current = true;
-      el.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
-      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-      scrollTimerRef.current = setTimeout(() => { isProgScrollRef.current = false; }, 400);
-    }
-  }, []);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    let debounce: ReturnType<typeof setTimeout> | null = null;
-    const onScroll = () => {
-      if (isProgScrollRef.current) return;
-      if (debounce) clearTimeout(debounce);
-      debounce = setTimeout(() => {
-        if (!scrollRef.current || isProgScrollRef.current) return;
-        const scrollEl = scrollRef.current;
-        const childWidth = (scrollEl.children[0] as HTMLElement)?.offsetWidth || 1;
-        const newIdx = Math.round(scrollEl.scrollLeft / childWidth);
-        if (newIdx >= 0 && newIdx < allImages.length) setImageIndex(newIdx);
-      }, 60);
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => { el.removeEventListener("scroll", onScroll); if (debounce) clearTimeout(debounce); };
-  }, [allImages.length]);
+  const { count: yearsCount, ref: yearsRef } = useCountUp(athlete.yearsTraining ?? 0);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -147,165 +170,229 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
   useEffect(() => { setZoom(false); }, [lightbox?.index]);
 
   const openLightbox = (idx: number) => {
-    if (allImages.length === 0) return;
-    setEmbedLoading(isMediaUrl(allImages[idx] || ""));
-    setLightbox({ items: allImages, index: idx });
+    if (galleryImages.length === 0) return;
+    setEmbedLoading(isMediaUrl(galleryImages[idx] || ""));
+    setLightbox({ items: galleryImages, index: idx });
   };
 
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <FadeIn direction="up">
-          <Link href="/athletes" className="mb-6 inline-flex items-center gap-1.5 text-xs text-brand-grey hover:text-brand-gold transition-colors">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5"><path d="M19 12H5M12 5l-7 7 7 7" /></svg>
-            all athletes
-          </Link>
-        </FadeIn>
+  const statCount = [athlete.sport, athlete.hometown, athlete.yearsTraining].filter(Boolean).length;
+  const hasStats = statCount > 0;
+  const hasKit = (athlete.kit || []).length > 0;
+  const hasTrainingSplit = (athlete.trainingSplit || []).length > 0;
 
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-          {/* Left: images */}
-          <FadeIn direction="up" delay={0.06}>
-            <div>
-              {/* Mobile swipe gallery */}
-              <div
-                ref={scrollRef}
-                className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide rounded-xl lg:hidden"
-                style={{ scrollbarWidth: "none" }}
-              >
-                {allImages.length > 0 ? allImages.map((item, idx) => (
-                  <div
-                    key={item}
-                    className="relative aspect-[4/5] w-full flex-none snap-center cursor-pointer bg-brand-medium-grey/10 rounded-xl overflow-hidden"
+  const todayShort = new Date().toLocaleDateString("en-US", { weekday: "short" }).toLowerCase().slice(0, 3);
+
+  return (
+    <div className="bg-brand-dark">
+      {/* Banner */}
+      <div className="relative h-[65vh] min-h-[320px] max-h-[600px] overflow-hidden">
+        {athlete.banner ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={athlete.banner} alt={athlete.name} className="h-full w-full object-cover" />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-white/5 via-brand-dark to-brand-dark" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-brand-dark/10" />
+
+        {/* Back button */}
+        <Link
+          href="/athletes"
+          className="absolute left-4 top-4 z-10 flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs text-white/80 backdrop-blur-sm transition-colors hover:bg-black/60 hover:text-white"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5">
+            <path d="M19 12H5M12 5l-7 7 7 7" />
+          </svg>
+          athletes
+        </Link>
+
+        {/* Athlete info overlaid at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8">
+          <h1 className="font-heading text-4xl text-white drop-shadow-lg sm:text-5xl md:text-6xl">{athlete.name}</h1>
+          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-brand-gold">{athlete.role}</p>
+          {athlete.socials.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {athlete.socials.map((s) => (
+                <a
+                  key={s.platform + s.url}
+                  href={socialUrl(s)}
+                  target={socialUrl(s).startsWith("mailto:") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white/70 backdrop-blur-sm transition-colors hover:bg-black/60 hover:text-white"
+                  aria-label={s.platform}
+                >
+                  <SocialIcon platform={s.platform} />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+
+        {/* Description quote */}
+        {athlete.description && (
+          <div className="mb-10 border-l-2 border-brand-gold pl-5">
+            <p className="text-xl font-light italic leading-relaxed text-white sm:text-2xl">
+              {athlete.description}
+            </p>
+          </div>
+        )}
+
+        {/* Stats row */}
+        {hasStats && (
+          <div className="mb-10">
+            <div
+              className={`grid gap-4 text-center ${
+                statCount === 1
+                  ? "max-w-xs mx-auto grid-cols-1"
+                  : statCount === 2
+                  ? "grid-cols-2"
+                  : "grid-cols-3"
+              }`}
+            >
+              {athlete.sport && (
+                <div>
+                  <p className="font-heading text-2xl text-brand-gold sm:text-3xl">{athlete.sport}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">sport</p>
+                </div>
+              )}
+              {athlete.hometown && (
+                <div>
+                  <p className="font-heading text-2xl text-brand-gold sm:text-3xl">{athlete.hometown}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">hometown</p>
+                </div>
+              )}
+              {athlete.yearsTraining ? (
+                <div ref={yearsRef}>
+                  <p className="font-heading text-2xl text-brand-gold sm:text-3xl">{yearsCount}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">years training</p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        )}
+
+        {/* Photo grid */}
+        {galleryImages.length > 0 && (
+          <div className="mb-10">
+            <div className="grid grid-cols-3 gap-0.5">
+              {galleryImages.map((item, idx) => {
+                const ytThumb = getYoutubeThumbnail(item);
+                return (
+                  <button
+                    key={`${item}-${idx}`}
+                    type="button"
                     onClick={() => openLightbox(idx)}
+                    className="group relative aspect-square overflow-hidden bg-white/5"
                   >
-                    {getYoutubeThumbnail(item)
-                      ? <div className="relative h-full w-full">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={getYoutubeThumbnail(item)!} alt={athlete.name} className="h-full w-full object-cover" />
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60"><span className="ml-1 text-xl text-white">▶</span></div>
+                    {ytThumb ? (
+                      <div className="relative h-full w-full">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={ytThumb} alt="" className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/60">
+                            <span className="ml-0.5 text-sm text-white">▶</span>
                           </div>
                         </div>
-                      : isMediaUrl(item)
-                        ? <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-brand-medium-grey/20"><span className="ml-1 text-3xl text-brand-grey">▶</span></div>
-                        // eslint-disable-next-line @next/next/no-img-element
-                        : <img src={item} alt={athlete.name} className="h-full w-full object-cover" />
-                    }
-                  </div>
-                )) : (
-                  <div className="aspect-[4/5] w-full flex-none snap-center rounded-xl bg-brand-medium-grey/10 flex items-center justify-center flex-col gap-2">
-                    <span className="text-3xl">🔱</span>
-                    <span className="text-xs uppercase tracking-wider text-brand-dark-gold">photo coming soon</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Desktop static image */}
-              <div
-                className="hidden relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-xl bg-brand-medium-grey/10 lg:block"
-                onClick={() => { if (allImages.length > 0) openLightbox(imageIndex); }}
-              >
-                {allImages[imageIndex]
-                  ? getYoutubeThumbnail(allImages[imageIndex]!)
-                    ? <div className="relative h-full w-full">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={getYoutubeThumbnail(allImages[imageIndex]!)!} alt={athlete.name} className="h-full w-full object-cover" />
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60"><span className="ml-1 text-xl text-white">▶</span></div>
-                        </div>
                       </div>
-                    : isMediaUrl(allImages[imageIndex]!)
-                      ? <div className="flex h-full w-full items-center justify-center bg-brand-medium-grey/20"><span className="text-3xl text-brand-grey">▶</span></div>
+                    ) : isMediaUrl(item) ? (
+                      <div className="flex h-full w-full items-center justify-center bg-white/5">
+                        <span className="text-2xl text-brand-grey">▶</span>
+                      </div>
+                    ) : (
                       // eslint-disable-next-line @next/next/no-img-element
-                      : <img src={allImages[imageIndex]!} alt={athlete.name} className="h-full w-full object-cover" />
-                  : <div className="flex h-full w-full flex-col items-center justify-center gap-2">
-                      <span className="text-3xl">🔱</span>
-                      <span className="text-xs uppercase tracking-wider text-brand-dark-gold">photo coming soon</span>
-                    </div>
-                }
-              </div>
-
-              {/* Thumbnail strip */}
-              {allImages.length > 1 && (
-                <div className="mt-2 flex gap-1.5 overflow-x-auto scrollbar-hide">
-                  {allImages.map((item, idx) => {
-                    const ytThumb = getYoutubeThumbnail(item);
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => { setImageIndex(idx); scrollToIndex(idx); }}
-                        aria-label={`View image ${idx + 1}`}
-                        className={`group relative h-16 w-16 flex-none overflow-hidden rounded transition-[border-color] duration-200 ${
-                          idx === imageIndex ? "border-2 border-brand-gold" : "border border-brand-dark-gold/20 hover:border-brand-gold/60"
-                        }`}
-                      >
-                        {ytThumb
-                          ? <div className="relative h-full w-full">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={ytThumb} alt="" className="h-full w-full object-cover" />
-                              <div className="absolute inset-0 flex items-center justify-center bg-black/30"><span className="text-white">▶</span></div>
-                            </div>
-                          : isMediaUrl(item)
-                            ? <div className="flex h-full w-full items-center justify-center bg-brand-medium-grey/20 text-brand-grey">▶</div>
-                            // eslint-disable-next-line @next/next/no-img-element
-                            : <img src={item} alt="" className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105" />
-                        }
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                      <img
+                        src={item}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/15" />
+                  </button>
+                );
+              })}
             </div>
-          </FadeIn>
+          </div>
+        )}
 
-          {/* Right: info */}
-          <FadeIn direction="up" delay={0.12}>
-            <div className="flex flex-col">
-              <div className="mb-1 flex items-baseline gap-3">
-                <h1 className="font-heading text-3xl text-brand-gold sm:text-4xl">{athlete.name}</h1>
-                <span className="text-sm text-brand-grey">age {athlete.age}</span>
-              </div>
-              <p className="mb-5 text-xs uppercase tracking-wider text-brand-dark-gold">{athlete.role}</p>
+        {/* Their kit */}
+        {hasKit && (
+          <div className="mb-10">
+            <h2 className="mb-4 text-[10px] uppercase tracking-wider text-brand-grey">their kit</h2>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0" style={{ scrollbarWidth: "none" }}>
+              {(athlete.kit || []).map((item, idx) => (
+                <Link
+                  key={idx}
+                  href={`/product/${item.handle}`}
+                  className="flex-none rounded-xl border border-brand-dark-gold/20 bg-white/[0.02] px-4 py-3 text-sm text-white transition-colors hover:border-brand-gold/40 hover:text-brand-gold"
+                >
+                  {item.label || item.handle}
+                  <span className="ml-2 text-xs text-brand-grey">→</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
-              {athlete.description && (
-                <p className="mb-6 text-sm leading-relaxed text-brand-grey">{athlete.description}</p>
-              )}
-
-              {athlete.socials.length > 0 && (
-                <div className="mb-6 flex flex-wrap gap-1">
-                  {athlete.socials.map((s) => (
-                    <a
-                      key={s.platform + s.url}
-                      href={socialUrl(s)}
-                      target={socialUrl(s).startsWith("mailto:") ? undefined : "_blank"}
-                      rel="noopener noreferrer"
-                      className="flex h-10 w-10 items-center justify-center rounded-lg text-brand-grey transition-colors hover:text-brand-gold"
-                      aria-label={s.platform}
-                      title={s.platform}
+        {/* Training split */}
+        {hasTrainingSplit && (
+          <div className="mb-10">
+            <h2 className="mb-4 text-[10px] uppercase tracking-wider text-brand-grey">training split</h2>
+            <div className="space-y-1.5">
+              {(athlete.trainingSplit || []).map((item, idx) => {
+                const isToday = item.day.toLowerCase().slice(0, 3) === todayShort;
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-4 rounded-lg px-4 py-2.5 ${
+                      isToday
+                        ? "border border-brand-gold/20 bg-brand-gold/5"
+                        : "border border-brand-dark-gold/10 bg-white/[0.02]"
+                    }`}
+                  >
+                    <span
+                      className={`w-10 flex-none text-xs font-medium uppercase tracking-wider ${
+                        isToday ? "text-brand-gold" : "text-brand-grey"
+                      }`}
                     >
-                      <SocialIcon platform={s.platform} />
-                    </a>
-                  ))}
-                </div>
-              )}
-
-              {(athlete.hobbies || []).length > 0 && (
-                <div>
-                  <p className="mb-2.5 text-[10px] uppercase tracking-wider text-brand-grey">interests</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(athlete.hobbies || []).map((hobby) => (
-                      <span key={hobby} className="rounded-full border border-brand-dark-gold/20 px-3 py-1 text-xs text-brand-grey">{hobby}</span>
-                    ))}
+                      {item.day.slice(0, 3)}
+                    </span>
+                    <span className="text-sm text-white">{item.focus}</span>
+                    {isToday && (
+                      <span className="ml-auto text-[10px] uppercase tracking-wider text-brand-gold/60">today</span>
+                    )}
                   </div>
-                </div>
-              )}
-
-              {athlete.promoCode && (
-                <PromoCodeBox code={athlete.promoCode} value={athlete.promoValue} />
-              )}
+                );
+              })}
             </div>
-          </FadeIn>
-        </div>
+          </div>
+        )}
+
+        {/* Promo code reveal */}
+        {athlete.promoCode && (
+          <div className="mb-10 rounded-xl border border-brand-gold/20 bg-brand-gold/5 p-5">
+            <p className="mb-3 text-[10px] uppercase tracking-wider text-brand-dark-gold">exclusive discount</p>
+            <PromoCodeReveal code={athlete.promoCode} value={athlete.promoValue} />
+          </div>
+        )}
+
+        {/* Interests */}
+        {(athlete.hobbies || []).length > 0 && (
+          <div className="mb-6">
+            <h2 className="mb-3 text-[10px] uppercase tracking-wider text-brand-grey">interests</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {(athlete.hobbies || []).map((hobby) => (
+                <span key={hobby} className="rounded-full border border-brand-dark-gold/20 px-3 py-1 text-xs text-brand-grey">
+                  {hobby}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Lightbox */}
       {lightbox && typeof document !== "undefined" && createPortal(
         <motion.div

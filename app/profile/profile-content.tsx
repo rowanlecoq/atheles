@@ -222,6 +222,7 @@ function AthleteProfileSection() {
   const [image, setImage] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [galleryUrlInput, setGalleryUrlInput] = useState("");
+  const [showPromoCode, setShowPromoCode] = useState(false);
 
   const SOCIAL_PLATFORMS = ["tiktok","instagram","youtube","linkedin","snapchat","email","twitter","facebook","website"];
 
@@ -237,6 +238,7 @@ function AthleteProfileSection() {
           setSocials(Array.isArray(a.socials) ? a.socials : []);
           setImage(a.image);
           setImages(a.images || []);
+          setShowPromoCode((a as AthleteSelf & { showPromoCode?: boolean }).showPromoCode === true);
         }
         if (d?.canCreate) {
           setCanCreate(true);
@@ -254,7 +256,7 @@ function AthleteProfileSection() {
       const res = await fetch("/api/athlete-profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description, hobbies, socials, image, images }),
+        body: JSON.stringify({ description, hobbies, socials, image, images, showPromoCode }),
       });
       const d = await res.json();
       if (d.success) {
@@ -415,6 +417,21 @@ function AthleteProfileSection() {
               ))}
             </div>
             <button type="button" onClick={() => setSocials((prev) => [...prev, { platform: "", url: "" }])} className="mt-2 text-xs text-brand-gold hover:text-brand-pale-gold">+ add social</button>
+          </div>
+
+          {/* Show promo code toggle */}
+          <div className="flex items-center justify-between rounded-lg border border-brand-dark-gold/10 bg-white/[0.02] px-4 py-3">
+            <div>
+              <p className="text-xs text-white">show discount code on my profile</p>
+              <p className="text-[10px] text-brand-grey">your linked code will appear as a tap-to-reveal on your public page</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPromoCode((v) => !v)}
+              className={`relative h-5 w-9 rounded-full transition-colors ${showPromoCode ? "bg-brand-gold" : "bg-brand-dark-gold/20"}`}
+            >
+              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${showPromoCode ? "translate-x-4" : "translate-x-0.5"}`} />
+            </button>
           </div>
 
           {saveMsg && <p className="text-xs text-red-400">{saveMsg}</p>}
