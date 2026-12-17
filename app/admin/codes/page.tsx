@@ -49,20 +49,33 @@ export default function AdminCodesPage() {
     Promise.all([
       fetch("/api/admin/codes").then((r) => r.json()),
       fetch("/api/admin/members").then((r) => r.json()),
+      fetch("/api/admin/athletes").then((r) => r.json()),
     ])
-      .then(([codesData, membersData]) => {
+      .then(([codesData, membersData, athletesData]) => {
         if (codesData.codes) setCodes(codesData.codes);
         else setError(codesData.error ?? "failed to load codes");
-        if (membersData.customers) {
-          setAthletes(
-            membersData.customers
-              .filter((c: { tier: string; name: string }) => c.tier === "athlete")
-              .map((c: { name: string }) => ({
-                name: c.name,
-                slug: c.name.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-"),
-              })),
-          );
+
+        // Build athlete list from both sources so manually-added profiles appear
+        const seen = new Set<string>();
+        const list: Athlete[] = [];
+
+        // Athletes metafield is the source of truth for who has a profile page
+        if (Array.isArray(athletesData?.athletes)) {
+          for (const a of athletesData.athletes as { name: string; slug?: string }[]) {
+            const slug = a.slug || a.name.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
+            if (!seen.has(slug)) { seen.add(slug); list.push({ name: a.name, slug }); }
+          }
         }
+
+        // Also include Shopify athlete-tier customers not already in the metafield
+        if (Array.isArray(membersData?.customers)) {
+          for (const c of membersData.customers.filter((x: { tier: string }) => x.tier === "athlete") as { name: string }[]) {
+            const slug = c.name.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
+            if (!seen.has(slug)) { seen.add(slug); list.push({ name: c.name, slug }); }
+          }
+        }
+
+        setAthletes(list);
       })
       .catch((e) => setError(String(e)))
       .finally(() => setLoading(false));
