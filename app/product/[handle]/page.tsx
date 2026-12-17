@@ -30,6 +30,7 @@ export async function generateMetadata(props: {
   return {
     title: (product.seo.title || product.title).toLowerCase(),
     description: (product.seo.description || product.description).toLowerCase(),
+    alternates: { canonical: `/product/${params.handle}` },
     robots: {
       index: indexable,
       follow: indexable,

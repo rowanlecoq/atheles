@@ -48,6 +48,7 @@ export async function generateMetadata(props: {
     return {
       title: parent.title,
       description: parent.description,
+      alternates: { canonical: `/search/${params.collection}` },
     };
   }
 
@@ -62,6 +63,7 @@ export async function generateMetadata(props: {
       collection.description ||
       `${collection.title} items`
     ).toLowerCase(),
+    alternates: { canonical: `/search/${params.collection}` },
   };
 }
 
