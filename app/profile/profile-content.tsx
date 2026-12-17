@@ -202,10 +202,17 @@ function AthleteProfileSection() {
     role: string;
     description?: string;
     image: string | null;
+    banner?: string | null;
     images?: string[];
     socials: { platform: string; url: string }[];
     hobbies: string[];
     slug?: string;
+    sport?: string;
+    hometown?: string;
+    yearsTraining?: number;
+    kit?: { handle: string; label: string }[];
+    trainingSplit?: { day: string; focus: string }[];
+    showPromoCode?: boolean;
   };
 
   const [athlete, setAthlete] = useState<AthleteSelf | null>(null);
@@ -215,14 +222,21 @@ function AthleteProfileSection() {
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [description, setDescription] = useState("");
   const [hobbies, setHobbies] = useState<string[]>([]);
   const [socials, setSocials] = useState<{ platform: string; url: string }[]>([]);
   const [image, setImage] = useState<string | null>(null);
+  const [banner, setBanner] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [galleryUrlInput, setGalleryUrlInput] = useState("");
   const [showPromoCode, setShowPromoCode] = useState(false);
+  const [sport, setSport] = useState("");
+  const [hometown, setHometown] = useState("");
+  const [yearsTraining, setYearsTraining] = useState<number>(0);
+  const [kit, setKit] = useState<{ handle: string; label: string }[]>([]);
+  const [trainingSplit, setTrainingSplit] = useState<{ day: string; focus: string }[]>([]);
 
   const SOCIAL_PLATFORMS = ["tiktok","instagram","youtube","linkedin","snapchat","email","twitter","facebook","website"];
 
@@ -237,8 +251,14 @@ function AthleteProfileSection() {
           setHobbies(a.hobbies || []);
           setSocials(Array.isArray(a.socials) ? a.socials : []);
           setImage(a.image);
+          setBanner(a.banner || null);
           setImages(a.images || []);
-          setShowPromoCode((a as AthleteSelf & { showPromoCode?: boolean }).showPromoCode === true);
+          setShowPromoCode(a.showPromoCode === true);
+          setSport(a.sport || "");
+          setHometown(a.hometown || "");
+          setYearsTraining(a.yearsTraining || 0);
+          setKit(Array.isArray(a.kit) ? a.kit : []);
+          setTrainingSplit(Array.isArray(a.trainingSplit) ? a.trainingSplit : []);
         }
         if (d?.canCreate) {
           setCanCreate(true);
@@ -256,7 +276,7 @@ function AthleteProfileSection() {
       const res = await fetch("/api/athlete-profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description, hobbies, socials, image, images, showPromoCode }),
+        body: JSON.stringify({ description, hobbies, socials, image, banner, images, showPromoCode, sport, hometown, yearsTraining, kit, trainingSplit }),
       });
       const d = await res.json();
       if (d.success) {
@@ -285,6 +305,20 @@ function AthleteProfileSection() {
       setImage(blob.url);
     } catch { /* ignore */ }
     setUploadingPhoto(false);
+  };
+
+  const uploadBannerFile = async (file: File) => {
+    const { upload } = await import("@vercel/blob/client");
+    setUploadingBanner(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const blob = await upload(`athlete-banner-${Date.now()}.${ext}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/athlete-profile/upload",
+      });
+      setBanner(blob.url);
+    } catch { /* ignore */ }
+    setUploadingBanner(false);
   };
 
   const uploadGalleryFile = async (file: File) => {
@@ -353,10 +387,84 @@ function AthleteProfileSection() {
             </div>
           </div>
 
+          {/* Banner image */}
+          <div>
+            <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">banner image</label>
+            {banner ? (
+              <div className="relative overflow-hidden rounded-lg" style={{ aspectRatio: "16/5" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={banner} alt="" className="h-full w-full object-cover" />
+                <div className="absolute inset-0 flex items-end gap-2 bg-gradient-to-t from-black/50 to-transparent p-3">
+                  <label className={`cursor-pointer rounded-full bg-black/60 px-3 py-1 text-[10px] text-white backdrop-blur-sm hover:bg-black/80 ${uploadingBanner ? "opacity-50" : ""}`}>
+                    {uploadingBanner ? "uploading..." : "change"}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingBanner} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBannerFile(f); e.target.value = ""; }} className="hidden" />
+                  </label>
+                  <button type="button" onClick={() => setBanner(null)} className="rounded-full bg-black/60 px-3 py-1 text-[10px] text-white backdrop-blur-sm hover:bg-red-900/60">remove</button>
+                </div>
+              </div>
+            ) : (
+              <label className={`flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-brand-dark-gold/30 py-5 text-xs text-brand-gold hover:border-brand-gold/60 ${uploadingBanner ? "opacity-50" : ""}`}>
+                {uploadingBanner ? "uploading..." : "+ upload banner"}
+                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingBanner} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBannerFile(f); e.target.value = ""; }} className="hidden" />
+              </label>
+            )}
+            <p className="mt-1 text-[10px] text-brand-grey/50">cinematic header shown at the top of your profile. recommended 1600×600px.</p>
+          </div>
+
           {/* Bio */}
           <div>
             <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">bio</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="tell people about yourself..." rows={3} className="w-full resize-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+          </div>
+
+          {/* Sport / Hometown / Years training */}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">sport</label>
+              <input type="text" value={sport} onChange={(e) => setSport(e.target.value)} placeholder="e.g. hockey" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">hometown</label>
+              <input type="text" value={hometown} onChange={(e) => setHometown(e.target.value)} placeholder="e.g. toronto" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">years training</label>
+              <input type="number" value={yearsTraining || ""} onChange={(e) => setYearsTraining(parseInt(e.target.value) || 0)} placeholder="0" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+            </div>
+          </div>
+
+          {/* Kit */}
+          <div>
+            <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">your kit</label>
+            <div className="space-y-2">
+              {kit.map((item, j) => (
+                <div key={j} className="flex gap-2">
+                  <input type="text" value={item.handle} onChange={(e) => setKit((prev) => prev.map((k, i) => i === j ? { ...k, handle: e.target.value } : k))} placeholder="product handle" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  <input type="text" value={item.label} onChange={(e) => setKit((prev) => prev.map((k, i) => i === j ? { ...k, label: e.target.value } : k))} placeholder="display name" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  <button type="button" onClick={() => setKit((prev) => prev.filter((_, i) => i !== j))} className="p-1 text-brand-grey/40 hover:text-red-400">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={() => setKit((prev) => [...prev, { handle: "", label: "" }])} className="mt-2 text-xs text-brand-gold hover:text-brand-pale-gold">+ add kit item</button>
+          </div>
+
+          {/* Training split */}
+          <div>
+            <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">training split</label>
+            <div className="space-y-2">
+              {trainingSplit.map((item, j) => (
+                <div key={j} className="flex gap-2">
+                  <input type="text" value={item.day} onChange={(e) => setTrainingSplit((prev) => prev.map((s, i) => i === j ? { ...s, day: e.target.value } : s))} placeholder="day (e.g. monday)" className="w-28 flex-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  <input type="text" value={item.focus} onChange={(e) => setTrainingSplit((prev) => prev.map((s, i) => i === j ? { ...s, focus: e.target.value } : s))} placeholder="focus (e.g. upper body)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  <button type="button" onClick={() => setTrainingSplit((prev) => prev.filter((_, i) => i !== j))} className="p-1 text-brand-grey/40 hover:text-red-400">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={() => setTrainingSplit((prev) => [...prev, { day: "", focus: "" }])} className="mt-2 text-xs text-brand-gold hover:text-brand-pale-gold">+ add day</button>
           </div>
 
           {/* Interests */}

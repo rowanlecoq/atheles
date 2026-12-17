@@ -72,7 +72,7 @@ export async function PATCH(request: Request) {
   }
 
   const body = await request.json();
-  const { description, image, images, socials, hobbies, showPromoCode } = body;
+  const { description, image, banner, images, socials, hobbies, showPromoCode, sport, hometown, yearsTraining, kit, trainingSplit } = body;
 
   const athletes: AthleteData[] = athletes0;
   const idx = athletes.findIndex((a) => {
@@ -95,12 +95,18 @@ export async function PATCH(request: Request) {
       role: "athlete",
       description: description ?? "",
       image: image ?? null,
+      banner: banner ?? null,
       images: images ?? [],
       socials: socials ?? [],
       hobbies: hobbies ?? [],
       slug: nameToSlug(displayName),
       linkedEmail: email ?? undefined,
       ...(showPromoCode !== undefined && { showPromoCode }),
+      ...(sport !== undefined && { sport }),
+      ...(hometown !== undefined && { hometown }),
+      ...(yearsTraining !== undefined && { yearsTraining }),
+      ...(kit !== undefined && { kit }),
+      ...(trainingSplit !== undefined && { trainingSplit }),
     };
     athletes.push(newAthlete);
     const err0 = await writeMetafield("athletes", athletes);
@@ -122,10 +128,16 @@ export async function PATCH(request: Request) {
     age,
     ...(description !== undefined && { description }),
     ...(image !== undefined && { image }),
+    ...(banner !== undefined && { banner }),
     ...(images !== undefined && { images }),
     ...(socials !== undefined && { socials }),
     ...(hobbies !== undefined && { hobbies }),
     ...(showPromoCode !== undefined && { showPromoCode }),
+    ...(sport !== undefined && { sport }),
+    ...(hometown !== undefined && { hometown }),
+    ...(yearsTraining !== undefined && { yearsTraining }),
+    ...(kit !== undefined && { kit }),
+    ...(trainingSplit !== undefined && { trainingSplit }),
   };
 
   const err = await writeMetafield("athletes", athletes);
