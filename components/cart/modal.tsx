@@ -241,7 +241,7 @@ function CartLineItem({ item }: { item: CartItem }) {
   const atMax = item.quantity >= Math.min(stockLimit, MAX_ITEM_QUANTITY) || item.merchandise.availableForSale === false;
 
   return (
-    <li className="flex gap-3 py-3 px-2 my-1 border border-white/5 animate-cart-pulse">
+    <li className="flex gap-3 py-3 px-2 my-1 border border-white/5">
       {/* Thumbnail */}
       <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-white/5">
         <Image
@@ -258,7 +258,7 @@ function CartLineItem({ item }: { item: CartItem }) {
       <div className="flex flex-1 flex-col justify-between min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <a href={url} className="block text-sm font-medium text-white leading-snug line-clamp-2 hover:text-brand-gold transition-colors">
+            <a href={url} className="block text-sm font-medium leading-snug line-clamp-2 hover:text-brand-gold transition-colors animate-cart-pulse">
               {item.merchandise.product.title}
             </a>
             {item.merchandise.title !== DEFAULT_OPTION && (
