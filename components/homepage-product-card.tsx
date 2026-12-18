@@ -25,13 +25,10 @@ export function HomepageProductCard({
     <div ref={ref} className="fi-anim group h-full">
       <div
         className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-brand-dark transition-all duration-700 hover:shadow-[0_16px_60px_rgba(127,111,76,0.12)] md:aspect-auto md:h-full"
-        style={{
-          maskImage: "linear-gradient(to bottom, transparent, black 14%, black 82%, transparent), linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
-          WebkitMaskImage: "linear-gradient(to bottom, transparent, black 14%, black 82%, transparent), linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
-          maskComposite: "intersect",
-          WebkitMaskComposite: "destination-in",
-        }}
       >
+
+        {/* Edge vignette — fades all four sides into the page background */}
+        <div className="pointer-events-none absolute inset-0 z-10 rounded-2xl" style={{ boxShadow: "inset 0 0 80px 35px var(--color-brand-dark)" }} />
 
         {!product.availableForSale && (
           <div className="absolute right-3 top-3 z-20">
