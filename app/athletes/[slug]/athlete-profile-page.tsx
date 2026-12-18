@@ -195,7 +195,7 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
       </div>
 
       {/* Athlete info below banner */}
-      <div className="px-5 pt-5 pb-2 sm:px-8">
+      <div className="px-5 pt-5 pb-0 sm:px-8">
         <h1 className="font-heading text-4xl text-white sm:text-5xl md:text-6xl">{athlete.name}</h1>
         <p className="mt-1 text-xs uppercase tracking-[0.2em] text-brand-gold">{athlete.role}</p>
         {athlete.socials.length > 0 && (
@@ -222,7 +222,7 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
       </div>
 
       {/* Content */}
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 pt-6 pb-10 sm:px-6">
 
         {/* Description quote */}
         {athlete.description && (
