@@ -223,6 +223,7 @@ function AthleteProfileSection() {
   const [saveMsg, setSaveMsg] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [bannerCropSrc, setBannerCropSrc] = useState<string | null>(null);
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [description, setDescription] = useState("");
   const [hobbies, setHobbies] = useState<string[]>([]);
@@ -307,16 +308,25 @@ function AthleteProfileSection() {
     setUploadingPhoto(false);
   };
 
-  const uploadBannerFile = async (file: File) => {
-    const { upload } = await import("@vercel/blob/client");
+  const handleBannerFileSelect = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => setBannerCropSrc(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const handleBannerCropSave = async (croppedDataUrl: string) => {
+    setBannerCropSrc(null);
     setUploadingBanner(true);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const blob = await upload(`athlete-banner-${Date.now()}.${ext}`, file, {
+      const { upload } = await import("@vercel/blob/client");
+      const res = await fetch(croppedDataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `athlete-banner-${Date.now()}.jpg`, { type: "image/jpeg" });
+      const result = await upload(file.name, file, {
         access: "public",
         handleUploadUrl: "/api/athlete-profile/upload",
       });
-      setBanner(blob.url);
+      setBanner(result.url);
     } catch { /* ignore */ }
     setUploadingBanner(false);
   };
@@ -397,7 +407,7 @@ function AthleteProfileSection() {
                 <div className="absolute inset-0 flex items-end gap-2 bg-gradient-to-t from-black/50 to-transparent p-3">
                   <label className={`cursor-pointer rounded-full bg-black/60 px-3 py-1 text-[10px] text-white backdrop-blur-sm hover:bg-black/80 ${uploadingBanner ? "opacity-50" : ""}`}>
                     {uploadingBanner ? "uploading..." : "change"}
-                    <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingBanner} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBannerFile(f); e.target.value = ""; }} className="hidden" />
+                    <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingBanner} onChange={(e) => { const f = e.target.files?.[0]; if (f) handleBannerFileSelect(f); e.target.value = ""; }} className="hidden" />
                   </label>
                   <button type="button" onClick={() => setBanner(null)} className="rounded-full bg-black/60 px-3 py-1 text-[10px] text-white backdrop-blur-sm hover:bg-red-900/60">remove</button>
                 </div>
@@ -405,7 +415,7 @@ function AthleteProfileSection() {
             ) : (
               <label className={`flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-brand-dark-gold/30 py-5 text-xs text-brand-gold hover:border-brand-gold/60 ${uploadingBanner ? "opacity-50" : ""}`}>
                 {uploadingBanner ? "uploading..." : "+ upload banner"}
-                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingBanner} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBannerFile(f); e.target.value = ""; }} className="hidden" />
+                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingBanner} onChange={(e) => { const f = e.target.files?.[0]; if (f) handleBannerFileSelect(f); e.target.value = ""; }} className="hidden" />
               </label>
             )}
             <p className="mt-1 text-[10px] text-brand-grey/50">cinematic header shown at the top of your profile. recommended 1600×600px.</p>
@@ -1195,6 +1205,16 @@ export default function ProfileContent() {
           imageSrc={cropSrc}
           onSave={handleCropSave}
           onCancel={handleCropCancel}
+        />,
+        document.body,
+      )}
+
+      {bannerCropSrc && typeof document !== "undefined" && createPortal(
+        <ImageCropModal
+          imageSrc={bannerCropSrc}
+          aspect="16:5"
+          onSave={handleBannerCropSave}
+          onCancel={() => setBannerCropSrc(null)}
         />,
         document.body,
       )}

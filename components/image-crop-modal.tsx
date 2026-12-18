@@ -6,7 +6,7 @@ interface ImageCropModalProps {
   imageSrc: string;
   onSave: (croppedDataUrl: string) => void;
   onCancel: () => void;
-  aspect?: "square" | "16:9";
+  aspect?: "square" | "16:9" | "16:5";
 }
 
 export default function ImageCropModal({
@@ -31,9 +31,9 @@ export default function ImageCropModal({
   const pinchStartOffsetRef = useRef({ x: 0, y: 0 });
 
   const CANVAS_W = 320;
-  const CANVAS_H = aspect === "16:9" ? 180 : 320;
-  const OUTPUT_W = aspect === "16:9" ? 1920 : 800;
-  const OUTPUT_H = aspect === "16:9" ? 1080 : 800;
+  const CANVAS_H = aspect === "16:9" ? 180 : aspect === "16:5" ? 100 : 320;
+  const OUTPUT_W = aspect === "16:9" ? 1920 : aspect === "16:5" ? 1600 : 800;
+  const OUTPUT_H = aspect === "16:9" ? 1080 : aspect === "16:5" ? 500 : 800;
 
   const getDisplayScale = useCallback(() => {
     const c = canvasRef.current;
@@ -273,7 +273,7 @@ export default function ImageCropModal({
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4">
       <div className="w-full max-w-sm rounded-xl border border-brand-dark-gold/20 bg-brand-dark px-5 pb-6 pt-5">
         <h3 className="mb-1 text-center font-heading text-lg text-brand-gold">
-          adjust photo
+          {aspect === "16:5" ? "adjust banner" : "adjust photo"}
         </h3>
         <p className="mb-4 text-center text-xs text-brand-grey">
           drag to reposition · pinch or slider to zoom
