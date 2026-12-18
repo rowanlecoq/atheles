@@ -241,9 +241,9 @@ function CartLineItem({ item }: { item: CartItem }) {
   const atMax = item.quantity >= Math.min(stockLimit, MAX_ITEM_QUANTITY) || item.merchandise.availableForSale === false;
 
   return (
-    <li className="flex gap-3 py-3 px-2 my-1">
+    <li className="flex gap-3 py-4 px-1 border-b border-white/[0.06]">
       {/* Thumbnail */}
-      <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-white/5">
+      <div className="relative h-24 w-24 flex-none overflow-hidden rounded-xl bg-brand-dark">
         <Image
           src={item.merchandise.product.featuredImage?.url ?? ""}
           alt={item.merchandise.product.featuredImage?.altText || item.merchandise.product.title}
@@ -258,7 +258,7 @@ function CartLineItem({ item }: { item: CartItem }) {
       <div className="flex flex-1 flex-col justify-between min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <a href={url} className="block text-sm font-medium leading-snug line-clamp-2 hover:text-brand-gold transition-colors animate-cart-pulse">
+            <a href={url} className="block font-heading text-sm font-light leading-tight line-clamp-2 hover:text-brand-gold transition-colors animate-cart-pulse">
               {item.merchandise.product.title}
             </a>
             {item.merchandise.title !== DEFAULT_OPTION && (
@@ -799,8 +799,8 @@ export default function CartModal() {
               <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-transparent via-brand-dark-gold/5 to-transparent border-b border-brand-dark-gold/20">
                 <div className="flex items-center gap-2">
                   <ShoppingCartIcon className="h-5 w-5 text-brand-gold" />
-                  <span className="font-heading font-semibold text-brand-gold tracking-wide">
-                    My Cart
+                  <span className="font-heading text-2xl font-light tracking-wide text-white">
+                    Cart
                   </span>
                   {cart?.totalQuantity ? (
                     <span className="ml-1 rounded-full bg-brand-gold/10 px-2 py-0.5 text-xs text-brand-gold">
@@ -936,7 +936,7 @@ export default function CartModal() {
                               placeholder="enter code"
                               enterKeyHint="done"
                               disabled={applyingDiscount}
-                              className="flex-1 rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors disabled:opacity-60"
+                              className="flex-1 rounded-lg border border-brand-dark-gold/15 bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors disabled:opacity-60"
                             />
                             <button
                               type="button"
@@ -955,10 +955,10 @@ export default function CartModal() {
                     </div>
 
                     {/* Summary */}
-                    <div className="border-t border-white/5 pt-3 pb-2 space-y-2 text-sm">
-                      <div className="flex items-center justify-between text-white/40">
-                        <span>Subtotal</span>
-                        <Price amount={cart.cost.subtotalAmount.amount} currencyCode={cart.cost.subtotalAmount.currencyCode} />
+                    <div className="border-t border-brand-dark-gold/15 pt-4 pb-2 space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs uppercase tracking-[0.15em] text-brand-grey/60">Subtotal</span>
+                        <Price className="font-heading text-base font-light text-white" amount={cart.cost.subtotalAmount.amount} currencyCode={cart.cost.subtotalAmount.currencyCode} />
                       </div>
                       {totalDiscount > 0 && (
                         <div className="flex items-center justify-between text-green-400">
@@ -968,8 +968,8 @@ export default function CartModal() {
                           </span>
                         </div>
                       )}
-                      <div className="flex items-center justify-between text-white/40">
-                        <span>Shipping</span>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs uppercase tracking-[0.15em] text-brand-grey/60">Shipping</span>
                         {freeShipping ? (
                           <span className="flex items-center gap-1.5 text-green-400">
                             Free
@@ -979,10 +979,10 @@ export default function CartModal() {
                           <span className="text-right text-xs">At checkout</span>
                         )}
                       </div>
-                      <div className="flex items-center justify-between border-t border-white/5 pt-2">
-                        <span className="font-medium text-white">Total</span>
+                      <div className="flex items-center justify-between border-t border-brand-dark-gold/15 pt-3">
+                        <span className="text-xs uppercase tracking-[0.15em] text-brand-grey/60">Total</span>
                         <Price
-                          className="text-base font-semibold text-brand-gold"
+                          className="font-heading text-xl font-light text-brand-gold"
                           amount={cart.cost.totalAmount.amount}
                           currencyCode={cart.cost.totalAmount.currencyCode}
                         />
@@ -994,14 +994,14 @@ export default function CartModal() {
 
               {/* Favorites — outside the scroll body so it never causes vertical scroll */}
               {(favLoading || filteredFavs.length > 0) && (
-                <div className="border-t border-white/5 px-5">
+                <div className="border-t border-brand-dark-gold/10 px-5">
                   <FavoritesCarousel products={filteredFavs} loading={favLoading} onAdd={handleAddFav} onClose={closeCart} addingHandle={addingHandle} />
                 </div>
               )}
 
               {/* Checkout footer — only when items exist */}
               {hasItems && (
-                <div className="px-5 py-4 border-t border-white/5">
+                <div className="px-5 py-4 border-t border-brand-dark-gold/10">
                   <form action={redirectToCheckout}>
                     <CheckoutButton />
                   </form>

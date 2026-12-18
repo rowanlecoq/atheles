@@ -23,7 +23,7 @@ export function HomepageProductCard({
 
   return (
     <div ref={ref} className="fi-anim group h-full">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-gradient-to-t from-brand-dark via-[#1d1a14] to-[#1c1a11] md:aspect-auto md:h-full">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-gradient-to-t from-brand-dark via-[#1d1a14] to-[#1c1a11] transition-all duration-500 hover:shadow-[0_8px_32px_rgba(127,111,76,0.1)] md:aspect-auto md:h-full">
         <Link
           href={`/product/${product.handle}`}
           prefetch={true}
