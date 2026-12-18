@@ -4,6 +4,7 @@ import { upload } from "@vercel/blob/client";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { ChevronDownIcon, XMarkIcon, PlusIcon, ArrowUpIcon, ArrowDownIcon } from "@heroicons/react/24/outline";
 import ImageCropModal from "components/image-crop-modal";
+import { compressImage, COMPRESS_SITE_IMAGE } from "lib/compress-image";
 
 type SlotData = {
   media: string[];
@@ -313,8 +314,9 @@ function SlotEditor({
     } else {
       filename = pendingFile?.name?.replace(/\.[^.]+$/, ".jpg") || "image.jpg";
     }
-    const file = new File([blob], filename, { type: "image/jpeg" });
+    const rawFile = new File([blob], filename, { type: "image/jpeg" });
     setPendingFile(null);
+    const file = await compressImage(rawFile, { ...COMPRESS_SITE_IMAGE, fileName: filename });
     if (idx !== null) {
       doRecropUpload(file, idx);
     } else {

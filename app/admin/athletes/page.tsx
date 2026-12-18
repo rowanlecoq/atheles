@@ -2,6 +2,7 @@
 
 import { upload } from "@vercel/blob/client";
 import { useEffect, useState } from "react";
+import { compressImage, COMPRESS_PROFILE_PHOTO, COMPRESS_BANNER, COMPRESS_GALLERY } from "lib/compress-image";
 import { UserCircleIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 type Social = { platform: string; url: string };
@@ -154,16 +155,11 @@ export default function AdminAthletesPage() {
   };
 
   const uploadPhoto = async (athleteIdx: number, file: File) => {
-    if (file.size > 10 * 1024 * 1024) {
-      setUploadError("image must be under 10mb.");
-      setTimeout(() => setUploadError(""), 4000);
-      return;
-    }
     setUploading(`photo-${athleteIdx}`);
     setUploadError("");
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const blob = await upload(`athlete-${Date.now()}.${ext}`, file, {
+      const compressed = await compressImage(file, { ...COMPRESS_PROFILE_PHOTO, fileName: `athlete-${Date.now()}.jpg` });
+      const blob = await upload(compressed.name, compressed, {
         access: "public",
         handleUploadUrl: "/api/admin/athletes/upload",
       });
@@ -176,16 +172,11 @@ export default function AdminAthletesPage() {
   };
 
   const uploadBanner = async (athleteIdx: number, file: File) => {
-    if (file.size > 20 * 1024 * 1024) {
-      setUploadError("banner must be under 20mb.");
-      setTimeout(() => setUploadError(""), 4000);
-      return;
-    }
     setUploading(`banner-${athleteIdx}`);
     setUploadError("");
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const blob = await upload(`athlete-banner-${Date.now()}.${ext}`, file, {
+      const compressed = await compressImage(file, { ...COMPRESS_BANNER, fileName: `athlete-banner-${Date.now()}.jpg` });
+      const blob = await upload(compressed.name, compressed, {
         access: "public",
         handleUploadUrl: "/api/admin/athletes/upload",
       });
@@ -199,16 +190,12 @@ export default function AdminAthletesPage() {
 
   const uploadGalleryFile = async (athleteIdx: number, file: File) => {
     const vid = file.type.startsWith("video/");
-    const maxSize = vid ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
-    if (file.size > maxSize) {
-      setUploadError(`file too large (max ${vid ? "50" : "10"}mb).`);
-      setTimeout(() => setUploadError(""), 4000);
-      return;
-    }
     setUploading(`gallery-${athleteIdx}`);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const blob = await upload(`athlete-gallery-${Date.now()}.${ext}`, file, {
+      const fileToUpload = vid
+        ? file
+        : await compressImage(file, { ...COMPRESS_GALLERY, fileName: `athlete-gallery-${Date.now()}.jpg` });
+      const blob = await upload(fileToUpload.name, fileToUpload, {
         access: "public",
         handleUploadUrl: "/api/admin/athletes/upload",
       });

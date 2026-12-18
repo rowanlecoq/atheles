@@ -8,6 +8,7 @@ import ImageCropModal from "components/image-crop-modal";
 import { useCurrency } from "components/currency-context";
 import { invalidateSessionCache } from "lib/session-cache";
 import { PROFILE_BACKGROUNDS } from "lib/profile-backgrounds";
+import { compressImage, COMPRESS_PROFILE_PHOTO, COMPRESS_BANNER, COMPRESS_GALLERY } from "lib/compress-image";
 import { ProfileAddressBook } from "components/profile-address-book";
 
 type User = {
@@ -298,8 +299,8 @@ function AthleteProfileSection() {
     const { upload } = await import("@vercel/blob/client");
     setUploadingPhoto(true);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const blob = await upload(`athlete-${Date.now()}.${ext}`, file, {
+      const compressed = await compressImage(file, { ...COMPRESS_PROFILE_PHOTO, fileName: `athlete-${Date.now()}.jpg` });
+      const blob = await upload(compressed.name, compressed, {
         access: "public",
         handleUploadUrl: "/api/athlete-profile/upload",
       });
@@ -320,9 +321,9 @@ function AthleteProfileSection() {
     try {
       const { upload } = await import("@vercel/blob/client");
       const res = await fetch(croppedDataUrl);
-      const blob = await res.blob();
-      const file = new File([blob], `athlete-banner-${Date.now()}.jpg`, { type: "image/jpeg" });
-      const result = await upload(file.name, file, {
+      const rawBlob = await res.blob();
+      const compressed = await compressImage(rawBlob, { ...COMPRESS_BANNER, fileName: `athlete-banner-${Date.now()}.jpg` });
+      const result = await upload(compressed.name, compressed, {
         access: "public",
         handleUploadUrl: "/api/athlete-profile/upload",
       });
@@ -335,8 +336,8 @@ function AthleteProfileSection() {
     const { upload } = await import("@vercel/blob/client");
     setUploadingGallery(true);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
-      const blob = await upload(`athlete-gallery-${Date.now()}.${ext}`, file, {
+      const compressed = await compressImage(file, { ...COMPRESS_GALLERY, fileName: `athlete-gallery-${Date.now()}.jpg` });
+      const blob = await upload(compressed.name, compressed, {
         access: "public",
         handleUploadUrl: "/api/athlete-profile/upload",
       });
@@ -351,6 +352,16 @@ function AthleteProfileSection() {
   const slug = athlete ? (athlete.slug || athlete.name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")) : null;
 
   return (
+    <>
+    {bannerCropSrc && typeof document !== "undefined" && createPortal(
+      <ImageCropModal
+        imageSrc={bannerCropSrc}
+        aspect="16:5"
+        onSave={handleBannerCropSave}
+        onCancel={() => setBannerCropSrc(null)}
+      />,
+      document.body,
+    )}
     <div className="mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-heading text-xl text-brand-pale-gold sm:text-lg">athlete profile</h2>
@@ -563,6 +574,7 @@ function AthleteProfileSection() {
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -1205,16 +1217,6 @@ export default function ProfileContent() {
           imageSrc={cropSrc}
           onSave={handleCropSave}
           onCancel={handleCropCancel}
-        />,
-        document.body,
-      )}
-
-      {bannerCropSrc && typeof document !== "undefined" && createPortal(
-        <ImageCropModal
-          imageSrc={bannerCropSrc}
-          aspect="16:5"
-          onSave={handleBannerCropSave}
-          onCancel={() => setBannerCropSrc(null)}
         />,
         document.body,
       )}
