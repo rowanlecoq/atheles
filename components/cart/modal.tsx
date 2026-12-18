@@ -791,12 +791,12 @@ export default function CartModal() {
             role="dialog"
             aria-modal="true"
             aria-label="Shopping cart"
-            className={`fixed inset-x-0 right-0 top-0 flex h-dvh w-full flex-col bg-brand-dark text-white md:left-auto md:w-[400px] will-change-transform border-l border-brand-dark-gold/20 z-[70] transition-transform duration-300 ease-out ${modalVisible ? "translate-x-0" : "translate-x-full"}`}
+            className={`fixed inset-x-0 right-0 top-0 flex h-dvh w-full flex-col bg-gradient-to-b from-[#1e1b14] via-brand-dark to-brand-dark text-white md:left-auto md:w-[400px] will-change-transform border-l border-brand-dark-gold/20 z-[70] transition-transform duration-300 ease-out ${modalVisible ? "translate-x-0" : "translate-x-full"}`}
             style={{ overscrollBehavior: "contain" }}
           >
 
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-white/5">
+              <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-transparent via-brand-dark-gold/5 to-transparent border-b border-brand-dark-gold/20">
                 <div className="flex items-center gap-2">
                   <ShoppingCartIcon className="h-5 w-5 text-brand-gold" />
                   <span className="font-heading font-semibold text-brand-gold tracking-wide">

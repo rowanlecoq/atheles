@@ -92,9 +92,10 @@ export function NewsletterSignup() {
         iframeClass="absolute inset-0 h-[120%] w-[120%] -left-[10%] -top-[10%] pointer-events-none"
         sizes="100vw"
       />
-      <div className="newsletter-overlay absolute inset-0 bg-brand-dark/25" />
+      <div className="newsletter-overlay absolute inset-0 bg-gradient-to-b from-brand-dark/50 via-brand-dark/30 to-brand-dark/60" />
 
       <div className="relative z-10 mx-auto max-w-lg px-6 text-center">
+        <div className="rounded-2xl bg-gradient-to-br from-brand-dark-gold/10 via-brand-dark/95 to-brand-dark border border-brand-dark-gold/20 px-8 py-10">
         {alreadySubscribed ? (
           <div className="animate-fade-in space-y-4">
             <h2 className="font-heading text-3xl font-light text-brand-gold sm:text-4xl">
@@ -157,6 +158,7 @@ export function NewsletterSignup() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </section>
   );

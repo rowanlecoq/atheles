@@ -23,7 +23,7 @@ export function HomepageProductCard({
 
   return (
     <div ref={ref} className="fi-anim group h-full">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-brand-dark md:aspect-auto md:h-full">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-gradient-to-t from-brand-dark via-[#1d1a14] to-[#1c1a11] md:aspect-auto md:h-full">
         <Link
           href={`/product/${product.handle}`}
           prefetch={true}
@@ -76,7 +76,7 @@ export function HomepageProductCard({
         </div>
 
         {/* Product info overlay at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-10">
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-brand-dark/95 via-brand-dark/70 to-transparent p-4 pt-10">
           <h3 className="text-sm font-medium text-white">{product.title}</h3>
           <Price
             className="text-sm text-brand-grey"

@@ -20,7 +20,7 @@ export function GridTileImage({
   return (
     <div
       className={clsx(
-        "group flex h-full w-full items-center justify-center overflow-hidden rounded-lg border bg-brand-dark transition-[border-color,box-shadow] duration-300 hover:border-brand-gold hover:shadow-[0_0_20px_rgba(204,177,115,0.1)]",
+        "group flex h-full w-full items-center justify-center overflow-hidden rounded-lg border bg-gradient-to-br from-[#1d1a12] via-brand-dark to-brand-dark transition-[border-color,box-shadow] duration-300 hover:border-brand-gold hover:shadow-[0_0_20px_rgba(204,177,115,0.1)]",
         {
           relative: label,
           "border-2 border-brand-gold": active,

@@ -462,7 +462,7 @@ function AthleteProfileSection() {
       />,
       document.body,
     )}
-    <div className="mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+    <div className="mb-8 rounded-lg border border-brand-dark-gold/20 bg-gradient-to-tr from-brand-dark-gold/5 to-brand-dark p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-heading text-xl text-brand-pale-gold sm:text-lg">athlete profile</h2>
         {slug && (
@@ -1280,7 +1280,7 @@ export default function ProfileContent() {
       : Math.min(100, ((points - tier.min) / (tier.max - tier.min)) * 100);
 
   return (
-    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-10 sm:py-14">
+    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-10 sm:py-14 min-h-screen bg-gradient-to-b from-[#1c1810] to-brand-dark">
       {/* Background handled by global ThemeBackground component */}
 
       <div className="relative">
@@ -1389,7 +1389,7 @@ export default function ProfileContent() {
       </div>
 
       {/* Tab navigation */}
-      <div className="mb-7 border-b border-white/[0.07]">
+      <div className="mb-7 bg-gradient-to-r from-transparent via-brand-dark-gold/5 to-transparent border-b border-brand-dark-gold/20">
         <nav className="flex gap-6 sm:gap-8">
           {(["overview", "account", "appearance", ...(user.isAthlete || user.isAdmin ? ["athlete"] : [])] as const).map((tab) => (
             <button
@@ -1413,7 +1413,7 @@ export default function ProfileContent() {
       <div>
 
       {/* Points & Tier Progress */}
-      <div className="profile-tier-section relative mb-8 overflow-hidden rounded-lg border border-brand-dark-gold/20 bg-brand-dark">
+      <div className="profile-tier-section relative mb-8 overflow-hidden rounded-lg border border-brand-dark-gold/20 bg-gradient-to-br from-[#1e1a12] to-brand-dark">
         {/* Background glow */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-gold/5 via-transparent to-brand-gold/3" />
 
@@ -1624,7 +1624,7 @@ export default function ProfileContent() {
 
       {/* Monthly Discount Code */}
       {user.discountCode && tier.discountPercent && (
-        <div className="profile-discount-section mb-8 overflow-hidden rounded-lg border border-brand-dark-gold/20 bg-brand-dark">
+        <div className="profile-discount-section mb-8 overflow-hidden rounded-lg border border-brand-dark-gold/20 bg-gradient-to-r from-[#1e1a12] to-brand-dark">
           <div className="p-5">
             <div className="mb-3 flex items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-brand-gold">
@@ -1717,7 +1717,7 @@ export default function ProfileContent() {
       <div>
 
       {/* Profile Settings */}
-      <div className="profile-settings-section mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+      <div className="profile-settings-section mb-8 rounded-lg border border-brand-dark-gold/20 bg-gradient-to-br from-brand-dark-gold/5 to-brand-dark p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-heading text-xl text-brand-pale-gold sm:text-lg">
             settings
@@ -1998,7 +1998,7 @@ export default function ProfileContent() {
       <div>
 
       {/* Appearance */}
-      <div className="profile-theme-section mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-6">
+      <div className="profile-theme-section mb-8 rounded-lg border border-brand-dark-gold/20 bg-gradient-to-tl from-brand-dark-gold/5 to-brand-dark p-6">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="font-heading text-xl text-brand-pale-gold">theme appearance</h2>
           {themeSaving && <span className="text-xs text-brand-grey/60">saving...</span>}
@@ -2115,7 +2115,7 @@ export default function ProfileContent() {
       <div>
 
       {/* Address Book */}
-      <div className="mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
+      <div className="mb-8 rounded-lg border border-brand-dark-gold/20 bg-gradient-to-br from-brand-dark-gold/5 to-brand-dark p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-heading text-xl text-brand-pale-gold sm:text-lg">address book</h2>
           <button
@@ -2136,14 +2136,14 @@ export default function ProfileContent() {
         </h2>
         <Link
           href="/favorites"
-          className="flex items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30"
+          className="flex items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30"
         >
           <span className="text-sm text-white">favorites</span>
           <span className="text-xs text-brand-grey">&rarr;</span>
         </Link>
         <Link
           href="/search"
-          className="flex items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30"
+          className="flex items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30"
         >
           <span className="text-sm text-white">store</span>
           <span className="text-xs text-brand-grey">&rarr;</span>
@@ -2153,7 +2153,7 @@ export default function ProfileContent() {
             type="button"
             onClick={handleDiscordRelink}
             disabled={disconnecting}
-            className="flex w-full items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30 disabled:opacity-50"
+            className="flex w-full items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30 disabled:opacity-50"
           >
             <span className="text-sm text-white">
               {disconnecting ? "disconnecting…" : `discord · @${user?.discordUsername ?? "connected"}`}
@@ -2163,7 +2163,7 @@ export default function ProfileContent() {
         ) : (
           <a
             href="/api/discord/oauth"
-            className="flex items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30"
+            className="flex items-center justify-between rounded-lg border border-brand-dark-gold/20 bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:border-brand-gold/30"
           >
             <span className="text-sm text-white">link discord</span>
             <span className="text-xs text-brand-grey">&rarr;</span>
