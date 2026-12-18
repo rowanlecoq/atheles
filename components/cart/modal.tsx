@@ -241,9 +241,9 @@ function CartLineItem({ item }: { item: CartItem }) {
   const atMax = item.quantity >= Math.min(stockLimit, MAX_ITEM_QUANTITY) || item.merchandise.availableForSale === false;
 
   return (
-    <li className="flex gap-3 py-4 px-1 border-b border-white/[0.06]">
+    <li className="flex gap-4 py-5 px-1 border-b border-brand-dark-gold/10">
       {/* Thumbnail */}
-      <div className="relative h-24 w-24 flex-none overflow-hidden rounded-xl bg-brand-dark">
+      <div className="relative h-32 w-24 flex-none overflow-hidden rounded-xl bg-brand-dark">
         <Image
           src={item.merchandise.product.featuredImage?.url ?? ""}
           alt={item.merchandise.product.featuredImage?.altText || item.merchandise.product.title}
@@ -258,7 +258,7 @@ function CartLineItem({ item }: { item: CartItem }) {
       <div className="flex flex-1 flex-col justify-between min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <a href={url} className="block font-heading text-sm font-light leading-tight line-clamp-2 hover:text-brand-gold transition-colors animate-cart-pulse">
+            <a href={url} className="block font-heading text-base font-light leading-snug line-clamp-2 hover:text-brand-gold transition-colors animate-cart-pulse">
               {item.merchandise.product.title}
             </a>
             {item.merchandise.title !== DEFAULT_OPTION && (
@@ -843,15 +843,15 @@ export default function CartModal() {
                   /* ── Empty state ── */
                   <div className="flex flex-1 flex-col">
                     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/5">
-                        <ShoppingCartIcon className="h-9 w-9 text-white/20" />
+                      <div className="flex h-24 w-24 items-center justify-center rounded-full" style={{ background: "radial-gradient(circle, #2a2419 0%, #1a1a1a 100%)" }}>
+                        <ShoppingCartIcon className="h-10 w-10 text-brand-dark-gold/40" />
                       </div>
-                      <div>
-                        <p className="font-heading text-base uppercase tracking-widest text-white/60">
-                          Your cart is empty
+                      <div className="space-y-2">
+                        <p className="font-heading text-2xl font-light text-white/70">
+                          nothing here yet.
                         </p>
-                        <p className="mt-1 text-sm text-white/30">
-                          Add something from our collection.
+                        <p className="text-xs uppercase tracking-[0.2em] text-brand-grey/40">
+                          build your collection.
                         </p>
                       </div>
                       <div className="flex w-full flex-col gap-2 pt-2">
@@ -875,12 +875,6 @@ export default function CartModal() {
                 ) : (
                   /* ── Has items ── */
                   <div className="flex flex-1 flex-col">
-                    {/* Urgency nudge */}
-                    <div className="mt-3 flex items-center gap-2 rounded-lg bg-brand-gold/5 px-3 py-2.5 border border-brand-gold/10">
-                      <p className="text-xs text-white/50">
-                        items are not reserved 🔱 checkout soon to secure yours.
-                      </p>
-                    </div>
 
                     {/* Cart lines */}
                     <ul className="mt-1">
@@ -955,7 +949,7 @@ export default function CartModal() {
                     </div>
 
                     {/* Summary */}
-                    <div className="border-t border-brand-dark-gold/15 pt-4 pb-2 space-y-2 text-sm">
+                    <div className="border-t border-brand-dark-gold/20 pt-5 pb-2 space-y-3 text-sm">
                       <div className="flex items-center justify-between">
                         <span className="text-xs uppercase tracking-[0.15em] text-brand-grey/60">Subtotal</span>
                         <Price className="font-heading text-base font-light text-white" amount={cart.cost.subtotalAmount.amount} currencyCode={cart.cost.subtotalAmount.currencyCode} />
@@ -1021,7 +1015,7 @@ function CheckoutButton() {
     <button
       type="submit"
       disabled={pending}
-      className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-brand-gold py-3.5 font-heading text-sm font-medium uppercase tracking-wider text-brand-dark transition-colors hover:bg-brand-light-gold disabled:opacity-60"
+      className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-brand-gold py-4 font-heading text-sm font-medium uppercase tracking-[0.15em] text-brand-dark transition-colors hover:bg-brand-light-gold disabled:opacity-60"
     >
       {!pending && (
         <div

@@ -23,7 +23,16 @@ export function HomepageProductCard({
 
   return (
     <div ref={ref} className="fi-anim group h-full">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-gradient-to-t from-brand-dark via-[#1d1a14] to-[#1c1a11] transition-all duration-500 hover:shadow-[0_8px_32px_rgba(127,111,76,0.1)] md:aspect-auto md:h-full">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-brand-dark transition-all duration-700 hover:shadow-[0_16px_60px_rgba(127,111,76,0.12)] md:aspect-auto md:h-full">
+        {/* Vignette — card edges fade into page background */}
+        <div className="absolute inset-0 z-10 pointer-events-none" style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 45%, #1a1a1a 92%)" }} />
+
+        {!product.availableForSale && (
+          <div className="absolute right-3 top-3 z-20">
+            <span className="text-[9px] uppercase tracking-[0.2em] text-white/30">sold out</span>
+          </div>
+        )}
+
         <Link
           href={`/product/${product.handle}`}
           prefetch={true}
@@ -57,29 +66,11 @@ export function HomepageProductCard({
 
         <FavoriteCardButton handle={product.handle} />
 
-        {/* Stock badge */}
-        <div className="absolute left-3 top-3 z-10">
-          {product.availableForSale ? (
-            <div className="flex items-center gap-1.5 rounded-full bg-brand-dark/70 px-2 py-1 backdrop-blur-sm">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-500" />
-              </span>
-              <span className="text-xs text-green-400">In Stock</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 rounded-full bg-brand-dark/70 px-2 py-1 backdrop-blur-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-              <span className="text-xs text-red-400">Sold Out</span>
-            </div>
-          )}
-        </div>
-
         {/* Product info overlay at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-brand-dark/95 via-brand-dark/70 to-transparent p-4 pt-10">
-          <h3 className="text-sm font-medium text-white">{product.title}</h3>
+        <div className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-brand-dark via-brand-dark/85 to-transparent p-5 pt-20">
+          <h3 className="font-heading text-base font-light leading-snug text-white">{product.title}</h3>
           <Price
-            className="text-sm text-brand-grey"
+            className="text-xs tracking-wider text-brand-dark-gold/80 mt-0.5"
             amount={product.priceRange.maxVariantPrice.amount}
             currencyCode={product.priceRange.maxVariantPrice.currencyCode}
           />
