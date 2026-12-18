@@ -1281,7 +1281,7 @@ export default function ProfileContent() {
       : Math.min(100, ((points - tier.min) / (tier.max - tier.min)) * 100);
 
   return (
-    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-10 sm:py-14 min-h-screen bg-gradient-to-b from-[#1c1810] to-brand-dark antialiased">
+    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-10 sm:py-14 min-h-screen bg-gradient-to-b from-brand-dark-gold/[0.08] to-brand-dark antialiased">
       {/* Background handled by global ThemeBackground component */}
 
       <div className="relative">
@@ -1409,7 +1409,7 @@ export default function ProfileContent() {
           <div className="relative shrink-0 cursor-pointer" onClick={() => setShowAvatarSheet(true)}>
             <div
               className="relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full ring-1 ring-brand-dark-gold/40 sm:h-24 sm:w-24"
-              style={avatar ? undefined : { background: "linear-gradient(135deg, #2a2419 0%, #1e1a13 100%)" }}
+              style={avatar ? undefined : { background: "linear-gradient(135deg, color-mix(in srgb, var(--color-brand-dark-gold) 30%, transparent) 0%, var(--color-brand-dark) 100%)" }}
             >
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -1430,7 +1430,7 @@ export default function ProfileContent() {
               </svg>
             </div>
           </div>
-          <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} style={{ position: "absolute", width: 0, height: 0, opacity: 0, overflow: "hidden" }} />
+          <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} style={{ position: "fixed", bottom: 0, left: "50%", width: 0, height: 0, opacity: 0, overflow: "hidden" }} />
 
           {/* Identity */}
           <div className="min-w-0 pt-1">
@@ -1475,7 +1475,7 @@ export default function ProfileContent() {
       <div>
 
       {/* Points & Tier Progress */}
-      <div className="profile-tier-section relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1e1a12] to-brand-dark">
+      <div className="profile-tier-section relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-dark-gold/[0.07] to-brand-dark">
         {/* Background glow */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-gold/5 via-transparent to-brand-gold/3" />
 
@@ -1686,7 +1686,7 @@ export default function ProfileContent() {
 
       {/* Monthly Discount Code */}
       {user.discountCode && tier.discountPercent && (
-        <div className="profile-discount-section mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-[#1e1a12] to-brand-dark">
+        <div className="profile-discount-section mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-brand-dark-gold/[0.07] to-brand-dark">
           <div className="p-5">
             <div className="mb-3 flex items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-brand-gold">
@@ -2099,11 +2099,11 @@ export default function ProfileContent() {
                   background: "var(--color-brand-dark)",
                   boxShadow: !selectedTheme
                     ? "0 0 0 2px var(--color-brand-gold), 0 0 0 4px color-mix(in srgb, var(--color-brand-gold) 22%, transparent)"
-                    : "0 0 0 1px rgba(127,111,76,0.18)",
+                    : "0 0 0 1px color-mix(in srgb, var(--color-brand-dark-gold) 30%, transparent)",
                 }}
                 aria-label="No background"
               >
-                <svg viewBox="0 0 14 14" className="h-3.5 w-3.5" fill="none" stroke="rgba(160,140,100,0.70)" strokeWidth={1.5} strokeLinecap="round">
+                <svg viewBox="0 0 14 14" className="h-3.5 w-3.5" fill="none" stroke="color-mix(in srgb, var(--color-brand-gold) 60%, transparent)" strokeWidth={1.5} strokeLinecap="round">
                   <line x1="3" y1="3" x2="11" y2="11" />
                   <line x1="11" y1="3" x2="3" y2="11" />
                 </svg>
@@ -2198,14 +2198,14 @@ export default function ProfileContent() {
         </h2>
         <Link
           href="/favorites"
-          className="flex items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:shadow-[0_0_0_1px_rgba(204,177,115,0.2)]"
+          className="flex items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:ring-1 hover:ring-brand-gold/20"
         >
           <span className="text-sm text-white">favorites</span>
           <span className="text-xs text-brand-grey">&rarr;</span>
         </Link>
         <Link
           href="/search"
-          className="flex items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:shadow-[0_0_0_1px_rgba(204,177,115,0.2)]"
+          className="flex items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:ring-1 hover:ring-brand-gold/20"
         >
           <span className="text-sm text-white">store</span>
           <span className="text-xs text-brand-grey">&rarr;</span>
@@ -2215,7 +2215,7 @@ export default function ProfileContent() {
             type="button"
             onClick={handleDiscordRelink}
             disabled={disconnecting}
-            className="flex w-full items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:shadow-[0_0_0_1px_rgba(204,177,115,0.2)] disabled:opacity-50"
+            className="flex w-full items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:ring-1 hover:ring-brand-gold/20 disabled:opacity-50"
           >
             <span className="text-sm text-white">
               {disconnecting ? "disconnecting…" : `discord · @${user?.discordUsername ?? "connected"}`}
@@ -2225,7 +2225,7 @@ export default function ProfileContent() {
         ) : (
           <a
             href="/api/discord/oauth"
-            className="flex items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:shadow-[0_0_0_1px_rgba(204,177,115,0.2)]"
+            className="flex items-center justify-between rounded-xl bg-gradient-to-r from-brand-dark-gold/5 to-brand-dark px-4 py-3 transition-colors hover:ring-1 hover:ring-brand-gold/20"
           >
             <span className="text-sm text-white">link discord</span>
             <span className="text-xs text-brand-grey">&rarr;</span>

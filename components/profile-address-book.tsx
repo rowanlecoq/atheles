@@ -203,13 +203,16 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
     });
     if (!r.ok) {
       setDefaultId(prev);
-      if (typeof window !== "undefined") localStorage.removeItem("atheles-default-address-id");
+      if (typeof window !== "undefined") {
+        if (prev) localStorage.setItem("atheles-default-address-id", prev);
+        else localStorage.removeItem("atheles-default-address-id");
+      }
     }
   };
 
   if (loading) return null;
 
-  const sorted = [...addresses].sort((a) => (a.id === defaultId ? -1 : 1));
+  const sorted = addresses;
 
   return (
     <div className="space-y-3">
