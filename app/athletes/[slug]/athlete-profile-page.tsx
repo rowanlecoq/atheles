@@ -165,7 +165,7 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
     setLightbox({ items: galleryImages, index: idx });
   };
 
-  const statCount = [athlete.sport, athlete.hometown, athlete.yearsTraining].filter(Boolean).length;
+  const statCount = [athlete.sport, athlete.hometown, athlete.age, athlete.yearsTraining].filter(Boolean).length;
   const hasStats = statCount > 0;
   const hasKit = (athlete.kit || []).filter((k) => k.handle).length > 0;
   const hasTrainingSplit = (athlete.trainingSplit || []).filter((s) => s.day || s.focus).length > 0;
@@ -237,15 +237,7 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
         {/* Stats row */}
         {hasStats && (
           <div className="mb-10">
-            <div
-              className={`grid gap-4 text-center ${
-                statCount === 1
-                  ? "max-w-xs mx-auto grid-cols-1"
-                  : statCount === 2
-                  ? "grid-cols-2"
-                  : "grid-cols-3"
-              }`}
-            >
+            <div className="flex flex-wrap justify-center gap-x-8 gap-y-5 text-center">
               {athlete.sport && (
                 <div>
                   <p className="font-heading text-2xl text-brand-gold sm:text-3xl">{athlete.sport}</p>
@@ -258,6 +250,12 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
                   <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">hometown</p>
                 </div>
               )}
+              {athlete.age ? (
+                <div>
+                  <p className="font-heading text-2xl text-brand-gold sm:text-3xl">{athlete.age}</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">age</p>
+                </div>
+              ) : null}
               {athlete.yearsTraining ? (
                 <div ref={yearsRef}>
                   <p className="font-heading text-2xl text-brand-gold sm:text-3xl">{yearsCount}</p>
