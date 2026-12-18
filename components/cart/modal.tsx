@@ -241,7 +241,7 @@ function CartLineItem({ item }: { item: CartItem }) {
   const atMax = item.quantity >= Math.min(stockLimit, MAX_ITEM_QUANTITY) || item.merchandise.availableForSale === false;
 
   return (
-    <li className="flex gap-3 py-4 border-b border-white/5 animate-beta-pulse">
+    <li className="flex gap-3 py-3 px-2 my-1 border border-white/5 animate-cart-pulse">
       {/* Thumbnail */}
       <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-white/5">
         <Image

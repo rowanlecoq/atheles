@@ -46,6 +46,21 @@
   }
 }
 
+@keyframes cart-pulse {
+  0%, 100% {
+    background-color: transparent;
+    border-color: rgba(255,255,255,0.05);
+  }
+  50% {
+    background-color: rgba(212,175,55,0.07);
+    border-color: rgba(212,175,55,0.25);
+  }
+}
+.animate-cart-pulse {
+  animation: cart-pulse 2s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
 :root {
   --mobile-baseline-width: 375;
   --mobile-content-gutter: clamp(1rem, 4vw, 1.5rem);
