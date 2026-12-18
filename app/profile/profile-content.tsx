@@ -1348,9 +1348,21 @@ export default function ProfileContent() {
             </div>
             <p className="mb-3 text-center text-[10px] uppercase tracking-[0.25em] text-brand-grey/40">profile photo</p>
             <div className="px-4 space-y-1">
+              {avatar && (
+                <button
+                  type="button"
+                  onClick={() => { setShowAvatarSheet(false); setShowAvatarPreview(true); }}
+                  className="flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/5"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-white/60">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <span className="text-sm text-white">View photo</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => { setShowAvatarSheet(false); setTimeout(() => fileInputRef.current?.click(), 150); }}
+                onClick={() => { fileInputRef.current?.click(); setShowAvatarSheet(false); }}
                 className="flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/5"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-white/60">
@@ -1412,8 +1424,8 @@ export default function ProfileContent() {
                 <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
               </svg>
             </div>
-            <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} className="hidden" />
           </div>
+          <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} style={{ position: "absolute", width: 0, height: 0, opacity: 0, overflow: "hidden" }} />
 
           {/* Identity */}
           <div className="min-w-0 pt-1">
