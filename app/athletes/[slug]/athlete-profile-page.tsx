@@ -125,18 +125,9 @@ function PromoCodeReveal({ code, value }: { code: string; value?: string }) {
     <button
       type="button"
       onClick={() => setRevealed(true)}
-      className="relative w-full overflow-hidden rounded-xl px-4 py-3.5 font-heading text-sm uppercase tracking-wider text-brand-dark"
-      style={{ background: "linear-gradient(135deg, #b8860b 0%, #d4af37 40%, #f5e6a3 60%, #d4af37 80%, #b8860b 100%)" }}
+      className="w-full rounded-xl border border-brand-gold/20 bg-brand-gold/10 px-4 py-3.5 text-xs uppercase tracking-widest text-brand-gold transition-colors hover:bg-brand-gold/15"
     >
-      <div
-        className="absolute inset-0 opacity-80"
-        style={{
-          background: "linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.25) 48%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.25) 52%, transparent 70%)",
-          animation: "promoShimmer 2s ease-in-out infinite",
-        }}
-      />
-      <span className="relative z-10">tap to reveal your code</span>
-      <style>{`@keyframes promoShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }`}</style>
+      reveal code
     </button>
   );
 }
