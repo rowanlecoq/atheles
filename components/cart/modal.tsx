@@ -435,9 +435,8 @@ export default function CartModal() {
   const favCacheRef = useRef<FavProduct[] | null>(null);
   const closedAtRef = useRef(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [lastAddedId, setLastAddedId] = useState<string | null>(null);
+  const [newItemIds, setNewItemIds] = useState<Set<string>>(new Set());
   const prevLineIdsRef = useRef(new Set<string>());
-  const newItemTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [modalMounted, setModalMounted] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -514,21 +513,27 @@ export default function CartModal() {
     if (!cart) createCartAndSetCookie();
   }, [cart]);
 
-  // Detect newly added items and pulse them briefly
+  // Detect newly added items and mark them — stays active until cart is closed
   useEffect(() => {
     if (!cart) return;
     const currentIds = new Set(cart.lines.map((l) => l.merchandise.id));
     if (prevLineIdsRef.current.size > 0) {
       const added = [...currentIds].filter((id) => !prevLineIdsRef.current.has(id));
       if (added.length > 0) {
-        setLastAddedId(added[added.length - 1] ?? null);
-        if (newItemTimeoutRef.current) clearTimeout(newItemTimeoutRef.current);
-        newItemTimeoutRef.current = setTimeout(() => setLastAddedId(null), 4800);
+        setNewItemIds((prev) => new Set([...prev, ...added]));
       }
     }
     prevLineIdsRef.current = currentIds;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart?.lines]);
+
+  // Clear new-item highlights when cart is closed
+  useEffect(() => {
+    if (!isOpen) {
+      setNewItemIds(new Set());
+      prevLineIdsRef.current = new Set();
+    }
+  }, [isOpen]);
 
   // open-cart event from add-to-cart buttons (respects cooldown)
   useEffect(() => {
@@ -905,7 +910,7 @@ export default function CartModal() {
                       {[...cart.lines]
                         .sort((a, b) => a.merchandise.product.title.localeCompare(b.merchandise.product.title))
                         .map((item) => (
-                          <CartLineItem key={item.merchandise.id} item={item} isNew={lastAddedId === item.merchandise.id} />
+                          <CartLineItem key={item.merchandise.id} item={item} isNew={newItemIds.has(item.merchandise.id)} />
                         ))}
                     </ul>
 
