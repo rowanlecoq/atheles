@@ -177,15 +177,15 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
 
   const statCount = [athlete.sport, athlete.hometown, athlete.yearsTraining].filter(Boolean).length;
   const hasStats = statCount > 0;
-  const hasKit = (athlete.kit || []).length > 0;
-  const hasTrainingSplit = (athlete.trainingSplit || []).length > 0;
+  const hasKit = (athlete.kit || []).filter((k) => k.handle).length > 0;
+  const hasTrainingSplit = (athlete.trainingSplit || []).filter((s) => s.day || s.focus).length > 0;
 
   const todayShort = new Date().toLocaleDateString("en-US", { weekday: "short" }).toLowerCase().slice(0, 3);
 
   return (
     <div className="bg-brand-dark">
       {/* Banner */}
-      <div className="relative h-[65vh] min-h-[320px] max-h-[600px] overflow-hidden">
+      <div className="relative h-[42vh] min-h-[240px] max-h-[420px] overflow-hidden">
         {athlete.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={athlete.banner} alt={athlete.name} className="h-full w-full object-cover" />

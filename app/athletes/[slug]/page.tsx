@@ -6,7 +6,7 @@ import Footer from "components/layout/footer";
 import type { Metadata } from "next";
 import type { DiscountCode } from "app/api/admin/codes/route";
 
-export const revalidate = 60;
+export const revalidate = 20;
 
 export async function generateStaticParams() {
   const athletes = await getAthletes();
