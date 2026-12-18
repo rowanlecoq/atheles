@@ -46,6 +46,14 @@
   }
 }
 
+@keyframes cart-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.animate-cart-pulse {
+  animation: cart-pulse 2s ease-in-out infinite;
+}
+
 :root {
   --mobile-baseline-width: 375;
   --mobile-content-gutter: clamp(1rem, 4vw, 1.5rem);

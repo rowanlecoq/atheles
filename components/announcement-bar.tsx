@@ -3,6 +3,9 @@
 import { useReducedMotion } from "lib/hooks/use-reduced-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+// persists across client-side navigations so remounts don't re-hide the bar
+let hasEnteredOnce = false;
+
 export function AnnouncementBar({
   initialAnnouncements,
   rotationInterval = 5,
@@ -12,7 +15,7 @@ export function AnnouncementBar({
 }) {
   const [announcements] = useState(initialAnnouncements ?? []);
   const [index, setIndex] = useState(0);
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(hasEnteredOnce);
   const [paused, setPaused] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -43,6 +46,7 @@ export function AnnouncementBar({
   }, [paused, startTimer, stopTimer]);
 
   useEffect(() => {
+    hasEnteredOnce = true;
     setEntered(true);
   }, []);
 
