@@ -196,6 +196,108 @@ function phoneToE164(raw: string): string {
   return `+${digits}`;
 }
 
+type KitItem = { handle: string; label: string };
+type SearchProduct = { handle: string; title: string; featuredImage: { url: string } | null };
+
+function KitPicker({ kit, setKit }: { kit: KitItem[]; setKit: React.Dispatch<React.SetStateAction<KitItem[]>> }) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchProduct[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (query.trim().length < 2) { setResults([]); setOpen(false); return; }
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const r = await fetch(`/api/search?q=${encodeURIComponent(query.trim())}`);
+        const d = await r.json();
+        const filtered = (d.products ?? []).filter((p: SearchProduct) => !kit.some((k) => k.handle === p.handle));
+        setResults(filtered);
+        setOpen(filtered.length > 0);
+      } catch { /* ignore */ }
+      setLoading(false);
+    }, 300);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const select = (p: SearchProduct) => {
+    setKit((prev) => [...prev, { handle: p.handle, label: p.title }]);
+    setQuery("");
+    setResults([]);
+    setOpen(false);
+  };
+
+  return (
+    <div>
+      <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">your kit</label>
+
+      {/* Selected items */}
+      {kit.length > 0 && (
+        <div className="mb-2 space-y-1.5">
+          {kit.map((item, j) => (
+            <div key={j} className="flex items-center gap-2 rounded border border-brand-dark-gold/20 bg-white/[0.02] px-3 py-2">
+              <span className="flex-1 truncate text-xs text-white">{item.label || item.handle}</span>
+              <a href={`/product/${item.handle}`} target="_blank" rel="noopener noreferrer" className="text-[10px] text-brand-grey/50 hover:text-brand-gold transition-colors">view</a>
+              <button type="button" onClick={() => setKit((prev) => prev.filter((_, i) => i !== j))} className="p-0.5 text-brand-grey/40 hover:text-red-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Search input */}
+      <div ref={wrapperRef} className="relative">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => results.length > 0 && setOpen(true)}
+          placeholder="search to add a product..."
+          className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none"
+        />
+        {loading && (
+          <div className="absolute right-3 top-1/2 -translate-y-1/2">
+            <div className="h-3 w-3 animate-spin rounded-full border border-white/20 border-t-brand-gold" />
+          </div>
+        )}
+        {open && results.length > 0 && (
+          <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded border border-brand-dark-gold/30 bg-brand-dark shadow-lg">
+            {results.map((p) => (
+              <button
+                key={p.handle}
+                type="button"
+                onClick={() => select(p)}
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-brand-dark-gold/10"
+              >
+                {p.featuredImage?.url ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={p.featuredImage.url} alt="" className="h-8 w-8 flex-none rounded object-cover" />
+                ) : (
+                  <div className="h-8 w-8 flex-none rounded bg-white/5" />
+                )}
+                <span className="truncate text-xs text-white">{p.title}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function AthleteProfileSection() {
   type AthleteSelf = {
     name: string;
@@ -438,7 +540,7 @@ function AthleteProfileSection() {
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="tell people about yourself..." rows={3} className="w-full resize-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
           </div>
 
-          {/* Sport / Hometown / Years training */}
+          {/* Sport / Hometown / Years competing */}
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">sport</label>
@@ -449,37 +551,25 @@ function AthleteProfileSection() {
               <input type="text" value={hometown} onChange={(e) => setHometown(e.target.value)} placeholder="e.g. toronto" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">years training</label>
-              <input type="number" value={yearsTraining || ""} onChange={(e) => setYearsTraining(parseInt(e.target.value) || 0)} placeholder="0" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+              <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">years competing</label>
+              <input type="number" min="0" value={yearsTraining || ""} onChange={(e) => setYearsTraining(parseInt(e.target.value) || 0)} placeholder="0" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
             </div>
           </div>
 
-          {/* Kit */}
-          <div>
-            <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">your kit</label>
-            <div className="space-y-2">
-              {kit.map((item, j) => (
-                <div key={j} className="flex gap-2">
-                  <input type="text" value={item.handle} onChange={(e) => setKit((prev) => prev.map((k, i) => i === j ? { ...k, handle: e.target.value } : k))} placeholder="product handle" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                  <input type="text" value={item.label} onChange={(e) => setKit((prev) => prev.map((k, i) => i === j ? { ...k, label: e.target.value } : k))} placeholder="display name" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                  <button type="button" onClick={() => setKit((prev) => prev.filter((_, i) => i !== j))} className="p-1 text-brand-grey/40 hover:text-red-400">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button type="button" onClick={() => setKit((prev) => [...prev, { handle: "", label: "" }])} className="mt-2 text-xs text-brand-gold hover:text-brand-pale-gold">+ add kit item</button>
-          </div>
+          {/* Kit — product search */}
+          <KitPicker kit={kit} setKit={setKit} />
 
           {/* Training split */}
           <div>
             <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">training split</label>
             <div className="space-y-2">
               {trainingSplit.map((item, j) => (
-                <div key={j} className="flex gap-2">
-                  <input type="text" value={item.day} onChange={(e) => setTrainingSplit((prev) => prev.map((s, i) => i === j ? { ...s, day: e.target.value } : s))} placeholder="day (e.g. monday)" className="w-28 flex-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                  <input type="text" value={item.focus} onChange={(e) => setTrainingSplit((prev) => prev.map((s, i) => i === j ? { ...s, focus: e.target.value } : s))} placeholder="focus (e.g. upper body)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                  <button type="button" onClick={() => setTrainingSplit((prev) => prev.filter((_, i) => i !== j))} className="p-1 text-brand-grey/40 hover:text-red-400">
+                <div key={j} className="flex items-start gap-2">
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <input type="text" value={item.day} onChange={(e) => setTrainingSplit((prev) => prev.map((s, i) => i === j ? { ...s, day: e.target.value } : s))} placeholder="day (e.g. monday)" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                    <input type="text" value={item.focus} onChange={(e) => setTrainingSplit((prev) => prev.map((s, i) => i === j ? { ...s, focus: e.target.value } : s))} placeholder="focus (e.g. upper body / on ice)" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                  </div>
+                  <button type="button" onClick={() => setTrainingSplit((prev) => prev.filter((_, i) => i !== j))} className="mt-2 p-1 text-brand-grey/40 hover:text-red-400">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                   </button>
                 </div>
