@@ -124,8 +124,8 @@ function PromoCodeReveal({ code, value, inline }: { code: string; value?: string
       type="button"
       onClick={() => setRevealed(true)}
       className={inline
-        ? "rounded-full border border-brand-gold/20 bg-brand-gold/10 px-3 py-1.5 text-[10px] uppercase tracking-widest text-brand-gold transition-colors hover:bg-brand-gold/15"
-        : "w-full rounded-xl border border-brand-gold/20 bg-brand-gold/10 px-4 py-3.5 text-xs uppercase tracking-widest text-brand-gold transition-colors hover:bg-brand-gold/15"
+        ? "rounded-full border border-brand-gold/20 bg-brand-gold/10 px-2.5 py-1 text-[9px] uppercase tracking-wide text-brand-gold transition-colors hover:bg-brand-gold/15"
+        : "w-full rounded-xl border border-brand-gold/20 bg-brand-gold/10 px-4 py-3.5 text-xs uppercase tracking-wide text-brand-gold transition-colors hover:bg-brand-gold/15"
       }
     >
       reveal code
