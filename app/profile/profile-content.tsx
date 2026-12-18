@@ -1336,7 +1336,7 @@ export default function ProfileContent() {
           {/* Avatar */}
           <div className="group relative shrink-0">
             <div
-              className={`relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-2xl ring-1 ring-brand-dark-gold/40 sm:h-24 sm:w-24 ${avatar ? "cursor-pointer" : ""}`}
+              className={`relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full ring-1 ring-brand-dark-gold/40 sm:h-24 sm:w-24 ${avatar ? "cursor-pointer" : ""}`}
               style={avatar ? undefined : { background: "linear-gradient(135deg, #2a2419 0%, #1e1a13 100%)" }}
               onClick={() => avatar && setShowAvatarPreview(true)}
             >
@@ -1350,7 +1350,7 @@ export default function ProfileContent() {
               ) : (
                 <span className="font-heading text-xl text-brand-gold">{initials}</span>
               )}
-              <div className="absolute inset-0 rounded-2xl ring-inset ring-white/5" />
+              <div className="absolute inset-0 rounded-full ring-inset ring-white/5" />
             </div>
             <button
               type="button"
@@ -1389,20 +1389,23 @@ export default function ProfileContent() {
       </div>
 
       {/* Tab navigation */}
-      <div className="mb-7 bg-gradient-to-r from-transparent via-brand-dark-gold/5 to-transparent border-b border-brand-dark-gold/20">
+      <div className="mb-7 border-b border-brand-dark-gold/15">
         <nav className="flex gap-6 sm:gap-8">
           {(["overview", "account", "appearance", ...(user.isAthlete || user.isAdmin ? ["athlete"] : [])] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab as typeof activeTab)}
-              className={`-mb-px pb-3 text-sm tracking-wide transition-colors ${
+              className={`relative pb-3 text-sm antialiased transition-colors ${
                 activeTab === tab
-                  ? "border-b border-brand-gold text-brand-gold"
-                  : "text-brand-grey/70 hover:text-white"
+                  ? "text-brand-gold"
+                  : "text-brand-grey/50 hover:text-brand-grey/80"
               }`}
             >
               {tab}
+              {activeTab === tab && (
+                <span className="absolute bottom-0 left-0 right-0 h-[1.5px] rounded-full bg-brand-gold" />
+              )}
             </button>
           ))}
         </nav>
