@@ -42,7 +42,7 @@ export default async function AthleteSlugPage({
   if (!athlete) notFound();
 
   const codes: DiscountCode[] = Array.isArray(codesRaw) ? codesRaw : [];
-  const linked = athlete.showPromoCode !== false ? codes.find((c) => c.active && c.athleteSlug === slug) : undefined;
+  const linked = codes.find((c) => c.active && c.athleteSlug === slug);
   const promoCode = linked?.code;
   const promoValue = linked
     ? linked.type === "percentage"
