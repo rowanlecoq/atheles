@@ -220,6 +220,38 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
             <PromoCodeReveal code={athlete.promoCode} value={athlete.promoValue} inline />
           </div>
         )}
+
+        {/* Photo grid — directly under socials */}
+        {galleryImages.length > 0 && (
+          <div className="mt-4 grid grid-cols-3 gap-0.5">
+            {galleryImages.map((item, idx) => {
+              const ytThumb = getYoutubeThumbnail(item);
+              return (
+                <button
+                  key={`${item}-${idx}`}
+                  type="button"
+                  onClick={() => openLightbox(idx)}
+                  className="group relative aspect-square overflow-hidden bg-white/5"
+                >
+                  {ytThumb ? (
+                    <>
+                      <img src={ytThumb} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                        <svg viewBox="0 0 24 24" fill="white" className="h-8 w-8 opacity-80"><polygon points="5,3 19,12 5,21" /></svg>
+                      </div>
+                    </>
+                  ) : isMediaUrl(item) ? (
+                    <div className="flex h-full w-full items-center justify-center bg-white/5">
+                      <svg viewBox="0 0 24 24" fill="white" className="h-8 w-8 opacity-60"><polygon points="5,3 19,12 5,21" /></svg>
+                    </div>
+                  ) : (
+                    <img src={item} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Content */}
@@ -262,49 +294,6 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
                   <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">years active</p>
                 </div>
               ) : null}
-            </div>
-          </div>
-        )}
-
-        {/* Photo grid */}
-        {galleryImages.length > 0 && (
-          <div className="mb-10">
-            <div className="grid grid-cols-3 gap-0.5">
-              {galleryImages.map((item, idx) => {
-                const ytThumb = getYoutubeThumbnail(item);
-                return (
-                  <button
-                    key={`${item}-${idx}`}
-                    type="button"
-                    onClick={() => openLightbox(idx)}
-                    className="group relative aspect-square overflow-hidden bg-white/5"
-                  >
-                    {ytThumb ? (
-                      <div className="relative h-full w-full">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={ytThumb} alt="" className="h-full w-full object-cover" />
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/60">
-                            <span className="ml-0.5 text-sm text-white">▶</span>
-                          </div>
-                        </div>
-                      </div>
-                    ) : isMediaUrl(item) ? (
-                      <div className="flex h-full w-full items-center justify-center bg-white/5">
-                        <span className="text-2xl text-brand-grey">▶</span>
-                      </div>
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item}
-                        alt=""
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/15" />
-                  </button>
-                );
-              })}
             </div>
           </div>
         )}
