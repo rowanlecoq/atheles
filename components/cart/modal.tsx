@@ -432,6 +432,9 @@ export default function CartModal() {
   const [freeShipping, setFreeShipping] = useState(false);
   const [tierName, setTierName] = useState<string | null>(null);
   const [deliveryAddress, setDeliveryAddress] = useState<string | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<Array<{id: string; address1: string | null; city: string | null; zip: string | null; country: string | null}>>([]);
+  const [defaultAddressId, setDefaultAddressId] = useState<string | null>(null);
+  const [showAddressSheet, setShowAddressSheet] = useState(false);
   const favCacheRef = useRef<FavProduct[] | null>(null);
   const closedAtRef = useRef(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -652,6 +655,8 @@ export default function CartModal() {
         const parts = [def.address1, def.zip].filter(Boolean);
         const addr = parts.join(", ");
         setDeliveryAddress(addr);
+        setSavedAddresses(d.addresses);
+        setDefaultAddressId(d.defaultAddressId ?? d.addresses[0]?.id ?? null);
         try {
           if (currentEmail) localStorage.setItem(`atheles-delivery-${currentEmail}`, addr);
         } catch {}
@@ -777,6 +782,70 @@ export default function CartModal() {
         <OpenCart quantity={cart?.totalQuantity} />
       </button>
 
+      {showAddressSheet && modalMounted && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] flex items-end"
+          onClick={() => setShowAddressSheet(false)}
+        >
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div
+            className="relative w-full rounded-t-2xl bg-[#1c1a16] pb-10"
+            style={{ animation: "fi-up 0.22s cubic-bezier(0.22,1,0.36,1) both" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-center pt-3 pb-4">
+              <div className="h-1 w-10 rounded-full bg-white/20" />
+            </div>
+            <p className="mb-3 px-5 text-[10px] uppercase tracking-[0.25em] text-brand-grey/40">deliver to</p>
+            <div className="max-h-72 overflow-y-auto">
+              {savedAddresses.map((addr) => {
+                const isSelected = addr.id === defaultAddressId;
+                const line = [addr.address1, addr.city, addr.zip].filter(Boolean).join(", ");
+                return (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    onClick={() => {
+                      const parts = [addr.address1, addr.zip].filter(Boolean);
+                      setDeliveryAddress(parts.join(", "));
+                      setDefaultAddressId(addr.id);
+                      try { localStorage.setItem("atheles-delivery-address", parts.join(", ")); } catch {}
+                      setShowAddressSheet(false);
+                    }}
+                    className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-white/5 active:bg-white/5"
+                  >
+                    <div className={`flex h-8 w-8 flex-none items-center justify-center rounded-full ${isSelected ? "bg-brand-gold/15 text-brand-gold" : "bg-white/5 text-white/30"}`}>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                      </svg>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-white">{line}</p>
+                      {addr.country && <p className="text-xs text-brand-grey/50">{addr.country}</p>}
+                    </div>
+                    {isSelected && (
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 flex-none text-brand-gold">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-3 px-5">
+              <Link
+                href="/profile"
+                onClick={() => { setShowAddressSheet(false); closeCart(); }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-brand-dark-gold/20 py-3 text-xs uppercase tracking-wider text-brand-grey/60 transition-colors hover:border-brand-gold/40 hover:text-brand-gold"
+              >
+                manage addresses
+              </Link>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
       {modalMounted && createPortal(
         <>
           {/* Backdrop — z-[65] covers the navbar (z-[60]) so it dims with the rest of the page */}
@@ -822,10 +891,10 @@ export default function CartModal() {
 
               {/* Delivering to */}
               {deliveryAddress && (
-                <Link
-                  href="/profile"
-                  onClick={closeCart}
-                  className="group flex items-center gap-2 border-b border-brand-dark-gold/15 px-5 py-2.5 transition-colors hover:bg-brand-dark-gold/5"
+                <button
+                  type="button"
+                  onClick={() => setShowAddressSheet(true)}
+                  className="group flex w-full items-center gap-2 border-b border-brand-dark-gold/15 px-5 py-2.5 text-left transition-colors hover:bg-brand-dark-gold/5"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 flex-none text-brand-gold/60">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
@@ -834,7 +903,7 @@ export default function CartModal() {
                     delivering to <span className="text-brand-pale-gold">{deliveryAddress}</span>
                   </span>
                   <span className="flex-none whitespace-nowrap text-[10px] text-brand-grey/40 transition-colors group-hover:text-brand-gold">change</span>
-                </Link>
+                </button>
               )}
 
               {/* Body */}

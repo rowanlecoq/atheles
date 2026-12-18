@@ -1,6 +1,6 @@
 "use client";
 
-import { XMarkIcon, PencilIcon, CheckIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon, PencilIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { AddressSearch } from "components/address-search";
 import { CountrySelect } from "components/country-select";
@@ -34,8 +34,8 @@ const EMPTY: FormState = {
   city: "", province: "", zip: "", country: "",
 };
 
-const inputCls = "w-full rounded-lg border border-brand-dark-gold/20 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-brand-gold/40 focus:outline-none transition-colors";
-const labelCls = "mb-1 block text-sm uppercase tracking-wider text-brand-grey sm:text-xs";
+const inputCls = "w-full rounded-lg border border-brand-dark-gold/15 bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 focus:border-brand-gold/30 focus:outline-none transition-colors";
+const labelCls = "mb-1 block text-[10px] uppercase tracking-[0.2em] text-brand-grey/50";
 
 function AddressForm({ initial, onSave, onCancel, saving }: {
   initial: FormState; onSave: (f: FormState) => void; onCancel: () => void; saving: boolean;
@@ -98,19 +98,19 @@ function AddressForm({ initial, onSave, onCancel, saving }: {
           <CountrySelect value={form.country} onChange={(v) => setForm((p) => ({ ...p, country: v }))} inputClassName={inputCls} />
         </div>
       </div>
-      <div className="flex gap-2 pt-1">
+      <div className="flex gap-3 pt-2">
         <button
           type="button"
           onClick={() => onSave(form)}
           disabled={saving || !form.address1.trim() || !form.city.trim()}
-          className="flex items-center gap-1.5 rounded-lg bg-brand-gold px-3 py-1 text-xs font-medium text-brand-dark transition-colors hover:bg-brand-light-gold disabled:opacity-50"
+          className="rounded-full bg-brand-gold px-5 py-2 text-xs uppercase tracking-wider text-brand-dark transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          <CheckIcon className="h-3 w-3" /> {saving ? "saving..." : "save"}
+          {saving ? "saving..." : "save address"}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="text-xs text-brand-grey transition-colors hover:text-brand-gold"
+          className="text-xs text-brand-grey/50 transition-colors hover:text-brand-grey"
         >
           cancel
         </button>
@@ -199,8 +199,8 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
   return (
     <div className="space-y-3">
       {showAdd && (
-        <div className="rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
-          <p className="mb-4 text-sm uppercase tracking-wider text-brand-pale-gold">new address</p>
+        <div className="border-b border-brand-dark-gold/10 pb-6">
+          <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-brand-grey/50">new address</p>
           <AddressForm
             initial={EMPTY}
             onSave={handleAdd}
@@ -230,11 +230,11 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
         return (
           <div
             key={addr.id}
-            className={`rounded-lg border bg-brand-dark p-5 ${isDefault ? "border-brand-dark-gold/40" : "border-brand-dark-gold/20"}`}
+            className={`py-4 border-b ${isDefault ? "border-brand-dark-gold/20" : "border-brand-dark-gold/10"}`}
           >
             {isEditing ? (
               <>
-                <p className="mb-4 text-sm uppercase tracking-wider text-brand-pale-gold">edit address</p>
+                <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-brand-grey/50">edit address</p>
                 <AddressForm
                   initial={formInitial}
                   onSave={(form) => handleUpdate(addr.id, form, addr)}
