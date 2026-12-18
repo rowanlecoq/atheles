@@ -136,6 +136,7 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
   const [embedLoading, setEmbedLoading] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const [bannerError, setBannerError] = useState(false);
 
   const { count: yearsCount, ref: yearsRef } = useCountUp(athlete.yearsTraining ?? 0);
 
@@ -175,9 +176,9 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
     <div className="bg-brand-dark">
       {/* Banner */}
       <div className="relative w-full overflow-hidden bg-brand-dark" style={{ maxHeight: 260 }}>
-        {athlete.banner ? (
+        {athlete.banner && !bannerError ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={athlete.banner} alt={athlete.name} className="block w-full object-contain object-top" style={{ maxHeight: 260 }} />
+          <img src={athlete.banner} alt={athlete.name} className="block w-full object-contain object-top" style={{ maxHeight: 260 }} onError={() => setBannerError(true)} />
         ) : (
           <div className="h-[160px] w-full bg-gradient-to-br from-white/5 via-brand-dark to-brand-dark" />
         )}
