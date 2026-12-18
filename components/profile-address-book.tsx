@@ -233,6 +233,7 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
           <div
             key={addr.id}
             className={`py-4 border-b ${isDefault ? "border-brand-dark-gold/20" : "border-brand-dark-gold/10"}`}
+            style={isDefault ? { borderLeft: "2px solid rgba(204,177,115,0.35)", paddingLeft: "12px" } : undefined}
           >
             {isEditing ? (
               <>
@@ -248,7 +249,7 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                   {/* Pin circle — tapping sets as default for non-default addresses */}
-                  <div className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5">
+                  <div className="shrink-0 pt-0.5">
                     {isDefault ? (
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold">
                         <MapPinIcon className="h-4 w-4" />
@@ -258,13 +259,10 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
                         type="button"
                         onClick={() => handleSetDefault(addr.id)}
                         title="Set as default address"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-white/25 transition-all hover:bg-brand-gold/15 hover:text-brand-gold active:scale-95"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-white/25 transition-all hover:scale-110 hover:bg-brand-gold/15 hover:text-brand-gold active:scale-95"
                       >
                         <MapPinIcon className="h-4 w-4" />
                       </button>
-                    )}
-                    {isDefault && (
-                      <span className="text-[7px] uppercase tracking-wider text-brand-gold/50">default</span>
                     )}
                   </div>
                   {/* Address text — tap to open in maps */}
@@ -274,7 +272,13 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
                     rel="noopener noreferrer"
                     className="group min-w-0 space-y-0.5"
                   >
-                    {name && <p className="text-sm text-white">{name}</p>}
+                    {name && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm text-white">{name}</p>
+                        {isDefault && <span className="rounded-full bg-brand-gold/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-brand-gold/80">default</span>}
+                      </div>
+                    )}
+                    {!name && isDefault && <span className="mb-0.5 inline-flex rounded-full bg-brand-gold/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-brand-gold/80">default</span>}
                     {addr.address1 && <p className="text-sm text-brand-grey">{addr.address1}</p>}
                     {addr.address2 && <p className="text-sm text-brand-grey">{addr.address2}</p>}
                     {line2 && <p className="text-sm text-brand-grey">{line2}</p>}

@@ -1337,60 +1337,65 @@ export default function ProfileContent() {
           className="fixed inset-0 z-[9999] flex items-end"
           onClick={() => setShowAvatarSheet(false)}
         >
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
           <div
-            className="relative w-full rounded-t-2xl bg-[#1c1a16] pb-8"
-            style={{ animation: "fi-up 0.22s cubic-bezier(0.22,1,0.36,1) both" }}
+            className="relative w-full bg-[#1a1810]"
+            style={{ borderRadius: "20px 20px 0 0", animation: "fi-up 0.22s cubic-bezier(0.22,1,0.36,1) both" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center pt-3 pb-5">
-              <div className="h-1 w-10 rounded-full bg-white/20" />
+              <div className="h-[3px] w-9 rounded-full bg-white/15" />
             </div>
-            <p className="mb-3 text-center text-[10px] uppercase tracking-[0.25em] text-brand-grey/40">profile photo</p>
-            <div className="px-4 space-y-1">
+            <p className="mb-5 px-6 font-heading text-lg font-light text-white/60">profile photo</p>
+            <div className="border-t border-brand-dark-gold/10">
               {avatar && (
-                <button
-                  type="button"
-                  onClick={() => { setShowAvatarSheet(false); setShowAvatarPreview(true); }}
-                  className="flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/5"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-white/60">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                  </svg>
-                  <span className="text-sm text-white">View photo</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => { setShowAvatarSheet(false); setShowAvatarPreview(true); }}
+                    className="flex w-full items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-white/[0.03] active:bg-white/[0.03]"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-white/40">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span className="text-sm text-white/80">view photo</span>
+                  </button>
+                  <div className="mx-6 h-px bg-brand-dark-gold/10" />
+                </>
               )}
               <button
                 type="button"
                 onClick={() => { fileInputRef.current?.click(); setShowAvatarSheet(false); }}
-                className="flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/5"
+                className="flex w-full items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-white/[0.03] active:bg-white/[0.03]"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-white/60">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-white/40">
                   <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
                 </svg>
-                <span className="text-sm text-white">Choose from library</span>
+                <span className="text-sm text-white/80">choose from library</span>
               </button>
               {avatar && (
-                <button
-                  type="button"
-                  onClick={() => { setShowAvatarSheet(false); handleRemoveAvatar(); }}
-                  className="flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/5"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-red-400">
-                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-                  </svg>
-                  <span className="text-sm text-red-400">Remove current photo</span>
-                </button>
+                <>
+                  <div className="mx-6 h-px bg-brand-dark-gold/10" />
+                  <button
+                    type="button"
+                    onClick={() => { setShowAvatarSheet(false); handleRemoveAvatar(); }}
+                    className="flex w-full items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-white/[0.03] active:bg-white/[0.03]"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-red-400/70">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                    <span className="text-sm text-red-400/80">remove current photo</span>
+                  </button>
+                </>
               )}
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAvatarSheet(false)}
-                  className="w-full rounded-xl bg-white/[0.06] py-4 text-sm text-white/50 transition-colors hover:bg-white/10"
-                >
-                  Cancel
-                </button>
-              </div>
+              <div className="mx-6 h-px bg-brand-dark-gold/10" />
+              <button
+                type="button"
+                onClick={() => setShowAvatarSheet(false)}
+                className="w-full py-5 text-sm text-brand-grey/40 transition-colors hover:text-brand-grey/60"
+              >
+                cancel
+              </button>
             </div>
           </div>
         </div>,
