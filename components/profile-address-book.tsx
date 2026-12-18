@@ -136,7 +136,17 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
   useEffect(() => {
     fetch("/api/auth/addresses")
       .then((r) => r.ok ? r.json() : null)
-      .then((d) => { if (d) { setAddresses(d.addresses); setDefaultId(d.defaultAddressId); } })
+      .then((d) => {
+        if (d) {
+          setAddresses(d.addresses);
+          const apiDefault = d.defaultAddressId as string | null;
+          const cached = typeof window !== "undefined" ? localStorage.getItem("atheles-default-address-id") : null;
+          setDefaultId(apiDefault || cached || null);
+          if (apiDefault && typeof window !== "undefined") {
+            localStorage.setItem("atheles-default-address-id", apiDefault);
+          }
+        }
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -185,11 +195,16 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
   };
 
   const handleSetDefault = async (id: string) => {
-    const prev = defaultId; setDefaultId(id);
+    const prev = defaultId;
+    setDefaultId(id);
+    if (typeof window !== "undefined") localStorage.setItem("atheles-default-address-id", id);
     const r = await fetch("/api/auth/addresses/default", {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ addressId: id }),
     });
-    if (!r.ok) setDefaultId(prev);
+    if (!r.ok) {
+      setDefaultId(prev);
+      if (typeof window !== "undefined") localStorage.removeItem("atheles-default-address-id");
+    }
   };
 
   if (loading) return null;
@@ -232,8 +247,8 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
         return (
           <div
             key={addr.id}
-            className={`py-4 border-b ${isDefault ? "border-brand-dark-gold/20" : "border-brand-dark-gold/10"}`}
-            style={isDefault ? { borderLeft: "2px solid rgba(204,177,115,0.35)", paddingLeft: "12px" } : undefined}
+            className={`py-4 border-b transition-colors ${isDefault ? "border-brand-dark-gold/20 bg-brand-gold/[0.06]" : "border-brand-dark-gold/10"}`}
+            style={isDefault ? { borderLeft: "2px solid color-mix(in srgb, var(--color-brand-gold) 50%, transparent)", paddingLeft: "12px" } : undefined}
           >
             {isEditing ? (
               <>
@@ -248,18 +263,20 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
             ) : (
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  {/* Pin circle — tapping sets as default for non-default addresses */}
+                  {/* Pin/check circle — tapping sets as default for non-default addresses */}
                   <div className="shrink-0 pt-0.5">
                     {isDefault ? (
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold">
-                        <MapPinIcon className="h-4 w-4" />
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gold/25 text-brand-gold ring-1 ring-brand-gold/40">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
                       </div>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleSetDefault(addr.id)}
                         title="Set as default address"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-white/25 transition-all hover:scale-110 hover:bg-brand-gold/15 hover:text-brand-gold active:scale-95"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-white/20 transition-all hover:scale-110 hover:bg-brand-gold/15 hover:text-brand-gold active:scale-95"
                       >
                         <MapPinIcon className="h-4 w-4" />
                       </button>
@@ -275,10 +292,10 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
                     {name && (
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm text-white">{name}</p>
-                        {isDefault && <span className="rounded-full bg-brand-gold/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-brand-gold/80">default</span>}
+                        {isDefault && <span className="rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-brand-gold ring-[0.5px] ring-brand-gold/30">default</span>}
                       </div>
                     )}
-                    {!name && isDefault && <span className="mb-0.5 inline-flex rounded-full bg-brand-gold/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-brand-gold/80">default</span>}
+                    {!name && isDefault && <span className="mb-0.5 inline-flex rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-brand-gold ring-[0.5px] ring-brand-gold/30">default</span>}
                     {addr.address1 && <p className="text-sm text-brand-grey">{addr.address1}</p>}
                     {addr.address2 && <p className="text-sm text-brand-grey">{addr.address2}</p>}
                     {line2 && <p className="text-sm text-brand-grey">{line2}</p>}
