@@ -688,6 +688,7 @@ export default function ProfileContent() {
   const [discordSuccess, setDiscordSuccess] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [addAddressTick, setAddAddressTick] = useState(0);
+  const [activeTab, setActiveTab] = useState<"overview" | "account" | "appearance" | "athlete">("overview");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -1279,7 +1280,7 @@ export default function ProfileContent() {
       : Math.min(100, ((points - tier.min) / (tier.max - tier.min)) * 100);
 
   return (
-    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-12 sm:py-16">
+    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-10 sm:py-14">
       {/* Background handled by global ThemeBackground component */}
 
       <div className="relative">
@@ -1329,88 +1330,87 @@ export default function ProfileContent() {
         document.body,
       )}
 
-      {/* Avatar & Name */}
-      <div className="mb-10 flex flex-col items-center text-center">
-        <div className="group relative mb-4">
-          <div
-            className={`profile-avatar-container relative flex h-40 w-40 items-center justify-center overflow-hidden rounded-full sm:h-44 sm:w-44 ${avatar ? "cursor-pointer" : "bg-brand-dark-gold/10"}`}
-            onClick={() => avatar && setShowAvatarPreview(true)}
-          >
-            {avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={avatar}
-                alt="Profile photo"
-                width={144}
-                height={144}
-                className="absolute inset-0 h-full w-full scale-[1.02] object-cover transition-transform group-hover:scale-110"
-              />
-            ) : (
-              <span className="font-heading text-2xl text-brand-gold">
-                {initials}
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="absolute -bottom-3 -right-3 sm:-bottom-2 sm:-right-2 flex h-9 w-9 items-center justify-center rounded-full border border-brand-dark-gold/30 bg-brand-dark text-brand-grey transition-colors hover:border-brand-gold hover:text-brand-gold"
-            aria-label="Change profile photo"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-3.5 w-3.5"
+      {/* Header */}
+      <div className="mb-7">
+        <div className="flex items-start gap-5">
+          {/* Avatar */}
+          <div className="group relative shrink-0">
+            <div
+              className={`relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-2xl ring-1 ring-brand-dark-gold/40 sm:h-24 sm:w-24 ${avatar ? "cursor-pointer" : ""}`}
+              style={avatar ? undefined : { background: "linear-gradient(135deg, #2a2419 0%, #1e1a13 100%)" }}
+              onClick={() => avatar && setShowAvatarPreview(true)}
             >
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={handleAvatarChange}
-            className="hidden"
-          />
-        </div>
-        {avatar && (
-          <div className="mb-2 flex items-center gap-3">
+              {avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={avatar}
+                  alt="Profile photo"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <span className="font-heading text-xl text-brand-gold">{initials}</span>
+              )}
+              <div className="absolute inset-0 rounded-2xl ring-inset ring-white/5" />
+            </div>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="text-xs text-brand-grey transition-colors hover:text-brand-gold"
+              className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#1a1a1a] ring-1 ring-brand-dark-gold/40 text-brand-grey transition-all hover:text-brand-gold hover:ring-brand-gold/60"
+              aria-label="Change profile photo"
             >
-              change photo
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
             </button>
+            <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} className="hidden" />
+          </div>
+
+          {/* Identity */}
+          <div className="min-w-0 pt-1">
+            <div className={`mb-2.5 inline-flex items-center rounded-full bg-gradient-to-r ${tier.barGradient} px-2.5 py-0.5`}>
+              <span className="text-[9px] font-semibold uppercase tracking-widest text-white/90">{tier.name}</span>
+            </div>
+            <h1 className="font-heading text-2xl leading-tight text-white sm:text-3xl">{user.name}</h1>
+            <p className="mt-1.5 text-xs text-brand-grey/60 tracking-wide">
+              {points.toLocaleString()} pts &nbsp;·&nbsp; since {memberSince}
+            </p>
+          </div>
+        </div>
+
+        {avatar && (
+          <div className="mt-3 flex items-center gap-3" style={{ paddingLeft: "calc(88px + 20px)" }}>
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="text-xs text-brand-grey hover:text-brand-gold transition-colors">change photo</button>
             <span className="text-brand-dark-gold/30">|</span>
-            <button
-              type="button"
-              onClick={handleRemoveAvatar}
-              className="text-xs text-brand-grey transition-colors hover:text-red-400"
-            >
-              remove
-            </button>
+            <button type="button" onClick={handleRemoveAvatar} className="text-xs text-brand-grey hover:text-red-400 transition-colors">remove</button>
           </div>
         )}
-        {avatarError && (
-          <p className="mt-1 text-xs text-red-400">{avatarError}</p>
-        )}
-        <div className="profile-hero-text">
-          <h1 className="font-heading text-2xl text-brand-gold sm:text-3xl">
-            {user.name}
-          </h1>
-          <p className="mt-1 text-base text-brand-grey sm:text-sm">{user.email}</p>
-          <p className="mt-1 text-sm uppercase tracking-wider text-brand-dark-gold sm:text-xs">
-            member since {memberSince}
-          </p>
-        </div>
+        {avatarError && <p className="mt-1 text-xs text-red-400">{avatarError}</p>}
       </div>
+
+      {/* Tab navigation */}
+      <div className="mb-7 border-b border-white/[0.07]">
+        <nav className="flex gap-6 sm:gap-8">
+          {(["overview", "account", "appearance", ...(user.isAthlete || user.isAdmin ? ["athlete"] : [])] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab as typeof activeTab)}
+              className={`-mb-px pb-3 text-sm tracking-wide transition-colors ${
+                activeTab === tab
+                  ? "border-b border-brand-gold text-brand-gold"
+                  : "text-brand-grey/70 hover:text-white"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Overview tab */}
+      {activeTab === "overview" && (
+      <div>
 
       {/* Points & Tier Progress */}
       <div className="profile-tier-section relative mb-8 overflow-hidden rounded-lg border border-brand-dark-gold/20 bg-brand-dark">
@@ -1418,34 +1418,27 @@ export default function ProfileContent() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-gold/5 via-transparent to-brand-gold/3" />
 
         <div className="relative p-6" style={{ textTransform: "uppercase" }}>
-          {/* Header - gradient title + tier name */}
-          <div className="mb-5 text-center">
-            <p
-              className={`mx-auto w-fit mb-1.5 bg-gradient-to-r ${tier.titleGradient} bg-clip-text text-xs font-medium tracking-[0.25em] text-transparent`}
-            >
-              LOYALTY REWARDS
-            </p>
-            <p
-              className={`mx-auto w-fit bg-gradient-to-r ${tier.titleGradient} bg-clip-text text-2xl font-medium tracking-[0.25em] text-transparent`}
-            >
-              {tier.name}
-            </p>
-          </div>
-
-          {/* Points display */}
-          <div className="mb-6 flex justify-center">
-            <div className="relative">
-              <p className="text-center text-5xl font-light tracking-tight text-brand-gold">
+          {/* Header - tier name + points */}
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.25em] text-brand-grey/60">
+                loyalty rewards
+              </p>
+              <p
+                className={`mt-0.5 bg-gradient-to-r ${tier.titleGradient} bg-clip-text text-xl font-medium tracking-[0.2em] text-transparent`}
+              >
+                {tier.name}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-3xl font-light tracking-tight text-brand-gold">
                 {points.toLocaleString()}
               </p>
-              <p className="mt-0.5 text-center text-xs tracking-[0.2em] text-brand-pale-gold/60">
-                POINTS EARNED
-              </p>
-              {/* Decorative sparkles */}
-              <svg className="absolute -left-4 -top-1 animate-pulse text-brand-gold/40" style={{ width: 12, height: 12, animationDuration: "2.5s" }} viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0L7.5 4.5 12 6 7.5 7.5 6 12 4.5 7.5 0 6 4.5 4.5Z"/></svg>
-              <svg className="absolute -right-4 top-2 animate-pulse text-brand-gold/30" style={{ width: 10, height: 10, animationDuration: "3s", animationDelay: "0.8s" }} viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0L7.5 4.5 12 6 7.5 7.5 6 12 4.5 7.5 0 6 4.5 4.5Z"/></svg>
+              <p className="text-[10px] tracking-[0.2em] text-brand-pale-gold/50 uppercase">points</p>
             </div>
           </div>
+
+          {/* points moved to header */}
 
           {/* Current tier → Next tier labels */}
           <div className="mb-2 flex items-center justify-between">
@@ -1469,34 +1462,12 @@ export default function ProfileContent() {
 
           {/* Tier progress bar */}
           <div className="mb-3">
-            <div className="relative h-6 w-full overflow-hidden rounded-full bg-brand-dark-gold/10 shadow-inner">
+            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-brand-dark-gold/15">
               {/* Filled bar */}
               <div
-                className={`relative h-full rounded-full bg-gradient-to-r ${tier.barGradient} transition-all duration-1000 ease-out`}
-                style={{ width: `${Math.max(progressInTier, 3)}%` }}
-              >
-                {/* Smooth shimmer */}
-                <div
-                  className="absolute inset-0 rounded-full"
-                  style={{ animation: "shimmerFlow 3s ease-in-out infinite" }}
-                >
-                  <div
-                    className="h-full w-full rounded-full"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 40%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.12) 60%, transparent 100%)",
-                    }}
-                  />
-                </div>
-                {/* Sparkles across the bar */}
-                <svg className="bar-sparkle absolute left-[12%] top-1 animate-pulse text-white/50" style={{ width: 6, height: 6, animationDuration: "2s" }} viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0L7.5 4.5 12 6 7.5 7.5 6 12 4.5 7.5 0 6 4.5 4.5Z"/></svg>
-                <svg className="bar-sparkle absolute left-[30%] top-3 animate-pulse text-white/40" style={{ width: 5, height: 5, animationDuration: "2.5s", animationDelay: "0.5s" }} viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0L7.5 4.5 12 6 7.5 7.5 6 12 4.5 7.5 0 6 4.5 4.5Z"/></svg>
-                <svg className="bar-sparkle absolute left-[50%] top-0.5 animate-pulse text-white/50" style={{ width: 6, height: 6, animationDuration: "2.2s", animationDelay: "1s" }} viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0L7.5 4.5 12 6 7.5 7.5 6 12 4.5 7.5 0 6 4.5 4.5Z"/></svg>
-                <svg className="bar-sparkle absolute left-[70%] top-2.5 animate-pulse text-white/35" style={{ width: 5, height: 5, animationDuration: "2.8s", animationDelay: "1.5s" }} viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0L7.5 4.5 12 6 7.5 7.5 6 12 4.5 7.5 0 6 4.5 4.5Z"/></svg>
-                <svg className="bar-sparkle absolute left-[88%] top-1 animate-pulse text-white/45" style={{ width: 6, height: 6, animationDuration: "2.3s", animationDelay: "0.3s" }} viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0L7.5 4.5 12 6 7.5 7.5 6 12 4.5 7.5 0 6 4.5 4.5Z"/></svg>
-                {/* Edge glow */}
-                <div className="absolute right-0 top-0 h-full w-4 rounded-full bg-white/15 blur-sm" />
-              </div>
+                className={`h-full rounded-full bg-gradient-to-r ${tier.barGradient} transition-all duration-1000 ease-out`}
+                style={{ width: `${Math.max(progressInTier, 2)}%` }}
+              />
             </div>
           </div>
 
@@ -1737,6 +1708,13 @@ export default function ProfileContent() {
           </div>
         </div>
       )}
+
+      </div>
+      )}
+
+      {/* Account tab */}
+      {activeTab === "account" && (
+      <div>
 
       {/* Profile Settings */}
       <div className="profile-settings-section mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
@@ -2012,6 +1990,13 @@ export default function ProfileContent() {
         </div>
       </div>
 
+      </div>
+      )}
+
+      {/* Appearance tab */}
+      {activeTab === "appearance" && (
+      <div>
+
       {/* Appearance */}
       <div className="profile-theme-section mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-6">
         <div className="mb-6 flex items-center justify-between">
@@ -2115,8 +2100,19 @@ export default function ProfileContent() {
         </div>
       </div>
 
-      {/* Athlete Profile — shown for athlete-tier accounts and any account linked to an athlete profile */}
-      <AthleteProfileSection />
+      </div>
+      )}
+
+      {/* Athlete tab */}
+      {(user.isAthlete || user.isAdmin) && activeTab === "athlete" && (
+      <div>
+        <AthleteProfileSection />
+      </div>
+      )}
+
+      {/* Account tab (address + links) */}
+      {activeTab === "account" && (
+      <div>
 
       {/* Address Book */}
       <div className="mb-8 rounded-lg border border-brand-dark-gold/20 bg-brand-dark p-5">
@@ -2231,6 +2227,9 @@ export default function ProfileContent() {
         </div>,
         document.body,
       )}
+      </div>
+      )}
+
       </div>
     </div>
   );
