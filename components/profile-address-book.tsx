@@ -227,6 +227,8 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
           country: addr.country ?? "",
         };
 
+        const mapsUrl = `https://maps.google.com/maps?q=${encodeURIComponent([addr.address1, addr.address2, addr.city, addr.province, addr.zip, addr.country].filter(Boolean).join(", "))}`;
+
         return (
           <div
             key={addr.id}
@@ -245,38 +247,56 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
             ) : (
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className={`mt-0.5 flex h-7 w-7 flex-none items-center justify-center rounded-full ${isDefault ? "bg-brand-gold/20 text-brand-gold" : "bg-white/5 text-white/30"}`}>
-                    <MapPinIcon className="h-3.5 w-3.5" />
+                  {/* Pin circle — tapping sets as default for non-default addresses */}
+                  <div className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5">
+                    {isDefault ? (
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold">
+                        <MapPinIcon className="h-4 w-4" />
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSetDefault(addr.id)}
+                        title="Set as default address"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-white/25 transition-all hover:bg-brand-gold/15 hover:text-brand-gold active:scale-95"
+                      >
+                        <MapPinIcon className="h-4 w-4" />
+                      </button>
+                    )}
+                    {isDefault && (
+                      <span className="text-[7px] uppercase tracking-wider text-brand-gold/50">default</span>
+                    )}
                   </div>
-                  <div className="space-y-0.5">
+                  {/* Address text — tap to open in maps */}
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group min-w-0 space-y-0.5"
+                  >
                     {name && <p className="text-sm text-white">{name}</p>}
                     {addr.address1 && <p className="text-sm text-brand-grey">{addr.address1}</p>}
                     {addr.address2 && <p className="text-sm text-brand-grey">{addr.address2}</p>}
                     {line2 && <p className="text-sm text-brand-grey">{line2}</p>}
                     {addr.country && <p className="text-sm text-brand-grey">{addr.country}</p>}
-                    {!isDefault && addresses.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleSetDefault(addr.id)}
-                        className="mt-1 text-xs text-brand-grey/50 transition-colors hover:text-brand-gold"
-                      >
-                        set as default →
-                      </button>
-                    )}
-                  </div>
+                    <p className="mt-0.5 text-[9px] text-brand-grey/30 opacity-0 transition-opacity group-hover:opacity-100">open in maps ↗</p>
+                  </a>
                 </div>
-                <div className="flex flex-none gap-2">
+                {/* Edit and delete — proper tap targets */}
+                <div className="flex shrink-0 items-start">
                   <button
                     type="button"
                     onClick={() => { setEditId(addr.id); setShowAdd(false); setError(""); }}
-                    className="text-xs text-brand-grey transition-colors hover:text-brand-gold"
+                    title="Edit address"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-brand-grey/40 transition-colors hover:bg-white/5 hover:text-brand-gold"
                   >
                     <PencilIcon className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(addr.id)}
-                    className="text-xs text-brand-grey/50 transition-colors hover:text-red-400"
+                    title="Delete address"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-brand-grey/30 transition-colors hover:bg-white/5 hover:text-red-400"
                   >
                     <XMarkIcon className="h-4 w-4" />
                   </button>

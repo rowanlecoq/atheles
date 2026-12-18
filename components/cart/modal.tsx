@@ -810,6 +810,11 @@ export default function CartModal() {
                       setDeliveryAddress(parts.join(", "));
                       setDefaultAddressId(addr.id);
                       try { localStorage.setItem("atheles-delivery-address", parts.join(", ")); } catch {}
+                      fetch("/api/auth/addresses/default", {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ addressId: addr.id }),
+                      }).catch(() => {});
                       setShowAddressSheet(false);
                     }}
                     className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-white/5 active:bg-white/5"
