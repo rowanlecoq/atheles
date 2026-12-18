@@ -192,8 +192,6 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
         ) : (
           <div className="h-[160px] w-full bg-gradient-to-br from-white/5 via-brand-dark to-brand-dark" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-brand-dark/10" />
-
         {/* Back button */}
         <Link
           href="/athletes"
@@ -205,27 +203,28 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
           athletes
         </Link>
 
-        {/* Athlete info overlaid at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8">
-          <h1 className="font-heading text-4xl text-white drop-shadow-lg sm:text-5xl md:text-6xl">{athlete.name}</h1>
-          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-brand-gold">{athlete.role}</p>
-          {athlete.socials.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {athlete.socials.map((s) => (
-                <a
-                  key={s.platform + s.url}
-                  href={socialUrl(s)}
-                  target={socialUrl(s).startsWith("mailto:") ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white/70 backdrop-blur-sm transition-colors hover:bg-black/60 hover:text-white"
-                  aria-label={s.platform}
-                >
-                  <SocialIcon platform={s.platform} />
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
+      </div>
+
+      {/* Athlete info below banner */}
+      <div className="px-5 pt-5 pb-2 sm:px-8">
+        <h1 className="font-heading text-4xl text-white sm:text-5xl md:text-6xl">{athlete.name}</h1>
+        <p className="mt-1 text-xs uppercase tracking-[0.2em] text-brand-gold">{athlete.role}</p>
+        {athlete.socials.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {athlete.socials.map((s) => (
+              <a
+                key={s.platform + s.url}
+                href={socialUrl(s)}
+                target={socialUrl(s).startsWith("mailto:") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white/70 backdrop-blur-sm transition-colors hover:bg-black/60 hover:text-white"
+                aria-label={s.platform}
+              >
+                <SocialIcon platform={s.platform} />
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Content */}
