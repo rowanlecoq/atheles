@@ -1280,7 +1280,7 @@ export default function ProfileContent() {
       : Math.min(100, ((points - tier.min) / (tier.max - tier.min)) * 100);
 
   return (
-    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-10 sm:py-14 min-h-screen bg-gradient-to-b from-[#1c1810] to-brand-dark">
+    <div className="animate-profile-slide-up relative mx-auto max-w-2xl px-4 py-10 sm:py-14 min-h-screen bg-gradient-to-b from-[#1c1810] to-brand-dark antialiased">
       {/* Background handled by global ThemeBackground component */}
 
       <div className="relative">
