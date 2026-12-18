@@ -123,10 +123,7 @@ function PromoCodeReveal({ code, value, inline }: { code: string; value?: string
     <button
       type="button"
       onClick={() => setRevealed(true)}
-      className={inline
-        ? "rounded-full border border-brand-gold/20 bg-brand-gold/10 px-2.5 py-1 text-[9px] uppercase tracking-wide text-brand-gold transition-colors hover:bg-brand-gold/15"
-        : "w-full rounded-xl border border-brand-gold/20 bg-brand-gold/10 px-4 py-3.5 text-xs uppercase tracking-wide text-brand-gold transition-colors hover:bg-brand-gold/15"
-      }
+      className="rounded-full border border-brand-gold/20 bg-brand-gold/10 px-3 py-1.5 text-[10px] uppercase tracking-widest text-brand-gold transition-colors hover:bg-brand-gold/15"
     >
       reveal code
     </button>
@@ -201,23 +198,27 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
       <div className="px-5 pt-5 pb-2 sm:px-8">
         <h1 className="font-heading text-4xl text-white sm:text-5xl md:text-6xl">{athlete.name}</h1>
         <p className="mt-1 text-xs uppercase tracking-[0.2em] text-brand-gold">{athlete.role}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {athlete.socials.map((s) => (
-            <a
-              key={s.platform + s.url}
-              href={socialUrl(s)}
-              target={socialUrl(s).startsWith("mailto:") ? undefined : "_blank"}
-              rel="noopener noreferrer"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white/70 backdrop-blur-sm transition-colors hover:bg-black/60 hover:text-white"
-              aria-label={s.platform}
-            >
-              <SocialIcon platform={s.platform} />
-            </a>
-          ))}
-          {athlete.promoCode && (
+        {athlete.socials.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {athlete.socials.map((s) => (
+              <a
+                key={s.platform + s.url}
+                href={socialUrl(s)}
+                target={socialUrl(s).startsWith("mailto:") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white/70 backdrop-blur-sm transition-colors hover:bg-black/60 hover:text-white"
+                aria-label={s.platform}
+              >
+                <SocialIcon platform={s.platform} />
+              </a>
+            ))}
+          </div>
+        )}
+        {athlete.promoCode && (
+          <div className="mt-3">
             <PromoCodeReveal code={athlete.promoCode} value={athlete.promoValue} inline />
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Content */}
