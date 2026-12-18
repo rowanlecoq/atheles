@@ -442,10 +442,12 @@ export default function AdminAthletesPage() {
                   <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">their kit</label>
                   <div className="space-y-2">
                     {(a.kit || []).map((item, j) => (
-                      <div key={j} className="flex gap-2">
-                        <input type="text" value={item.handle} onChange={(e) => updateKitItem(i, j, "handle", e.target.value)} placeholder="product handle (e.g. compression-shorts)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                        <input type="text" value={item.label} onChange={(e) => updateKitItem(i, j, "label", e.target.value)} placeholder="display label (e.g. Performance Shorts)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                        <button type="button" onClick={() => removeKitItem(i, j)} className="flex-none p-1 text-brand-grey/40 transition-colors hover:text-red-400"><XMarkIcon className="h-3.5 w-3.5" /></button>
+                      <div key={j} className="flex flex-col gap-1.5">
+                        <div className="flex gap-2">
+                          <input type="text" value={item.handle} onChange={(e) => updateKitItem(i, j, "handle", e.target.value)} placeholder="product handle (e.g. compression-shorts)" className="min-w-0 flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                          <button type="button" onClick={() => removeKitItem(i, j)} className="flex-none p-1 text-brand-grey/40 transition-colors hover:text-red-400"><XMarkIcon className="h-3.5 w-3.5" /></button>
+                        </div>
+                        <input type="text" value={item.label} onChange={(e) => updateKitItem(i, j, "label", e.target.value)} placeholder="display label (e.g. Performance Shorts)" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
                       </div>
                     ))}
                   </div>
@@ -457,10 +459,12 @@ export default function AdminAthletesPage() {
                   <label className="mb-2 block text-[10px] uppercase tracking-wider text-brand-grey">training split</label>
                   <div className="space-y-2">
                     {(a.trainingSplit || []).map((item, j) => (
-                      <div key={j} className="flex gap-2">
-                        <input type="text" value={item.day} onChange={(e) => updateSplitItem(i, j, "day", e.target.value)} placeholder="day (e.g. monday)" className="w-28 flex-none rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                        <input type="text" value={item.focus} onChange={(e) => updateSplitItem(i, j, "focus", e.target.value)} placeholder="focus (e.g. upper body push)" className="flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
-                        <button type="button" onClick={() => removeSplitItem(i, j)} className="flex-none p-1 text-brand-grey/40 transition-colors hover:text-red-400"><XMarkIcon className="h-3.5 w-3.5" /></button>
+                      <div key={j} className="flex flex-col gap-1.5">
+                        <div className="flex gap-2">
+                          <input type="text" value={item.day} onChange={(e) => updateSplitItem(i, j, "day", e.target.value)} placeholder="day (e.g. monday)" className="min-w-0 flex-1 rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
+                          <button type="button" onClick={() => removeSplitItem(i, j)} className="flex-none p-1 text-brand-grey/40 transition-colors hover:text-red-400"><XMarkIcon className="h-3.5 w-3.5" /></button>
+                        </div>
+                        <input type="text" value={item.focus} onChange={(e) => updateSplitItem(i, j, "focus", e.target.value)} placeholder="focus (e.g. upper body push)" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-xs text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
                       </div>
                     ))}
                   </div>
