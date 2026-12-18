@@ -185,16 +185,10 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
   return (
     <div className="bg-brand-dark">
       {/* Banner */}
-      <div className="relative h-[42vh] min-h-[240px] max-h-[420px] overflow-hidden bg-brand-dark">
+      <div className="relative h-[42vh] min-h-[240px] max-h-[420px] overflow-hidden">
         {athlete.banner ? (
-          <>
-            {/* Blurred bg so the full image has a backdrop */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={athlete.banner} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover scale-110 blur-2xl opacity-60" />
-            {/* Full image contained */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={athlete.banner} alt={athlete.name} className="relative h-full w-full object-contain" />
-          </>
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={athlete.banner} alt={athlete.name} className="h-full w-full object-cover object-top" />
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-white/5 via-brand-dark to-brand-dark" />
         )}
