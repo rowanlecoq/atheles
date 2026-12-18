@@ -23,9 +23,10 @@ export function HomepageProductCard({
 
   return (
     <div ref={ref} className="fi-anim group h-full">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-brand-dark transition-all duration-700 hover:shadow-[0_16px_60px_rgba(127,111,76,0.12)] md:aspect-auto md:h-full">
-        {/* Vignette — card edges fade into page background */}
-        <div className="absolute inset-0 z-10 pointer-events-none" style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 45%, #1a1a1a 92%)" }} />
+      <div
+        className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-brand-dark transition-all duration-700 hover:shadow-[0_16px_60px_rgba(127,111,76,0.12)] md:aspect-auto md:h-full"
+        style={{ maskImage: "radial-gradient(ellipse at 50% 45%, black 50%, transparent 88%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 45%, black 50%, transparent 88%)" }}
+      >
 
         {!product.availableForSale && (
           <div className="absolute right-3 top-3 z-20">
