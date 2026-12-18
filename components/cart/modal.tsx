@@ -436,7 +436,8 @@ export default function CartModal() {
   const closedAtRef = useRef(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [newItemIds, setNewItemIds] = useState<Set<string>>(new Set());
-  const prevLineIdsRef = useRef(new Set<string>());
+  const closedIdsRef = useRef<Set<string> | null>(null); // ids present when cart last closed (null = never opened)
+  const prevOpenIdsRef = useRef(new Set<string>()); // ids tracked during current open session
   const [modalMounted, setModalMounted] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -513,27 +514,42 @@ export default function CartModal() {
     if (!cart) createCartAndSetCookie();
   }, [cart]);
 
-  // Detect newly added items and mark them — stays active until cart is closed
+  // On open: pulse anything added since the cart was last closed.
+  // On close: snapshot current ids so next open knows what's "old".
+  const cartLinesRef = useRef(cart?.lines);
+  cartLinesRef.current = cart?.lines;
   useEffect(() => {
-    if (!cart) return;
+    if (isOpen) {
+      const currentIds = new Set((cartLinesRef.current ?? []).map((l) => l.merchandise.id));
+      const closed = closedIdsRef.current;
+      // null = first ever open → pulse everything present
+      const added = closed === null
+        ? [...currentIds]
+        : [...currentIds].filter((id) => !closed.has(id));
+      setNewItemIds(new Set(added));
+      prevOpenIdsRef.current = currentIds;
+    } else {
+      // snapshot so next open can diff against it
+      closedIdsRef.current = new Set((cartLinesRef.current ?? []).map((l) => l.merchandise.id));
+      setNewItemIds(new Set());
+      prevOpenIdsRef.current = new Set();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  // Also detect items added while the cart is already open
+  useEffect(() => {
+    if (!cart || !isOpen) return;
     const currentIds = new Set(cart.lines.map((l) => l.merchandise.id));
-    if (prevLineIdsRef.current.size > 0) {
-      const added = [...currentIds].filter((id) => !prevLineIdsRef.current.has(id));
+    if (prevOpenIdsRef.current.size > 0) {
+      const added = [...currentIds].filter((id) => !prevOpenIdsRef.current.has(id));
       if (added.length > 0) {
         setNewItemIds((prev) => new Set([...prev, ...added]));
       }
     }
-    prevLineIdsRef.current = currentIds;
+    prevOpenIdsRef.current = currentIds;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart?.lines]);
-
-  // Clear new-item highlights when cart is closed
-  useEffect(() => {
-    if (!isOpen) {
-      setNewItemIds(new Set());
-      prevLineIdsRef.current = new Set();
-    }
-  }, [isOpen]);
 
   // open-cart event from add-to-cart buttons (respects cooldown)
   useEffect(() => {
