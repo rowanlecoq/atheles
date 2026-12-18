@@ -261,7 +261,7 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
               {athlete.yearsTraining ? (
                 <div ref={yearsRef}>
                   <p className="font-heading text-2xl text-brand-gold sm:text-3xl">{yearsCount}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">years training</p>
+                  <p className="mt-1 text-[10px] uppercase tracking-wider text-brand-grey">years active</p>
                 </div>
               ) : null}
             </div>

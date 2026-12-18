@@ -382,7 +382,7 @@ export default function AdminAthletesPage() {
                     <input type="text" value={a.hometown} onChange={(e) => update(i, "hometown", e.target.value)} placeholder="e.g. toronto" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">years training</label>
+                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-brand-grey">years active</label>
                     <input type="number" value={a.yearsTraining || ""} onChange={(e) => update(i, "yearsTraining", parseInt(e.target.value) || 0)} placeholder="0" className="w-full rounded border border-brand-dark-gold/20 bg-transparent px-3 py-2 text-sm text-white placeholder:text-brand-grey/40 focus:border-brand-gold focus:outline-none" />
                   </div>
                 </div>
