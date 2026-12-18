@@ -680,6 +680,7 @@ export default function ProfileContent() {
   const [deleting, setDeleting] = useState(false);
   const [modalMounted, setModalMounted] = useState(false);
   const [showAvatarPreview, setShowAvatarPreview] = useState(false);
+  const [showAvatarSheet, setShowAvatarSheet] = useState(false);
   const [discountRevealed, setDiscountRevealed] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
   const [themeGlobal, setThemeGlobal] = useState(false);
@@ -695,7 +696,7 @@ export default function ProfileContent() {
   useEffect(() => { setModalMounted(true); }, []);
 
   useEffect(() => {
-    const locked = showAvatarPreview || showDeleteModal;
+    const locked = showAvatarPreview || showDeleteModal || showAvatarSheet;
     if (!locked) return;
     document.documentElement.style.overflow = "hidden";
     const prevent = (e: TouchEvent) => { if (e.touches.length < 2) e.preventDefault(); };
@@ -704,7 +705,7 @@ export default function ProfileContent() {
       document.documentElement.style.overflow = "";
       document.removeEventListener("touchmove", prevent);
     };
-  }, [showAvatarPreview, showDeleteModal]);
+  }, [showAvatarPreview, showDeleteModal, showAvatarSheet]);
 
   // Read cache synchronously before first paint — no skeleton flash on navigation
   useLayoutEffect(() => {
@@ -1330,39 +1331,87 @@ export default function ProfileContent() {
         document.body,
       )}
 
+      {/* Avatar bottom sheet */}
+      {showAvatarSheet && typeof document !== "undefined" && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] flex items-end"
+          onClick={() => setShowAvatarSheet(false)}
+        >
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div
+            className="relative w-full rounded-t-2xl bg-[#1c1a16] pb-8"
+            style={{ animation: "fi-up 0.22s cubic-bezier(0.22,1,0.36,1) both" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-center pt-3 pb-5">
+              <div className="h-1 w-10 rounded-full bg-white/20" />
+            </div>
+            <p className="mb-3 text-center text-[10px] uppercase tracking-[0.25em] text-brand-grey/40">profile photo</p>
+            <div className="px-4 space-y-1">
+              <button
+                type="button"
+                onClick={() => { setShowAvatarSheet(false); setTimeout(() => fileInputRef.current?.click(), 150); }}
+                className="flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/5"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-white/60">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span className="text-sm text-white">Choose from library</span>
+              </button>
+              {avatar && (
+                <button
+                  type="button"
+                  onClick={() => { setShowAvatarSheet(false); handleRemoveAvatar(); }}
+                  className="flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-colors hover:bg-white/5 active:bg-white/5"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 flex-none text-red-400">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                  </svg>
+                  <span className="text-sm text-red-400">Remove current photo</span>
+                </button>
+              )}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAvatarSheet(false)}
+                  className="w-full rounded-xl bg-white/[0.06] py-4 text-sm text-white/50 transition-colors hover:bg-white/10"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+
       {/* Header */}
       <div className="mb-7">
         <div className="flex items-start gap-5">
           {/* Avatar */}
-          <div className="group relative shrink-0">
+          <div className="relative shrink-0 cursor-pointer" onClick={() => setShowAvatarSheet(true)}>
             <div
-              className={`relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full ring-1 ring-brand-dark-gold/40 sm:h-24 sm:w-24 ${avatar ? "cursor-pointer" : ""}`}
+              className="relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full ring-1 ring-brand-dark-gold/40 sm:h-24 sm:w-24"
               style={avatar ? undefined : { background: "linear-gradient(135deg, #2a2419 0%, #1e1a13 100%)" }}
-              onClick={() => avatar && setShowAvatarPreview(true)}
             >
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={avatar}
                   alt="Profile photo"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
                 <span className="font-heading text-xl text-brand-gold">{initials}</span>
               )}
               <div className="absolute inset-0 rounded-full ring-inset ring-white/5" />
             </div>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#1a1a1a] ring-1 ring-brand-dark-gold/40 text-brand-grey transition-all hover:text-brand-gold hover:ring-brand-gold/60"
-              aria-label="Change profile photo"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                <circle cx="12" cy="13" r="4" />
+            {/* Edit indicator */}
+            <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-gold">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-brand-dark">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
               </svg>
-            </button>
+            </div>
             <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} className="hidden" />
           </div>
 
@@ -1378,14 +1427,7 @@ export default function ProfileContent() {
           </div>
         </div>
 
-        {avatar && (
-          <div className="mt-3 flex items-center gap-3" style={{ paddingLeft: "calc(88px + 20px)" }}>
-            <button type="button" onClick={() => fileInputRef.current?.click()} className="text-xs text-brand-grey hover:text-brand-gold transition-colors">change photo</button>
-            <span className="text-brand-dark-gold/30">|</span>
-            <button type="button" onClick={handleRemoveAvatar} className="text-xs text-brand-grey hover:text-red-400 transition-colors">remove</button>
-          </div>
-        )}
-        {avatarError && <p className="mt-1 text-xs text-red-400">{avatarError}</p>}
+        {avatarError && <p className="mt-2 text-xs text-red-400">{avatarError}</p>}
       </div>
 
       {/* Tab navigation */}
