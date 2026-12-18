@@ -3,11 +3,16 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+// persists across client-side navigations so remounts don't re-hide the navbar
+let hasShellEnteredOnce = false;
+let hasShellAnimDoneOnce = false;
+
 export function NavbarShell({ children }: { children: ReactNode }) {
-  const [entered, setEntered] = useState(false);
-  const [animDone, setAnimDone] = useState(false);
+  const [entered, setEntered] = useState(hasShellEnteredOnce);
+  const [animDone, setAnimDone] = useState(hasShellAnimDoneOnce);
 
   useEffect(() => {
+    hasShellEnteredOnce = true;
     setEntered(true);
   }, []);
 
@@ -21,7 +26,10 @@ export function NavbarShell({ children }: { children: ReactNode }) {
       // children (any CSS transform — even translateY(0) — creates one).
       style={animDone ? { transform: "none" } : undefined}
       onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) setAnimDone(true);
+        if (e.target === e.currentTarget) {
+          hasShellAnimDoneOnce = true;
+          setAnimDone(true);
+        }
       }}
     >
       {children}
