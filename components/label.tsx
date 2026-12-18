@@ -26,7 +26,7 @@ const Label = ({
           {title}
         </h3>
         <Price
-          className="flex-none rounded-full bg-brand-gold p-2 text-brand-dark"
+          className="flex-none rounded-full bg-gradient-to-br from-brand-gold to-brand-pale-gold p-2 text-brand-dark"
           amount={amount}
           currencyCode={currencyCode}
           currencyCodeClassName="hidden @[275px]/label:inline"

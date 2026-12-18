@@ -71,7 +71,7 @@ export function HomepageProductCard({
         <div className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-brand-dark via-brand-dark/85 to-transparent p-5 pt-20">
           <h3 className="font-heading text-base font-light leading-snug text-white">{product.title}</h3>
           <Price
-            className="text-xs tracking-wider text-brand-dark-gold/80 mt-0.5"
+            className="mt-0.5 text-xs tracking-wider bg-gradient-to-r from-brand-dark-gold to-brand-pale-gold bg-clip-text text-transparent"
             amount={product.priceRange.maxVariantPrice.amount}
             currencyCode={product.priceRange.maxVariantPrice.currencyCode}
           />

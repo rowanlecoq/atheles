@@ -908,7 +908,7 @@ export default function CartModal() {
                   </svg>
                   <div className="min-w-0 flex-1">
                     <p className="text-[9px] uppercase tracking-wider text-brand-grey/40">delivering to</p>
-                    <p className="mt-0.5 truncate text-sm text-brand-pale-gold">{deliveryAddress}</p>
+                    <p className="mt-0.5 truncate bg-gradient-to-r from-brand-gold to-brand-pale-gold bg-clip-text text-transparent text-sm">{deliveryAddress}</p>
                   </div>
                   <span className="mt-1 flex-none whitespace-nowrap text-[10px] text-brand-grey/40 transition-colors group-hover:text-brand-gold">change</span>
                 </button>
@@ -1053,7 +1053,7 @@ export default function CartModal() {
                       <div className="flex items-center justify-between border-t border-brand-dark-gold/15 pt-3">
                         <span className="text-xs uppercase tracking-[0.15em] text-brand-grey/60">Total</span>
                         <Price
-                          className="font-heading text-xl font-light text-brand-gold"
+                          className="font-heading text-xl font-light bg-gradient-to-r from-brand-gold to-brand-pale-gold bg-clip-text text-transparent"
                           amount={cart.cost.totalAmount.amount}
                           currencyCode={cart.cost.totalAmount.currencyCode}
                         />

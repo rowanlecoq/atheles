@@ -41,7 +41,7 @@ export default async function Footer() {
 
           {/* Column 2: The Team */}
           <div>
-            <h3 className="mb-4 font-heading text-sm uppercase tracking-wider text-brand-gold">
+            <h3 className="mb-4 font-heading text-sm uppercase tracking-wider bg-gradient-to-r from-brand-gold to-brand-pale-gold bg-clip-text text-transparent">
               Atheles Team
             </h3>
             <ul className="space-y-2">
@@ -68,7 +68,7 @@ export default async function Footer() {
 
           {/* Column 3: Help / Shopify Menu */}
           <div>
-            <h3 className="mb-4 font-heading text-sm uppercase tracking-wider text-brand-gold">
+            <h3 className="mb-4 font-heading text-sm uppercase tracking-wider bg-gradient-to-r from-brand-gold to-brand-pale-gold bg-clip-text text-transparent">
               Need Help?
             </h3>
             <ul className="space-y-2">
@@ -102,7 +102,7 @@ export default async function Footer() {
 
           {/* Column 4: Newsletter + Social */}
           <div>
-            <h3 className="mb-4 font-heading text-sm uppercase tracking-wider text-brand-gold">
+            <h3 className="mb-4 font-heading text-sm uppercase tracking-wider bg-gradient-to-r from-brand-gold to-brand-pale-gold bg-clip-text text-transparent">
               Follow Our Socials
             </h3>
             <p className="mb-4 text-xs text-brand-grey">
