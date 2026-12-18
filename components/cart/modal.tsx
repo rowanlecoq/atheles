@@ -144,7 +144,7 @@ function applyConfirmedRemove(
 
 // ─── Cart line item ────────────────────────────────────────────────────────────
 
-function CartLineItem({ item }: { item: CartItem }) {
+function CartLineItem({ item, isNew }: { item: CartItem; isNew?: boolean }) {
   const { cart, setCart } = useCart();
 
   const searchParams: Record<string, string> = {};
@@ -241,7 +241,7 @@ function CartLineItem({ item }: { item: CartItem }) {
   const atMax = item.quantity >= Math.min(stockLimit, MAX_ITEM_QUANTITY) || item.merchandise.availableForSale === false;
 
   return (
-    <li className="flex gap-3 py-4 border-b border-white/5">
+    <li className={`flex gap-3 py-4 border-b border-white/5 ${isNew ? "animate-beta-pulse" : ""}`}>
       {/* Thumbnail */}
       <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-white/5">
         <Image
@@ -435,6 +435,9 @@ export default function CartModal() {
   const favCacheRef = useRef<FavProduct[] | null>(null);
   const closedAtRef = useRef(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [lastAddedId, setLastAddedId] = useState<string | null>(null);
+  const prevLineIdsRef = useRef(new Set<string>());
+  const newItemTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [modalMounted, setModalMounted] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -510,6 +513,22 @@ export default function CartModal() {
   useEffect(() => {
     if (!cart) createCartAndSetCookie();
   }, [cart]);
+
+  // Detect newly added items and pulse them briefly
+  useEffect(() => {
+    if (!cart) return;
+    const currentIds = new Set(cart.lines.map((l) => l.merchandise.id));
+    if (prevLineIdsRef.current.size > 0) {
+      const added = [...currentIds].filter((id) => !prevLineIdsRef.current.has(id));
+      if (added.length > 0) {
+        setLastAddedId(added[added.length - 1] ?? null);
+        if (newItemTimeoutRef.current) clearTimeout(newItemTimeoutRef.current);
+        newItemTimeoutRef.current = setTimeout(() => setLastAddedId(null), 4800);
+      }
+    }
+    prevLineIdsRef.current = currentIds;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart?.lines]);
 
   // open-cart event from add-to-cart buttons (respects cooldown)
   useEffect(() => {
@@ -886,7 +905,7 @@ export default function CartModal() {
                       {[...cart.lines]
                         .sort((a, b) => a.merchandise.product.title.localeCompare(b.merchandise.product.title))
                         .map((item) => (
-                          <CartLineItem key={item.merchandise.id} item={item} />
+                          <CartLineItem key={item.merchandise.id} item={item} isNew={lastAddedId === item.merchandise.id} />
                         ))}
                     </ul>
 
