@@ -185,12 +185,12 @@ export default function AthleteProfilePage({ athlete }: { athlete: AthleteWithSo
   return (
     <div className="bg-brand-dark">
       {/* Banner */}
-      <div className="relative h-[42vh] min-h-[240px] max-h-[420px] overflow-hidden">
+      <div className="relative w-full overflow-hidden bg-brand-dark" style={{ maxHeight: 260 }}>
         {athlete.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={athlete.banner} alt={athlete.name} className="h-full w-full object-cover object-top" />
+          <img src={athlete.banner} alt={athlete.name} className="block w-full object-contain object-top" style={{ maxHeight: 260 }} />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-white/5 via-brand-dark to-brand-dark" />
+          <div className="h-[160px] w-full bg-gradient-to-br from-white/5 via-brand-dark to-brand-dark" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-brand-dark/10" />
 
