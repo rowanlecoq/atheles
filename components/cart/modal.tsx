@@ -144,7 +144,7 @@ function applyConfirmedRemove(
 
 // ─── Cart line item ────────────────────────────────────────────────────────────
 
-function CartLineItem({ item, isNew }: { item: CartItem; isNew?: boolean }) {
+function CartLineItem({ item }: { item: CartItem }) {
   const { cart, setCart } = useCart();
 
   const searchParams: Record<string, string> = {};
@@ -241,7 +241,7 @@ function CartLineItem({ item, isNew }: { item: CartItem; isNew?: boolean }) {
   const atMax = item.quantity >= Math.min(stockLimit, MAX_ITEM_QUANTITY) || item.merchandise.availableForSale === false;
 
   return (
-    <li className={`flex gap-3 py-4 border-b border-white/5 ${isNew ? "animate-beta-pulse" : ""}`}>
+    <li className="flex gap-3 py-4 border-b border-white/5 animate-beta-pulse">
       {/* Thumbnail */}
       <div className="relative h-20 w-20 flex-none overflow-hidden rounded-lg bg-white/5">
         <Image
@@ -435,9 +435,6 @@ export default function CartModal() {
   const favCacheRef = useRef<FavProduct[] | null>(null);
   const closedAtRef = useRef(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [newItemIds, setNewItemIds] = useState<Set<string>>(new Set());
-  const closedIdsRef = useRef<Set<string> | null>(null); // ids present when cart last closed (null = never opened)
-  const prevOpenIdsRef = useRef(new Set<string>()); // ids tracked during current open session
   const [modalMounted, setModalMounted] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -514,42 +511,6 @@ export default function CartModal() {
     if (!cart) createCartAndSetCookie();
   }, [cart]);
 
-  // On open: pulse anything added since the cart was last closed.
-  // On close: snapshot current ids so next open knows what's "old".
-  const cartLinesRef = useRef(cart?.lines);
-  cartLinesRef.current = cart?.lines;
-  useEffect(() => {
-    if (isOpen) {
-      const currentIds = new Set((cartLinesRef.current ?? []).map((l) => l.merchandise.id));
-      const closed = closedIdsRef.current;
-      // null = first ever open → pulse everything present
-      const added = closed === null
-        ? [...currentIds]
-        : [...currentIds].filter((id) => !closed.has(id));
-      setNewItemIds(new Set(added));
-      prevOpenIdsRef.current = currentIds;
-    } else {
-      // snapshot so next open can diff against it
-      closedIdsRef.current = new Set((cartLinesRef.current ?? []).map((l) => l.merchandise.id));
-      setNewItemIds(new Set());
-      prevOpenIdsRef.current = new Set();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
-
-  // Also detect items added while the cart is already open
-  useEffect(() => {
-    if (!cart || !isOpen) return;
-    const currentIds = new Set(cart.lines.map((l) => l.merchandise.id));
-    if (prevOpenIdsRef.current.size > 0) {
-      const added = [...currentIds].filter((id) => !prevOpenIdsRef.current.has(id));
-      if (added.length > 0) {
-        setNewItemIds((prev) => new Set([...prev, ...added]));
-      }
-    }
-    prevOpenIdsRef.current = currentIds;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cart?.lines]);
 
   // open-cart event from add-to-cart buttons (respects cooldown)
   useEffect(() => {
@@ -926,7 +887,7 @@ export default function CartModal() {
                       {[...cart.lines]
                         .sort((a, b) => a.merchandise.product.title.localeCompare(b.merchandise.product.title))
                         .map((item) => (
-                          <CartLineItem key={item.merchandise.id} item={item} isNew={newItemIds.has(item.merchandise.id)} />
+                          <CartLineItem key={item.merchandise.id} item={item} />
                         ))}
                     </ul>
 
