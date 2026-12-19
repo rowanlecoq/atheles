@@ -7,22 +7,28 @@ export type AnnouncementsData = {
   rotationInterval: number; // seconds
 };
 
+const FALLBACK_ANNOUNCEMENTS = ["coming soon. who knows when.", "to ascend.", "authentic superiority."];
+
 export const getServerAnnouncements = unstable_cache(
   async (): Promise<AnnouncementsData> => {
     try {
       const raw = await readMetafield("announcements");
-      if (Array.isArray(raw)) {
+      if (Array.isArray(raw) && raw.length > 0) {
         return { announcements: raw as string[], rotationInterval: 5 };
       }
       if (raw && typeof raw === "object") {
         const d = raw as Record<string, unknown>;
+        const announcements = Array.isArray(d.announcements) && (d.announcements as string[]).length > 0
+          ? (d.announcements as string[])
+          : FALLBACK_ANNOUNCEMENTS;
         return {
-          announcements: Array.isArray(d.announcements) ? (d.announcements as string[]) : [],
+          announcements,
           rotationInterval: typeof d.rotationInterval === "number" ? d.rotationInterval : 5,
         };
       }
     } catch {}
-    return { announcements: [], rotationInterval: 5 };
+    // API failed — return fallback so the bar never disappears
+    return { announcements: FALLBACK_ANNOUNCEMENTS, rotationInterval: 5 };
   },
   ["announcements"],
   { revalidate: 60, tags: ["announcements"] },
