@@ -1,12 +1,10 @@
 import { notFound } from "next/navigation";
-import { getAthletes, nameToSlug, normalizeSocials } from "lib/athletes";
-import { readMetafield } from "lib/admin/utils";
+import { getAthletes, getLinkedCode, nameToSlug, normalizeSocials } from "lib/athletes";
 import AthleteProfilePage from "./athlete-profile-page";
 import Footer from "components/layout/footer";
 import type { Metadata } from "next";
-import type { DiscountCode } from "app/api/admin/codes/route";
 
-export const revalidate = 60;
+export const revalidate = 20;
 
 export async function generateStaticParams() {
   const athletes = await getAthletes();
@@ -34,21 +32,15 @@ export default async function AthleteSlugPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [athletes, codesRaw] = await Promise.all([
+  const [athletes, linked] = await Promise.all([
     getAthletes(),
-    readMetafield("discount-codes").catch(() => null),
+    getLinkedCode(slug),
   ]);
   const athlete = athletes.find((a) => (a.slug || nameToSlug(a.name)) === slug);
   if (!athlete) notFound();
 
-  const codes: DiscountCode[] = Array.isArray(codesRaw) ? codesRaw : [];
-  const linked = codes.find((c) => c.active && c.athleteSlug === slug);
   const promoCode = linked?.code;
-  const promoValue = linked
-    ? linked.type === "percentage"
-      ? `${linked.value}%`
-      : `$${linked.value}`
-    : undefined;
+  const promoValue = linked?.value;
 
   const socials = normalizeSocials(athlete.socials);
 
