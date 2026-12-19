@@ -140,10 +140,16 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
         if (d) {
           setAddresses(d.addresses);
           const apiDefault = d.defaultAddressId as string | null;
-          const cached = typeof window !== "undefined" ? localStorage.getItem("atheles-default-address-id") : null;
-          setDefaultId(apiDefault || cached || null);
-          if (apiDefault && typeof window !== "undefined") {
-            localStorage.setItem("atheles-default-address-id", apiDefault);
+          let cached: string | null = null;
+          try { cached = typeof window !== "undefined" ? localStorage.getItem("atheles-default-address-id") : null; } catch {}
+          const ids = (d.addresses as Array<{ id: string }>).map((a) => a.id);
+          // Prefer Shopify's answer; fall back to cached choice (keeps selection visible even when Shopify sync fails)
+          const resolved =
+            (apiDefault && ids.includes(apiDefault) ? apiDefault : null) ??
+            (cached && ids.includes(cached) ? cached : null);
+          setDefaultId(resolved);
+          if (resolved) {
+            try { if (typeof window !== "undefined") localStorage.setItem("atheles-default-address-id", resolved); } catch {}
           }
         }
       })
@@ -203,10 +209,7 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
     });
     if (!r.ok) {
       setDefaultId(prev);
-      if (typeof window !== "undefined") {
-        if (prev) localStorage.setItem("atheles-default-address-id", prev);
-        else localStorage.removeItem("atheles-default-address-id");
-      }
+      // Keep localStorage intact so the choice survives refresh even when Shopify sync fails
     }
   };
 
