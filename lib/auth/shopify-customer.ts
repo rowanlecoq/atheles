@@ -656,6 +656,10 @@ export async function deleteCustomerAddress(accessToken: string, id: string): Pr
 export async function setDefaultCustomerAddress(accessToken: string, addressId: string): Promise<{ success: boolean; error?: string }> {
   if (!endpoint) return { success: false, error: "store not configured" };
 
+  // customerDefaultAddressUpdate expects just the numeric ID, not the full GID
+  // e.g. "gid://shopify/MailingAddress/1234567890?model_name=CustomerAddress" → "1234567890"
+  const numericId = addressId.split("/").pop()?.split("?")[0] ?? addressId;
+
   const data = await shopifyCustomerFetch<{
     customerDefaultAddressUpdate: {
       customer: { id: string } | null;
@@ -668,7 +672,7 @@ export async function setDefaultCustomerAddress(accessToken: string, addressId: 
         customerUserErrors { message }
       }
     }`,
-    { customerAccessToken: accessToken, addressId },
+    { customerAccessToken: accessToken, addressId: numericId },
   );
 
   const errors = data.customerDefaultAddressUpdate.customerUserErrors;

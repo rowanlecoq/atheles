@@ -143,10 +143,11 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
           let cached: string | null = null;
           try { cached = typeof window !== "undefined" ? localStorage.getItem("atheles-default-address-id") : null; } catch {}
           const ids = (d.addresses as Array<{ id: string }>).map((a) => a.id);
-          // Prefer Shopify's answer; fall back to cached choice (keeps selection visible even when Shopify sync fails)
+          // Prefer the user's explicit localStorage choice; fall back to Shopify's answer.
+          // This keeps the UI stable even when the mutation is slow or fails.
           const resolved =
-            (apiDefault && ids.includes(apiDefault) ? apiDefault : null) ??
-            (cached && ids.includes(cached) ? cached : null);
+            (cached && ids.includes(cached) ? cached : null) ??
+            (apiDefault && ids.includes(apiDefault) ? apiDefault : null);
           setDefaultId(resolved);
           if (resolved) {
             try { if (typeof window !== "undefined") localStorage.setItem("atheles-default-address-id", resolved); } catch {}
