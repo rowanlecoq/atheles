@@ -1285,6 +1285,21 @@ export default function ProfileContent() {
       {/* Background handled by global ThemeBackground component */}
 
       <div className="relative">
+      {/* Persistent sign out — always visible top-right */}
+      <button
+        type="button"
+        onClick={handleSignOut}
+        className="absolute right-0 top-0 z-10 flex items-center gap-1.5 p-1 text-xs text-brand-grey/30 transition-colors hover:text-brand-grey/60"
+        aria-label="Sign out"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span className="hidden sm:inline">sign out</span>
+      </button>
+
       {/* Crop Modal — portaled to body so it escapes the transform:translateY ancestor
           (animate-profile-slide-up), which would otherwise confine fixed positioning */}
       {cropSrc && typeof document !== "undefined" && createPortal(
@@ -1442,7 +1457,7 @@ export default function ProfileContent() {
 
       {/* Tab navigation */}
       <div className="mb-7 border-b border-brand-dark-gold/15">
-        <nav className="flex gap-6 sm:gap-8">
+        <nav className="flex justify-center gap-8">
           {(["overview", "account", "appearance", ...(user.isAthlete || user.isAdmin ? ["athlete"] : [])] as const).map((tab) => (
             <button
               key={tab}
