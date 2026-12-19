@@ -250,8 +250,8 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
         return (
           <div
             key={addr.id}
-            className={`py-4 border-b transition-colors ${isDefault ? "border-brand-dark-gold/20 bg-brand-gold/[0.06]" : "border-brand-dark-gold/10"}`}
-            style={isDefault ? { borderLeft: "2px solid color-mix(in srgb, var(--color-brand-gold) 50%, transparent)", paddingLeft: "12px" } : undefined}
+            className={`py-4 pl-3 border-b transition-colors ${isDefault ? "border-brand-dark-gold/20 bg-brand-gold/[0.06]" : "border-brand-dark-gold/10"}`}
+            style={{ borderLeft: `2px solid ${isDefault ? "color-mix(in srgb, var(--color-brand-gold) 50%, transparent)" : "transparent"}` }}
           >
             {isEditing ? (
               <>
@@ -279,7 +279,7 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
                         type="button"
                         onClick={() => handleSetDefault(addr.id)}
                         title="Set as default address"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-white/20 transition-all hover:scale-110 hover:bg-brand-gold/15 hover:text-brand-gold active:scale-95"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] text-white/20 transition-all hover:scale-110 hover:bg-brand-gold/15 hover:text-brand-gold active:scale-95"
                       >
                         <MapPinIcon className="h-4 w-4" />
                       </button>
@@ -295,10 +295,9 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
                     {name && (
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm text-white">{name}</p>
-                        {isDefault && <span className="rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-brand-gold ring-[0.5px] ring-brand-gold/30">default</span>}
+                        <span className={`rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-brand-gold ring-[0.5px] ring-brand-gold/30 transition-opacity ${isDefault ? "opacity-100" : "opacity-0 pointer-events-none"}`}>default</span>
                       </div>
                     )}
-                    {!name && isDefault && <span className="mb-0.5 inline-flex rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-brand-gold ring-[0.5px] ring-brand-gold/30">default</span>}
                     {addr.address1 && <p className="text-sm text-brand-grey">{addr.address1}</p>}
                     {addr.address2 && <p className="text-sm text-brand-grey">{addr.address2}</p>}
                     {line2 && <p className="text-sm text-brand-grey">{line2}</p>}

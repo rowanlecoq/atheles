@@ -1403,46 +1403,39 @@ export default function ProfileContent() {
       )}
 
       {/* Header */}
-      <div className="mb-7">
-        <div className="flex items-start gap-5">
-          {/* Avatar */}
-          <div className="relative shrink-0 cursor-pointer" onClick={() => setShowAvatarSheet(true)}>
-            <div
-              className="relative flex h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full ring-1 ring-brand-dark-gold/40 sm:h-24 sm:w-24"
-              style={avatar ? undefined : { background: "linear-gradient(135deg, color-mix(in srgb, var(--color-brand-dark-gold) 30%, transparent) 0%, var(--color-brand-dark) 100%)" }}
-            >
-              {avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={avatar}
-                  alt="Profile photo"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              ) : (
-                <span className="font-heading text-xl text-brand-gold">{initials}</span>
-              )}
-              <div className="absolute inset-0 rounded-full ring-inset ring-white/5" />
-            </div>
-            {/* Edit indicator */}
-            <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-gold">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-brand-dark">
-                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-              </svg>
-            </div>
+      <div className="mb-7 flex flex-col items-center text-center">
+        {/* Avatar */}
+        <div className="relative mb-4 cursor-pointer" onClick={() => setShowAvatarSheet(true)}>
+          <div
+            className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full ring-1 ring-brand-dark-gold/40"
+            style={avatar ? undefined : { background: "linear-gradient(135deg, color-mix(in srgb, var(--color-brand-dark-gold) 30%, transparent) 0%, var(--color-brand-dark) 100%)" }}
+          >
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={avatar}
+                alt="Profile photo"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <span className="font-heading text-xl text-brand-gold">{initials}</span>
+            )}
+            <div className="absolute inset-0 rounded-full ring-inset ring-white/5" />
           </div>
-          <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} style={{ position: "fixed", bottom: 0, left: "50%", width: 0, height: 0, opacity: 0, overflow: "hidden" }} />
-
-          {/* Identity */}
-          <div className="min-w-0 pt-1">
-            <div className={`mb-2.5 inline-flex items-center rounded-full bg-gradient-to-r ${tier.barGradient} px-2.5 py-0.5`}>
-              <span className="text-[9px] font-semibold uppercase tracking-widest text-white/90">{tier.name}</span>
-            </div>
-            <h1 className="font-heading text-2xl leading-tight text-white sm:text-3xl">{user.name}</h1>
-            <p className="mt-1.5 text-xs text-brand-grey/60 tracking-wide">
-              {points.toLocaleString()} pts &nbsp;·&nbsp; since {memberSince}
-            </p>
+          {/* Edit indicator */}
+          <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-gold">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-brand-dark">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
           </div>
         </div>
+        <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} style={{ position: "fixed", bottom: 0, left: "50%", width: 0, height: 0, opacity: 0, overflow: "hidden" }} />
+
+        {/* Identity */}
+        <div className={`mb-1.5 inline-flex items-center rounded-full bg-gradient-to-r ${tier.barGradient} px-2.5 py-0.5`}>
+          <span className="text-[9px] font-semibold uppercase tracking-widest text-white/90">{tier.name}</span>
+        </div>
+        <h1 className="font-heading text-2xl leading-tight text-white sm:text-3xl">{user.name}</h1>
 
         {avatarError && <p className="mt-2 text-xs text-red-400">{avatarError}</p>}
       </div>
