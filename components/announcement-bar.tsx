@@ -13,7 +13,7 @@ export function AnnouncementBar({
   initialAnnouncements?: string[];
   rotationInterval?: number;
 }) {
-  const [announcements] = useState(initialAnnouncements ?? []);
+  const [announcements] = useState(initialAnnouncements && initialAnnouncements.length > 0 ? initialAnnouncements : ["coming soon. who knows when.", "to ascend.", "authentic superiority."]);
   const [index, setIndex] = useState(0);
   const [entered, setEntered] = useState(hasEnteredOnce);
   const [paused, setPaused] = useState(false);
