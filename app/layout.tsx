@@ -151,10 +151,8 @@ export default async function RootLayout({
             <MediaBackground config={resolvedMediaConfig} />
             <KonamiLightning />
             <div id="thunder-shake-root">
-              <div className="sticky top-0 z-50 md:z-[60]">
-                {!isComingSoon && <AnnouncementBar initialAnnouncements={announcementsData?.announcements} rotationInterval={announcementsData?.rotationInterval} />}
-                {!isComingSoon && <Navbar />}
-              </div>
+              {!isComingSoon && <AnnouncementBar initialAnnouncements={announcementsData?.announcements} rotationInterval={announcementsData?.rotationInterval} />}
+              {!isComingSoon && <Navbar />}
               {/* Navbar renders immediately → counts as FCP. Site images data
                   streams in after via Suspense so it never blocks the nav. */}
               <main className="relative z-[1] w-full">
