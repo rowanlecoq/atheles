@@ -18,6 +18,8 @@ export function AnnouncementBar({
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const announcementsLenRef = useRef(announcements.length);
   const lastScrollY = useRef(0);
+  const hiddenRef = useRef(false);
+  const rafRef = useRef(0);
   const intervalMs = rotationInterval * 1000;
 
   useEffect(() => {
@@ -45,18 +47,22 @@ export function AnnouncementBar({
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      if (y <= 4) {
-        setHidden(false);
-      } else if (y < lastScrollY.current - 4) {
-        setHidden(false); // scrolling up
-      } else if (y > lastScrollY.current + 4) {
-        setHidden(true); // scrolling down
-      }
-      lastScrollY.current = y;
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const shouldHide = y > 10 && y > lastScrollY.current;
+        if (shouldHide !== hiddenRef.current) {
+          hiddenRef.current = shouldHide;
+          setHidden(shouldHide);
+        }
+        lastScrollY.current = y;
+      });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(rafRef.current);
+    };
   }, []);
 
   const togglePause = () => {
