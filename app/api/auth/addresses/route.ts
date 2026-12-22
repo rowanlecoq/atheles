@@ -25,7 +25,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const token = await getToken();
+  const token = (await cookies()).get("atheles-auth-token")?.value ?? null;
   if (!token) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
     const address = await req.json();
