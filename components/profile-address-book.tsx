@@ -140,18 +140,14 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
         if (d) {
           setAddresses(d.addresses);
           const apiDefault = d.defaultAddressId as string | null;
-          let cached: string | null = null;
-          try { cached = typeof window !== "undefined" ? localStorage.getItem("atheles-default-address-id") : null; } catch {}
           const ids = (d.addresses as Array<{ id: string }>).map((a) => a.id);
-          // Prefer the user's explicit localStorage choice; fall back to Shopify's answer.
-          // This keeps the UI stable even when the mutation is slow or fails.
-          const resolved =
-            (cached && ids.includes(cached) ? cached : null) ??
-            (apiDefault && ids.includes(apiDefault) ? apiDefault : null);
+          // Normalize GIDs to numeric for comparison — Shopify can return different
+          // GID formats between defaultAddress.id and addresses.nodes[i].id
+          const toNumeric = (id: string | null) => id?.split("/").pop()?.split("?")[0] ?? id ?? null;
+          const resolved = apiDefault
+            ? (ids.find((id) => toNumeric(id) === toNumeric(apiDefault)) ?? null)
+            : null;
           setDefaultId(resolved);
-          if (resolved) {
-            try { if (typeof window !== "undefined") localStorage.setItem("atheles-default-address-id", resolved); } catch {}
-          }
         }
       })
       .catch(() => {})
@@ -204,14 +200,10 @@ export function ProfileAddressBook({ triggerAdd }: { triggerAdd?: number }) {
   const handleSetDefault = async (id: string) => {
     const prev = defaultId;
     setDefaultId(id);
-    if (typeof window !== "undefined") localStorage.setItem("atheles-default-address-id", id);
     const r = await fetch("/api/auth/addresses/default", {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ addressId: id }),
     });
-    if (!r.ok) {
-      setDefaultId(prev);
-      // Keep localStorage intact so the choice survives refresh even when Shopify sync fails
-    }
+    if (!r.ok) setDefaultId(prev);
   };
 
   if (loading) return null;
