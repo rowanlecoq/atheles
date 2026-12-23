@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "lib/hooks/use-reduced-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export function AnnouncementBar({
   initialAnnouncements,
@@ -20,6 +20,9 @@ export function AnnouncementBar({
   const lastScrollY = useRef(0);
   const hiddenRef = useRef(false);
   const rafRef = useRef(0);
+  // Track positions for threshold-based hide/show
+  const hideAtRef = useRef(Infinity);  // y when bar last hid
+  const showAtRef = useRef(0);         // y when bar last appeared
   const intervalMs = rotationInterval * 1000;
 
   useEffect(() => {
@@ -45,17 +48,53 @@ export function AnnouncementBar({
     return () => stopTimer();
   }, [paused, startTimer, stopTimer]);
 
+  // Run before first paint: if the browser restored a non-zero scroll position,
+  // start hidden immediately — no transition fires, no gap.
+  useLayoutEffect(() => {
+    const y = window.scrollY;
+    lastScrollY.current = y;
+    if (y > 60) {
+      hiddenRef.current = true;
+      hideAtRef.current = y;
+      setHidden(true);
+    } else {
+      showAtRef.current = y;
+    }
+  }, []);
+
   useEffect(() => {
     const onScroll = () => {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(() => {
         const y = window.scrollY;
-        const shouldHide = y > 10 && y > lastScrollY.current;
-        if (shouldHide !== hiddenRef.current) {
-          hiddenRef.current = shouldHide;
-          setHidden(shouldHide);
-        }
+        const delta = y - lastScrollY.current;
         lastScrollY.current = y;
+
+        // Always show within 10px of top
+        if (y <= 10) {
+          if (hiddenRef.current) {
+            hiddenRef.current = false;
+            showAtRef.current = y;
+            setHidden(false);
+          }
+          return;
+        }
+
+        if (!hiddenRef.current && delta > 0) {
+          // Scrolling down — hide only after 60px from where bar last appeared
+          if (y - showAtRef.current > 60) {
+            hiddenRef.current = true;
+            hideAtRef.current = y;
+            setHidden(true);
+          }
+        } else if (hiddenRef.current && delta < 0) {
+          // Scrolling up — show after 30px of upward movement from hide point
+          if (hideAtRef.current - y > 30) {
+            hiddenRef.current = false;
+            showAtRef.current = y;
+            setHidden(false);
+          }
+        }
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
